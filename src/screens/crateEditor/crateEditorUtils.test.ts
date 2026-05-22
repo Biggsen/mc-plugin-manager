@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
+import { normalizeItemId } from '@shared/itemIds'
 import {
   getEntryWeight,
   formatWeightPercent,
   computePrizePoolStats,
   sanitizeOutputStem,
   parseAverageAmount,
-  normalizeItemId,
 } from './crateEditorUtils'
 import type { CratePrizeEntry, ItemIndexEntry } from '../../types'
 

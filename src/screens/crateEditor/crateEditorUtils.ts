@@ -21,9 +21,9 @@ export const LIST_OVERSCAN_ROWS = 12
 
 export type PrizeSortColumn = 'value' | 'weight' | 'chance' | 'none'
 
-export function normalizeItemId(raw: string): string {
-  return raw.trim().replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').toUpperCase()
-}
+import { normalizeItemId } from '@shared/itemIds'
+
+export { normalizeItemId }
 
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n))

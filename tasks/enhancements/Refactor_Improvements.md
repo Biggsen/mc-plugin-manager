@@ -1,6 +1,6 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21; items 1–3 completed 2026-05-22)  
+**Status:** Backlog (opportunities identified 2026-05-21; items 1–4 completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
 Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
@@ -61,23 +61,22 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 **Acceptance:** No UX regression; screen files are composition-only; hooks hold state and IPC.
 
+### 4. Unify duplicated utilities — done (2026-05-22)
+
+**Shipped:**
+
+- `electron/shared/itemIds.ts` — canonical `normalizeItemId`; `electron/dropTableNormalize.ts` and `src/utils/itemIds.ts` re-export.
+- Renderer/editor imports: `dropTableEditorUtils`, `crateEditorUtils`, `MilestoneRewardItemsEditor`, `lmCustomDropsGenerator` use shared module (no local copies).
+- `electron/shared/regionCounts.ts` — single-pass `tallyRegions()` with mappers for build report (`computeRegionStats`), TAB (`computeRegionCounts`), UI (`computeRegionDisplayStats`), and AA (`countRegionsByKind`).
+- `electron/utils/regionStats.ts` and `src/utils/regionStats.ts` — thin re-exports; `aaCustomExploration` uses shared `countRegionsByKind`.
+
+**Tests:** `electron/shared/itemIds.test.ts`, `electron/shared/regionCounts.test.ts`; existing `regionStats` tests unchanged (246 total via `npm run test:run`).
+
+**Acceptance:** One implementation per concern; renderer and electron stats stay consistent.
+
 ---
 
 ## High priority
-
-### 4. Unify duplicated utilities
-
-**Problem:**
-
-- `normalizeItemId` duplicated in `src/screens/DropTableEditorScreen.tsx` and `electron/dropTableNormalize.ts`.
-- Region counting overlaps between `src/utils/regionStats.ts` (display breakdown) and `electron/utils/regionStats.ts` (build/TAB counts).
-
-**Proposal:**
-
-- Export `normalizeItemId` from `electron/dropTableNormalize.ts` (or `electron/shared/itemIds.ts`) and consume from renderer via a thin `src/utils/itemIds.ts` re-export if needed for bundling.
-- Extract a **single counting core** (e.g. `countRegionsByKind`, structure breakdown) in `electron/shared/regionCounts.ts`; renderer maps to display shape; main process maps to `BuildReportRegionCounts`.
-
-**Acceptance:** One implementation per concern; tests for shared module; renderer and electron stats stay consistent.
 
 ---
 

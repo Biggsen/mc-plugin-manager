@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { normalizeItemId } from '@shared/itemIds'
 import {
-  normalizeItemId,
   parseAverageAmount,
   inferLevelBand,
   clamp,

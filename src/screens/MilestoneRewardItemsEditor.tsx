@@ -15,6 +15,7 @@ import {
 import { IconTrash } from '@tabler/icons-react'
 import styles from './DropTableEditorScreen.module.css'
 import type { ItemIndexEntry } from '../types'
+import { normalizeItemId } from '../utils/itemIds'
 import { MilestoneValueHighlight } from './MilestoneValueHighlight'
 
 const LIST_ROW_HEIGHT = 34
@@ -30,10 +31,6 @@ export interface MilestoneItemRow {
   itemId: string
   materialKey: string
   quantity: number
-}
-
-function normalizeItemId(raw: string): string {
-  return raw.trim().replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').toUpperCase()
 }
 
 function parseAaItemLine(line: string): Omit<MilestoneItemRow, 'rowId'> | null {

@@ -3,6 +3,7 @@ const { readFileSync } = require('fs')
 
 import type { ResolvedDropTable } from './types'
 import { parseEnchantedBookMaterial } from './shared/enchantedBook'
+import { normalizeItemId } from './shared/itemIds'
 
 interface GeneratedCustomDrops {
   dropTables: Record<string, unknown[]>
@@ -10,10 +11,6 @@ interface GeneratedCustomDrops {
 }
 
 const DEFAULT_ITEM_CHANCE = 0.01 // 1.00%
-
-function normalizeItemId(raw: string): string {
-  return raw.trim().replace(/[^a-zA-Z0-9_]/g, '_').replace(/_+/g, '_').toUpperCase()
-}
 
 function sortedObject<T>(obj: Record<string, T>): Record<string, T> {
   return Object.keys(obj)

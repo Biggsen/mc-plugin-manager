@@ -3,7 +3,7 @@ import type {
   AAMilestoneCategorySlots,
   RegionRecord,
 } from './types'
-import { computeRegionCounts } from './utils/regionStats'
+import { computeRegionCounts, countRegionsByKind } from './shared/regionCounts'
 import {
   appendLegendAlertExecute,
   ensureRewardCommandDisplayFromCeCalls,
@@ -120,27 +120,6 @@ export function calculateTiers(
   }
 
   return values
-}
-
-function countRegionsByKind(regions: RegionRecord[]): {
-  villages: number
-  regions: number
-  hearts: number
-  nerves: number
-  netherRegions: number
-  netherHearts: number
-} {
-  const overworldRegions = regions.filter(r => r.world === 'overworld')
-  const netherRegions = regions.filter(r => r.world === 'nether')
-
-  return {
-    villages: overworldRegions.filter(r => r.kind === 'village').length,
-    regions: overworldRegions.filter(r => r.kind === 'region').length,
-    hearts: overworldRegions.filter(r => r.kind === 'heart').length,
-    nerves: overworldRegions.filter(r => r.kind === 'nerve').length,
-    netherRegions: netherRegions.filter(r => r.kind === 'region').length,
-    netherHearts: netherRegions.filter(r => r.kind === 'heart').length,
-  }
 }
 
 function generateCustomCategory(
