@@ -1,6 +1,6 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21; item 1 completed 2026-05-22)  
+**Status:** Backlog (opportunities identified 2026-05-21; items 1–2 completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
 Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
@@ -9,7 +9,7 @@ Related: [Performance_Improvements.md](./Performance_Improvements.md) · Complet
 
 ## Summary
 
-The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **large monolithic files**, **duplicated utilities**, and **inconsistent module style**. Build IPC orchestration has been split into emitters (see completed item 1).
+The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **large monolithic files** (React screens, `tabGenerator`), **duplicated utilities**, and **inconsistent module style**. Build IPC orchestration and AA generation have been split into focused modules (see completed items 1–2).
 
 ---
 
@@ -33,29 +33,23 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 **Acceptance:** Handler is orchestration-only; emitters isolated; behavior unchanged (golden build diff still recommended before release).
 
+### 2. Split `aaGenerator.ts` — done (2026-05-22)
+
+**Shipped:**
+
+- `electron/aaGenerator.ts` (~33 lines) — facade re-exporting public API; `require('../aaGenerator')` and `./aaGenerator` imports unchanged.
+- `electron/aaCommands.ts` (~184 lines) — `generateAACommands`, `generateCommandId`, `generateDisplayName`.
+- `electron/aaCustomExploration.ts` (~460 lines) — exploration Custom tiers, `total_discovered`, `generateAACustom` orchestration, tier templates / `calculateTiers`.
+- `electron/aaCustomStructures.ts` (~354 lines) — `structures_found`, per-family structure Custom, `structureTypeToSingularTitle`.
+- `electron/aaMerge.ts` (~133 lines) — `mergeAAConfig`, legend alerts, milestone reward overlay helpers (`aaRewardFromSlot`, `applyMilestoneRewardToEntry`).
+
+**Tests:** Existing `electron/aaGenerator.test.ts` unchanged (36 tests); all pass via `npm run test:run`.
+
+**Acceptance:** Logic unchanged; stable facade; `rewardDisplayFromCeExecuteLine` now correctly re-exported from `shared/ceRewardTokens`.
+
 ---
 
 ## High priority
-
-### 2. Split `aaGenerator.ts` (~1,200 lines)
-
-**Problem:** Single module owns AA Commands, exploration Custom tiers, `structures_found` rollup, per-family structure Custom, milestone reward overlay, and `mergeAAConfig`.
-
-**Proposal:**
-
-| Module | Responsibility |
-|--------|----------------|
-| `aaCommands.ts` | `generateAACommands`, command id / display name helpers |
-| `aaCustomExploration.ts` | Villages, regions, hearts, nether, nerves, `total_discovered` |
-| `aaCustomStructures.ts` | Per-family tiers, `structures_found`, `structureTypeToSingularTitle` |
-| `aaMerge.ts` | `mergeAAConfig`, legend alert append |
-| `aaGenerator.ts` | Thin facade re-exporting public API |
-
-**Files:** `electron/aaGenerator.ts` → split; update `electron/aaGenerator.test.ts` imports.
-
-**Acceptance:** Existing tests pass without logic changes; imports from `aaGenerator` remain stable via re-exports.
-
----
 
 ### 3. Split large React screens
 
@@ -168,7 +162,7 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 1. Shared utilities (`normalizeItemId`, region counts) — low risk.  
 2. ~~`buildHandlers` emitter extraction~~ — **done** (2026-05-22).  
-3. `aaGenerator` split — when touching AA/structures/milestones.  
+3. ~~`aaGenerator` split~~ — **done** (2026-05-22).  
 4. React screen splits — incremental per screen.  
 5. `runPluginBuild` extension — as new plugins are added.
 
@@ -180,6 +174,7 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 - `electron/build/emitters/` (per-plugin build emitters)
 - `electron/build/buildEmitContext.ts`, `electron/build/dualWrite.ts`
 - `electron/build/buildPluginConfig.ts`
-- `electron/aaGenerator.ts`, `electron/ceGenerator.ts`, `electron/tabGenerator.ts`
+- `electron/aaGenerator.ts` (facade), `electron/aaCommands.ts`, `electron/aaCustomExploration.ts`, `electron/aaCustomStructures.ts`, `electron/aaMerge.ts`
+- `electron/ceGenerator.ts`, `electron/tabGenerator.ts`
 - `src/screens/DropTableEditorScreen.tsx`, `src/screens/BuildScreen.tsx`
 - `tasks/completed/Refactor_Spec.md` (completed 2026-03-08)
