@@ -3,7 +3,7 @@
 **Status:** Backlog (opportunities identified 2026-05-21)  
 **Purpose:** Reduce main-process blocking, redundant I/O, and UI jank without changing generated config semantics.
 
-Related: [Refactor_Improvements.md](./Refactor_Improvements.md)
+Related: [Refactor_Improvements.md](./Refactor_Improvements.md) · [Refactor_Improvements_High_Priority_Spec.md](../completed/Refactor_Improvements_High_Priority_Spec.md) (completed)
 
 ---
 

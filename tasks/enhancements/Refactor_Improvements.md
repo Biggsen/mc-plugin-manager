@@ -1,94 +1,17 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21; items 1–5 completed 2026-05-22)  
+**Status:** Backlog (medium and lower priority; high-priority items completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
-Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
+Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed high-priority work: [Refactor_Improvements_High_Priority_Spec.md](../completed/Refactor_Improvements_High_Priority_Spec.md) · Earlier refactor: [Refactor_Spec.md](../completed/Refactor_Spec.md)
 
 ---
 
 ## Summary
 
-The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **`tabGenerator`**, **duplicated utilities**, and **inconsistent module style**. Build IPC, AA generation, and the three largest React screens have been split into focused modules (see completed items 1–3).
+High-priority refactors (build emitters, AA split, React screen splits, shared utilities, emit pipeline) are **done** — see [Refactor_Improvements_High_Priority_Spec.md](../completed/Refactor_Improvements_High_Priority_Spec.md).
 
----
-
-## Completed
-
-### 1. Split `buildHandlers.ts` — done (2026-05-22, `ceed920`)
-
-**Shipped:**
-
-- `electron/ipc/handlers/buildHandlers.ts` (~240 lines) — validate inputs → run selected emitters → report + profile save only.
-- `electron/build/emitters/` — per-plugin emitters (`emitRunPluginBuild`, `emitDiscordSrv`, `emitEssentials`, `emitBookGui`, `emitGriefPrevention`, `emitCrazyCrates`, `emitLuckPermsCopy`, `emitPlaceholderApiBundle`, `emitWorldGuardRegions` / nether).
-- Shared: `buildEmitContext.ts` (`versionForEmit`, `persistGeneratorVersion`, `buildContextBase`), `buildHandlerInputs.ts`, `dualWrite.ts`.
-- Validation helpers: `mcValidation.ts`, `discordSrvValidation.ts`, `worldGuardValidation.ts`.
-
-**Tests added (opt-in via `npm run test:run`):**
-
-- `buildEmitContext.test.ts` — version bump vs test build.
-- `dualWrite.test.ts` — flat vs propagate writes.
-- `emitters/emitterValidation.test.ts` — MC / Discord / WorldGuard guard rails.
-- `luckPermsEmitter.test.ts` — copy layout smoke test (flat + propagate).
-
-**Acceptance:** Handler is orchestration-only; emitters isolated; behavior unchanged (golden build diff still recommended before release).
-
-### 2. Split `aaGenerator.ts` — done (2026-05-22)
-
-**Shipped:**
-
-- `electron/aaGenerator.ts` (~33 lines) — facade re-exporting public API; `require('../aaGenerator')` and `./aaGenerator` imports unchanged.
-- `electron/aaCommands.ts` (~184 lines) — `generateAACommands`, `generateCommandId`, `generateDisplayName`.
-- `electron/aaCustomExploration.ts` (~460 lines) — exploration Custom tiers, `total_discovered`, `generateAACustom` orchestration, tier templates / `calculateTiers`.
-- `electron/aaCustomStructures.ts` (~354 lines) — `structures_found`, per-family structure Custom, `structureTypeToSingularTitle`.
-- `electron/aaMerge.ts` (~133 lines) — `mergeAAConfig`, legend alerts, milestone reward overlay helpers (`aaRewardFromSlot`, `applyMilestoneRewardToEntry`).
-
-**Tests:** Existing `electron/aaGenerator.test.ts` unchanged (36 tests); all pass via `npm run test:run`.
-
-**Acceptance:** Logic unchanged; stable facade; `rewardDisplayFromCeExecuteLine` now correctly re-exported from `shared/ceRewardTokens`.
-
-### 3. Split large React screens — done (2026-05-22)
-
-**Shipped:**
-
-| Screen | Facade | Hook / utils | Panels |
-|--------|--------|--------------|--------|
-| `DropTableEditorScreen.tsx` (~35) | `dropTableEditor/` | `useDropTableEditor`, `dropTableEditorUtils` | `DropTableMetaForm`, `DropTableItemList`, `DropTableOverridePanel` |
-| `CrateEditorScreen.tsx` (~37) | `crateEditor/` | `useCrateEditor`, `crateEditorUtils` | `CrateMetaForm`, `CrateEditorModals`, `CrateItemPicker`, `CratePrizeList` |
-| `BuildScreen.tsx` (~30) | `buildScreen/` | `useBuildScreen`, `buildScreenConstants` | `BuildPluginTogglesPanel`, `BuildPathOverridesPanel`, `BuildOutputPanel`, `BuildReportPanel` |
-
-**Tests:** `dropTableEditorUtils.test.ts` (7), `crateEditorUtils.test.ts` (9), `buildScreenConstants.test.ts` (3).
-
-**Acceptance:** No UX regression; screen files are composition-only; hooks hold state and IPC.
-
-### 4. Unify duplicated utilities — done (2026-05-22)
-
-**Shipped:**
-
-- `electron/shared/itemIds.ts` — canonical `normalizeItemId`; `electron/dropTableNormalize.ts` and `src/utils/itemIds.ts` re-export.
-- Renderer/editor imports: `dropTableEditorUtils`, `crateEditorUtils`, `MilestoneRewardItemsEditor`, `lmCustomDropsGenerator` use shared module (no local copies).
-- `electron/shared/regionCounts.ts` — single-pass `tallyRegions()` with mappers for build report (`computeRegionStats`), TAB (`computeRegionCounts`), UI (`computeRegionDisplayStats`), and AA (`countRegionsByKind`).
-- `electron/utils/regionStats.ts` and `src/utils/regionStats.ts` — thin re-exports; `aaCustomExploration` uses shared `countRegionsByKind`.
-
-**Tests:** `electron/shared/itemIds.test.ts`, `electron/shared/regionCounts.test.ts`; existing `regionStats` tests unchanged (246 total via `npm run test:run`).
-
-**Acceptance:** One implementation per concern; renderer and electron stats stay consistent.
-
-### 5. Extend `runPluginBuild` pattern to all build outputs — done (2026-05-22)
-
-**Shipped:**
-
-- `electron/build/emitPipeline.ts` — shared versioned emit session (`beginVersionedEmit`, `prependHeader`, `writeVersionedText` / `writeVersionedTexts`, `copyVersionedArtifact`, `runVersionedEmit`, `flatArtifactName`).
-- `runPluginBuild` uses `writeTextDual` + `PLUGIN_OUTPUT_RELATIVE` (same dual-write path as copy emitters); CE event fragments use the same helper.
-- Copy/bundle emitters refactored to thin `runVersionedEmit` wrappers: DiscordSRV, Essentials, GriefPrevention, CrazyCrates, PlaceholderAPI, WorldGuard (overworld/nether), LuckPerms; BookGUI uses pipeline header helpers (outDir-only book writes unchanged).
-
-**Tests:** `emitPipeline.test.ts`; existing `dualWrite`, `luckPermsEmitter`, `emitterValidation` tests updated/passing.
-
-**Acceptance:** New copy plugins add a short emitter + `GeneratorVersionKey`; header and dual-write live in one pipeline module.
-
----
-
-## High priority
+Remaining pain is concentrated in **`tabGenerator`**, **inconsistent module style in `electron/`**, and a few build/generator edge cases below.
 
 ---
 
@@ -153,7 +76,7 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 | Area | Suggestion | Status |
 |------|------------|--------|
 | `buildHandlers` / emitters | Integration test with mocked FS for one full build | Open |
-| `buildHandlers` / emitters | Validation, `dualWrite`, LuckPerms layout unit tests | Done (2026-05-22) |
+| `buildHandlers` / emitters | Validation, `dualWrite`, LuckPerms layout unit tests | Done (see [high-priority spec](../completed/Refactor_Improvements_High_Priority_Spec.md)) |
 | `lmCustomDropsGenerator` | Unit tests for merge + empty table omission | Open |
 | Emitter registry | Snapshot or golden-file tests per plugin type | Open |
 
@@ -161,21 +84,19 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 ## Suggested implementation order
 
-1. Shared utilities (`normalizeItemId`, region counts) — low risk.  
-2. ~~`buildHandlers` emitter extraction~~ — **done** (2026-05-22).  
-3. ~~`aaGenerator` split~~ — **done** (2026-05-22).  
-4. ~~React screen splits~~ — **done** (2026-05-22).  
-5. `runPluginBuild` extension — as new plugins are added.
+1. Shared CE / AA discover helpers (item 7) — pairs with future generator work.  
+2. `tabGenerator` modularization (item 8) — largest remaining generator file.  
+3. Module style in `electron/` (item 6) — incremental, start at build/generator boundaries.  
+4. LM customdrops ownership (item 9) — product decision first.  
+5. Build failure semantics (item 10) — behavior change; needs explicit policy.
 
 ---
 
 ## References
 
-- `electron/ipc/handlers/buildHandlers.ts` (orchestration)
-- `electron/build/emitters/` (per-plugin build emitters)
-- `electron/build/buildEmitContext.ts`, `electron/build/dualWrite.ts`
-- `electron/build/buildPluginConfig.ts`
-- `electron/aaGenerator.ts` (facade), `electron/aaCommands.ts`, `electron/aaCustomExploration.ts`, `electron/aaCustomStructures.ts`, `electron/aaMerge.ts`
+- `electron/build/buildPluginConfig.ts`, `electron/build/emitPipeline.ts`
 - `electron/ceGenerator.ts`, `electron/tabGenerator.ts`
-- `src/screens/DropTableEditorScreen.tsx`, `src/screens/BuildScreen.tsx`
-- `tasks/completed/Refactor_Spec.md` (completed 2026-03-08)
+- `electron/dropTableResolve.ts`
+- `electron/ipc/handlers/buildHandlers.ts`
+- [Refactor_Improvements_High_Priority_Spec.md](../completed/Refactor_Improvements_High_Priority_Spec.md) — completed items 1–5
+- [Refactor_Spec.md](../completed/Refactor_Spec.md) — completed 2026-03-08
