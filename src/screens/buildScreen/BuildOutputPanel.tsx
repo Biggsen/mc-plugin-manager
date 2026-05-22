@@ -1,0 +1,203 @@
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Group,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { IconFolderOpen } from '@tabler/icons-react'
+import type { BuildScreenModel } from './useBuildScreen'
+
+type OutputSlice = Pick<
+  BuildScreenModel,
+  | 'outDir'
+  | 'setOutDir'
+  | 'handleSelectOutputDir'
+  | 'handleOpenOutputFolder'
+  | 'openFolderError'
+  | 'setOpenFolderError'
+  | 'savedOutputPaths'
+  | 'upsertSavedOutputPath'
+  | 'removeSavedOutputPath'
+  | 'propagateToPluginFolders'
+  | 'setPropagateToPluginFolders'
+  | 'buildNote'
+  | 'setBuildNote'
+  | 'testBuild'
+  | 'setTestBuild'
+  | 'validationError'
+  | 'setValidationError'
+  | 'isBuilding'
+  | 'handleBuild'
+  | 'buildResult'
+>
+
+export function BuildOutputPanel(props: OutputSlice) {
+  const {
+    outDir,
+    setOutDir,
+    handleSelectOutputDir,
+    handleOpenOutputFolder,
+    openFolderError,
+    setOpenFolderError,
+    savedOutputPaths,
+    upsertSavedOutputPath,
+    removeSavedOutputPath,
+    propagateToPluginFolders,
+    setPropagateToPluginFolders,
+    buildNote,
+    setBuildNote,
+    testBuild,
+    setTestBuild,
+    validationError,
+    setValidationError,
+    isBuilding,
+    handleBuild,
+    buildResult,
+  } = props
+
+  return (
+    <>
+      <Stack gap="xs">
+        <Text size="sm" fw={600}>
+          Output Directory <Text component="span" c="red">*</Text>
+        </Text>
+        <Group gap="sm">
+          <TextInput
+            value={outDir}
+            onChange={(e) => setOutDir(e.currentTarget.value)}
+            placeholder="Select output directory..."
+            readOnly
+            flex={1}
+          />
+          <Button variant="default" onClick={() => void handleSelectOutputDir()}>
+            Browse...
+          </Button>
+          <Button
+            variant="default"
+            leftSection={<IconFolderOpen size={16} />}
+            onClick={() => void handleOpenOutputFolder()}
+            disabled={!outDir.trim()}
+          >
+            Open folder
+          </Button>
+        </Group>
+        {openFolderError && (
+          <Alert color="red" title="Could not open folder" onClose={() => setOpenFolderError(null)} withCloseButton>
+            {openFolderError}
+          </Alert>
+        )}
+        <Group gap="sm" align="end">
+          <Select
+            label="Saved paths"
+            placeholder="Select a saved output path..."
+            value={savedOutputPaths.some((preset) => preset.path === outDir) ? outDir : null}
+            data={savedOutputPaths.map((preset) => ({
+              value: preset.path,
+              label: preset.path,
+            }))}
+            onChange={(value) => {
+              if (!value) return
+              setOutDir(value)
+              upsertSavedOutputPath(value)
+            }}
+            clearable
+            searchable
+            flex={1}
+          />
+          <Button variant="default" onClick={() => upsertSavedOutputPath(outDir)} disabled={!outDir.trim()}>
+            Save current
+          </Button>
+          <Button
+            variant="subtle"
+            color="red"
+            onClick={() => removeSavedOutputPath(outDir)}
+            disabled={!savedOutputPaths.some((preset) => preset.path === outDir)}
+          >
+            Remove
+          </Button>
+        </Group>
+        <Checkbox
+          label="Propagate to plugin folders"
+          checked={propagateToPluginFolders}
+          onChange={(e) => setPropagateToPluginFolders(e.currentTarget.checked)}
+        />
+        <Text size="xs" c="dimmed">
+          {propagateToPluginFolders
+            ? 'Files will be written to plugin subfolders under the output directory (e.g. output/AdvancedAchievements/config.yml).'
+            : 'Generated files will be written to this directory with server-prefixed names.'}
+        </Text>
+      </Stack>
+
+      <Stack gap="xs">
+        <TextInput
+          label="Build note"
+          description={
+            testBuild
+              ? 'Optional for test builds. Shown in build history and in generated config headers when set.'
+              : 'Required. One line; shown in history and added as build-note= in generated configs.'
+          }
+          placeholder="e.g. Fix TAB footer for nether hub"
+          value={buildNote}
+          onChange={(e) => setBuildNote(e.currentTarget.value)}
+        />
+        <Checkbox
+          label="Test build (no version bump)"
+          checked={testBuild}
+          onChange={(e) => {
+            const next = e.currentTarget.checked
+            setTestBuild(next)
+            if (next) setValidationError(null)
+          }}
+        />
+        <Text size="xs" c="dimmed">
+          Test builds reuse the current generator version, add emit=test to headers, and do not bump stored
+          serials—useful for iterating before a real release.
+        </Text>
+      </Stack>
+
+      {validationError && (
+        <Alert color="red" title="Validation Error">
+          {validationError}
+        </Alert>
+      )}
+
+      <Button onClick={() => void handleBuild()} loading={isBuilding} disabled={!testBuild && !buildNote.trim()}>
+        Build Configs
+      </Button>
+
+      {buildResult && (
+        <Alert
+          color={buildResult.success ? 'green' : 'red'}
+          title={buildResult.success ? '✓ Build successful!' : '✗ Build failed'}
+        >
+          {buildResult.success ? (
+            buildResult.buildId && (
+              <Text size="sm">
+                Build ID: {buildResult.buildId}
+                <br />
+                Output directory: {outDir}
+              </Text>
+            )
+          ) : (
+            <>
+              {buildResult.error && (
+                <>
+                  <Text size="sm">{buildResult.error}</Text>
+                  {buildResult.buildId && (
+                    <Text size="xs" mt="xs">
+                      Build ID: {buildResult.buildId}
+                    </Text>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </Alert>
+      )}
+    </>
+  )
+}

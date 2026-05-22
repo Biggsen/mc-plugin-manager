@@ -1,6 +1,6 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21; items 1–2 completed 2026-05-22)  
+**Status:** Backlog (opportunities identified 2026-05-21; items 1–3 completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
 Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
@@ -9,7 +9,7 @@ Related: [Performance_Improvements.md](./Performance_Improvements.md) · Complet
 
 ## Summary
 
-The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **large monolithic files** (React screens, `tabGenerator`), **duplicated utilities**, and **inconsistent module style**. Build IPC orchestration and AA generation have been split into focused modules (see completed items 1–2).
+The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **`tabGenerator`**, **duplicated utilities**, and **inconsistent module style**. Build IPC, AA generation, and the three largest React screens have been split into focused modules (see completed items 1–3).
 
 ---
 
@@ -47,23 +47,23 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 **Acceptance:** Logic unchanged; stable facade; `rewardDisplayFromCeExecuteLine` now correctly re-exported from `shared/ceRewardTokens`.
 
+### 3. Split large React screens — done (2026-05-22)
+
+**Shipped:**
+
+| Screen | Facade | Hook / utils | Panels |
+|--------|--------|--------------|--------|
+| `DropTableEditorScreen.tsx` (~35) | `dropTableEditor/` | `useDropTableEditor`, `dropTableEditorUtils` | `DropTableMetaForm`, `DropTableItemList`, `DropTableOverridePanel` |
+| `CrateEditorScreen.tsx` (~37) | `crateEditor/` | `useCrateEditor`, `crateEditorUtils` | `CrateMetaForm`, `CrateEditorModals`, `CrateItemPicker`, `CratePrizeList` |
+| `BuildScreen.tsx` (~30) | `buildScreen/` | `useBuildScreen`, `buildScreenConstants` | `BuildPluginTogglesPanel`, `BuildPathOverridesPanel`, `BuildOutputPanel`, `BuildReportPanel` |
+
+**Tests:** `dropTableEditorUtils.test.ts` (7), `crateEditorUtils.test.ts` (9), `buildScreenConstants.test.ts` (3).
+
+**Acceptance:** No UX regression; screen files are composition-only; hooks hold state and IPC.
+
 ---
 
 ## High priority
-
-### 3. Split large React screens
-
-**Problem:** UI logic, data fetching, filtering, and forms live in very large components.
-
-| File | ~Lines | Split ideas |
-|------|--------|-------------|
-| `src/screens/DropTableEditorScreen.tsx` | 1,000+ | `useDropTableEditor`, `DropTableItemList`, `DropTableOverridePanel`, `DropTableMetaForm` |
-| `src/screens/CrateEditorScreen.tsx` | large | Prize editor, template preview, library picker hooks |
-| `src/screens/BuildScreen.tsx` | large | Plugin toggles panel, build report panel, path overrides |
-
-**Acceptance:** No UX regression; smaller re-render surfaces; shared hooks covered by tests where logic is non-trivial.
-
----
 
 ### 4. Unify duplicated utilities
 
@@ -163,7 +163,7 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 1. Shared utilities (`normalizeItemId`, region counts) — low risk.  
 2. ~~`buildHandlers` emitter extraction~~ — **done** (2026-05-22).  
 3. ~~`aaGenerator` split~~ — **done** (2026-05-22).  
-4. React screen splits — incremental per screen.  
+4. ~~React screen splits~~ — **done** (2026-05-22).  
 5. `runPluginBuild` extension — as new plugins are added.
 
 ---
