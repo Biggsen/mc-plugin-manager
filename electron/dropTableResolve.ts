@@ -1,4 +1,5 @@
 import type { DropTableSelectedEntry, ServerProfile, ResolvedDropTable } from './types'
+import type { BuildSession } from './build/buildSession'
 import { loadDropTableLibrary } from './dropTableLibrary'
 import { loadBundledItemIndex, itemIndexToUnitBuyMap } from './itemIndex'
 import { normalizeItemId } from './dropTableNormalize'
@@ -33,14 +34,17 @@ function normalizeResolvedEntries(
   })
 }
 
-export function resolveDropTablesForServer(profile: ServerProfile): {
+export function resolveDropTablesForServer(
+  profile: ServerProfile,
+  session?: BuildSession
+): {
   resolved: ResolvedDropTable[]
   warnings: string[]
 } {
   const warnings: string[] = []
-  const library = loadDropTableLibrary()
+  const library = session?.dropTableLibrary ?? loadDropTableLibrary()
   const byId = new Map(library.map((e) => [e.id, e]))
-  const { items } = loadBundledItemIndex()
+  const items = session?.itemIndex ?? loadBundledItemIndex().items
   const unitBuyByItem = itemIndexToUnitBuyMap(items)
   const knownItemIds = new Set(items.map((i) => i.id))
 
@@ -90,8 +94,8 @@ export function resolveDropTablesForServer(profile: ServerProfile): {
 }
 
 /** All LM YAML table keys owned by the app (for merge delete-before-write). */
-export function allLibraryTableNames(): string[] {
-  const library = loadDropTableLibrary()
+export function allLibraryTableNames(session?: BuildSession): string[] {
+  const library = session?.dropTableLibrary ?? loadDropTableLibrary()
   const names = new Set<string>()
   for (const e of library) {
     const n = e.name.trim()

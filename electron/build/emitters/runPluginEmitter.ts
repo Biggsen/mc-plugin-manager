@@ -6,10 +6,16 @@ import type { PluginType } from '../../types'
 
 export function emitRunPluginBuild(type: PluginType, ctx: BuildEmitContext): EmitterResult {
   const nextGeneratorVersion = ctx.versionForEmit(type)
-  const result = runPluginBuild(type, ctx.profile, ctx.inputs, {
-    ...ctx.buildContextBase,
-    nextGeneratorVersion,
-  })
+  const result = runPluginBuild(
+    type,
+    ctx.profile,
+    ctx.inputs,
+    {
+      ...ctx.buildContextBase,
+      nextGeneratorVersion,
+    },
+    ctx.buildSession
+  )
   if (!result.success) {
     return { success: false, error: result.error }
   }

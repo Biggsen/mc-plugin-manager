@@ -1,14 +1,16 @@
 import type { ResolvedMilestoneRewards, ServerProfile } from './types'
+import type { BuildSession } from './build/buildSession'
 import { loadMilestoneRewardsLibrary } from './milestoneRewardsLibrary'
 import { listServerIds, loadServerProfile, saveServerProfile } from './storage'
 
 export function resolveMilestoneRewardsForServer(
-  profile: ServerProfile
+  profile: ServerProfile,
+  session?: BuildSession
 ): ResolvedMilestoneRewards | null {
   const profileId = profile.milestoneRewards?.libraryProfileId
   if (!profileId || typeof profileId !== 'string') return null
 
-  const library = loadMilestoneRewardsLibrary()
+  const library = session?.milestoneLibrary ?? loadMilestoneRewardsLibrary()
   const entry = library.find((p) => p.id === profileId)
   if (!entry) return null
 

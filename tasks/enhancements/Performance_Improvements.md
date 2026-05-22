@@ -15,7 +15,7 @@ Build and compare flows are **CPU- and I/O-bound on the Electron main thread**: 
 
 ## High priority
 
-### 1. Build session cache (bundled data + libraries)
+### 1. Build session cache (bundled data + libraries) — done (2026-05-22)
 
 **Problem:** A single build may load the same data multiple times:
 
@@ -38,11 +38,13 @@ interface BuildSession {
 
 Pass `session` into resolvers and `buildPluginContent`; load each source **once** per build.
 
-**Files:** `buildHandlers.ts`, `buildPluginConfig.ts`, `dropTableResolve.ts`, `milestoneRewardsResolve.ts`.
+**Files:** `buildSession.ts`, `buildEmitContext.ts`, `buildPluginConfig.ts`, `dropTableResolve.ts`, `milestoneRewardsResolve.ts`, `crateYamlFromTemplate.ts`, `crazyCratesEmitter.ts`.
 
 **Expected gain:** Fewer disk reads and JSON parses; predictable latency as libraries grow.
 
 **Acceptance:** One read per resource per build; warnings aggregated unchanged.
+
+**Implementation:** `createBuildSession()` runs once in `createBuildEmitContext()`; `ctx.buildSession` passed to plugin builds and CrazyCrates crate templates. Resolvers accept optional `session` for non-build callers (unchanged load-on-demand).
 
 ---
 
@@ -181,7 +183,7 @@ Store sample profile id and plugin flags in enhancement PR description.
 
 ## Suggested implementation order
 
-1. **Build session cache** — small diff, immediate win.  
+1. ~~**Build session cache**~~ — done.  
 2. **Async copy loops** (PlaceholderAPI, BookGUI) — user-visible responsiveness.  
 3. **Diff validator parse cache + hash fast path** — scales with config size.  
 4. **Lazy compare diffs** — when using compare UI on large trees.  

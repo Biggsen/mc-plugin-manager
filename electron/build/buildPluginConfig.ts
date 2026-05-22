@@ -25,7 +25,6 @@ const {
 const { generateOwnedTABSections, mergeTABConfig } = require('../tabGenerator')
 const { generateOwnedLMRules, mergeLMConfig } = require('../lmGenerator')
 const { resolveDropTablesForServer, allLibraryTableNames } = require('../dropTableResolve')
-const { loadBundledItemIndex } = require('../itemIndex')
 const {
   generateOwnedLMCustomDropTables,
   mergeLMCustomDropsConfig,
@@ -42,6 +41,7 @@ const {
 const { prependGeneratorVersionHeader } = require('../utils/generatorVersionHeader')
 
 import type { PluginType, ServerProfile, BuildTarget } from '../types'
+import type { BuildSession } from './buildSession'
 import { resolveConfigServerName } from '../shared/resolveConfigServerName'
 
 export interface BuildInputs {
@@ -115,7 +115,8 @@ function serverProfileHasLore(profile: ServerProfile): boolean {
 export function buildPluginContent(
   type: PluginType,
   profile: ServerProfile,
-  inputs: BuildInputs
+  inputs: BuildInputs,
+  session: BuildSession
 ): {
   content: string
   configPath: string
@@ -140,7 +141,7 @@ export function buildPluginContent(
       const newCommands = generateAACommands(profile.regions)
       const templateContent = fs.readFileSync(configPath, 'utf-8')
       const templateConfig = yaml.parse(templateContent)
-      const milestoneResolved = resolveMilestoneRewardsForServer(profile)
+      const milestoneResolved = resolveMilestoneRewardsForServer(profile, session)
       const newCustom = generateAACustom(
         profile.regions,
         templateConfig,
@@ -205,16 +206,15 @@ export function buildPluginContent(
       return { content, configPath, isDefault }
     }
     case 'lmcd': {
-      const { warnings: indexWarnings } = loadBundledItemIndex()
-      const { resolved, warnings: resolveWarnings } = resolveDropTablesForServer(profile)
+      const { resolved, warnings: resolveWarnings } = resolveDropTablesForServer(profile, session)
       const generated = generateOwnedLMCustomDropTables(resolved)
-      const ownedDropTables = allLibraryTableNames()
+      const ownedDropTables = allLibraryTableNames(session)
       const content = mergeLMCustomDropsConfig(configPath, generated, ownedDropTables)
       return {
         content,
         configPath,
         isDefault,
-        warnings: [...indexWarnings, ...resolveWarnings, ...generated.warnings],
+        warnings: [...session.itemIndexWarnings, ...resolveWarnings, ...generated.warnings],
         ownedDropTables,
       }
     }
@@ -266,13 +266,15 @@ export function runPluginBuild(
   type: PluginType,
   profile: ServerProfile,
   inputs: BuildInputs,
-  context: BuildPluginContext
+  context: BuildPluginContext,
+  session: BuildSession
 ): { success: true; configSource: ConfigSource; warnings: string[] } | { success: false; error: string } {
   try {
     const { content, configPath, isDefault, ceEventFragments, warnings, ownedDropTables } = buildPluginContent(
       type,
       profile,
-      inputs
+      inputs,
+      session
     )
     const validation = validatePluginDiff(type, configPath, content, ownedDropTables)
     if (!validation.valid) {

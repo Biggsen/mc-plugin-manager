@@ -29,6 +29,7 @@ export function emitCrazyCrates(ctx: BuildEmitContext): EmitterResult {
       const { yaml: crateYaml, warnings: crateTplWarnings } = buildCrateYamlFromTemplate({
         libraryEntry: row.libraryEntry ?? null,
         legacyStem: row.legacyStem,
+        itemIndex: ctx.buildSession.itemIndex,
       })
       warnings.push(...crateTplWarnings)
       writeVersionedText(ctx, session, {

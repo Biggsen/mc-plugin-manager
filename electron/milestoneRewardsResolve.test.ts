@@ -16,6 +16,7 @@ vi.mock('./storage', () => ({
   saveServerProfile: (p: ServerProfile) => saveServerProfile(p),
 }))
 
+import type { BuildSession } from './build/buildSession'
 import {
   resolveMilestoneRewardsForServer,
   removeMilestoneProfileIdFromAllServers,
@@ -42,7 +43,7 @@ describe('milestoneRewardsResolve', () => {
   })
 
   it('returns categories when profile exists', () => {
-    loadMilestoneRewardsLibrary.mockReturnValue([
+    const milestoneLibrary = [
       {
         id: 'p1',
         name: 'Preset',
@@ -50,7 +51,8 @@ describe('milestoneRewardsResolve', () => {
         createdAt: '',
         updatedAt: '',
       },
-    ])
+    ]
+    loadMilestoneRewardsLibrary.mockReturnValue(milestoneLibrary)
     const profile = {
       id: 's1',
       name: 'S',
@@ -59,6 +61,31 @@ describe('milestoneRewardsResolve', () => {
     const resolved = resolveMilestoneRewardsForServer(profile)
     expect(resolved?.profileId).toBe('p1')
     expect(resolved?.categories.villages_discovered?.first?.experience).toBe(10)
+  })
+
+  it('uses build session library without reloading', () => {
+    const profile = {
+      id: 's1',
+      name: 'S',
+      milestoneRewards: { libraryProfileId: 'p1' },
+    } as ServerProfile
+    const session: BuildSession = {
+      itemIndex: [],
+      itemIndexWarnings: [],
+      dropTableLibrary: [],
+      milestoneLibrary: [
+        {
+          id: 'p1',
+          name: 'From session',
+          categories: { villages_discovered: { first: { experience: 1 } } },
+          createdAt: '',
+          updatedAt: '',
+        },
+      ],
+    }
+    const resolved = resolveMilestoneRewardsForServer(profile, session)
+    expect(loadMilestoneRewardsLibrary).not.toHaveBeenCalled()
+    expect(resolved?.profileId).toBe('p1')
   })
 
   it('clears profile id from all servers on delete cascade', () => {

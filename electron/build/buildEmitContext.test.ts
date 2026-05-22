@@ -1,6 +1,16 @@
-import { describe, it, expect } from 'vitest'
-import { createBuildEmitContext } from './buildEmitContext'
+import { describe, it, expect, vi } from 'vitest'
 import type { ServerProfile } from '../types'
+
+vi.mock('./buildSession', () => ({
+  createBuildSession: () => ({
+    itemIndex: [],
+    itemIndexWarnings: [],
+    dropTableLibrary: [],
+    milestoneLibrary: [],
+  }),
+}))
+
+import { createBuildEmitContext } from './buildEmitContext'
 
 function minimalProfile(versions: ServerProfile['generatorVersions'] = {}): ServerProfile {
   return {

@@ -6,6 +6,14 @@ vi.mock('../storage', () => ({
 
 import { flatArtifactName, beginVersionedEmit, prependHeader } from './emitPipeline'
 import type { BuildEmitContext } from './buildEmitContext'
+import type { BuildSession } from './buildSession'
+
+const emptyBuildSession: BuildSession = {
+  itemIndex: [],
+  itemIndexWarnings: [],
+  dropTableLibrary: [],
+  milestoneLibrary: [],
+}
 
 function minimalCtx(overrides: Partial<BuildEmitContext> = {}): BuildEmitContext {
   return {
@@ -20,6 +28,7 @@ function minimalCtx(overrides: Partial<BuildEmitContext> = {}): BuildEmitContext
     headerStampNote: undefined,
     propagate: false,
     timestamp: '2026-05-22T12:00:00.000Z',
+    buildSession: emptyBuildSession,
     versionForEmit: () => 3,
     persistGeneratorVersion: () => {},
     buildContextBase: {

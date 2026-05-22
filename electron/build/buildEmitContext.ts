@@ -1,6 +1,7 @@
 import type { GeneratorVersionKey, ServerProfile, BuildTarget } from '../types'
 import type { BuildPluginContext } from './buildPluginConfig'
 import type { BuildHandlerInputs } from './buildHandlerInputs'
+import { createBuildSession, type BuildSession } from './buildSession'
 
 export interface BuildEmitContext {
   serverId: string
@@ -14,6 +15,7 @@ export interface BuildEmitContext {
   headerStampNote: string | undefined
   propagate: boolean
   timestamp: string
+  buildSession: BuildSession
   versionForEmit(key: GeneratorVersionKey): number
   persistGeneratorVersion(key: GeneratorVersionKey, emittedVersion: number): void
   buildContextBase: BuildPluginContext
@@ -68,6 +70,8 @@ export function createBuildEmitContext(args: {
     testEmit: testBuild,
   }
 
+  const buildSession = createBuildSession()
+
   return {
     serverId,
     buildId,
@@ -80,6 +84,7 @@ export function createBuildEmitContext(args: {
     headerStampNote,
     propagate,
     timestamp,
+    buildSession,
     versionForEmit,
     persistGeneratorVersion,
     buildContextBase,

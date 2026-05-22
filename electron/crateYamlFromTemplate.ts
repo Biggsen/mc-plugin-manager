@@ -7,7 +7,6 @@ import {
   CRAZY_CRATES_CRATE_BASE_TEMPLATE,
   getCrazyCratesBundledTemplatePath,
 } from './utils/crazyCratesBundledConfig'
-import { loadBundledItemIndex } from './itemIndex'
 import { buildCratePrizesYamlMap } from './cratePrizeGenerator'
 import { stringifyCrateDocument } from './utils/crateYamlEmit'
 
@@ -141,6 +140,8 @@ export function buildCrateYamlFromTemplate(params: {
   libraryEntry: CrateLibraryEntry | null
   /** When profile has no library assignments, emit legacy trio shell with empty prizes. */
   legacyStem?: CrazyCratesBundledCrateStem
+  /** Pre-loaded item index from a build session; avoids re-reading `all.json` per crate. */
+  itemIndex?: ItemIndexEntry[]
 }): { yaml: string; warnings: string[] } {
   const warnings: string[] = []
   const basePath = getCrazyCratesBundledTemplatePath(CRAZY_CRATES_CRATE_BASE_TEMPLATE)
@@ -154,7 +155,7 @@ export function buildCrateYamlFromTemplate(params: {
   const entry = params.libraryEntry
   if (entry) {
     applyThemeToCrate(crate, themeForLibraryEntry(entry))
-    const { items } = loadBundledItemIndex()
+    const items = params.itemIndex ?? []
     const itemsById = new Map<string, ItemIndexEntry>(items.map((i) => [i.id, i]))
     const prizeEntries: CratePrizeEntry[] = entry.selectedPrizeEntries ?? []
     if (prizeEntries.length === 0) {
