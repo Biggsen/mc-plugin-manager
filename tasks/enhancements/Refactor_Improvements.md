@@ -1,6 +1,6 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21; items 1–4 completed 2026-05-22)  
+**Status:** Backlog (opportunities identified 2026-05-21; items 1–5 completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
 Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
@@ -74,19 +74,21 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 **Acceptance:** One implementation per concern; renderer and electron stats stay consistent.
 
+### 5. Extend `runPluginBuild` pattern to all build outputs — done (2026-05-22)
+
+**Shipped:**
+
+- `electron/build/emitPipeline.ts` — shared versioned emit session (`beginVersionedEmit`, `prependHeader`, `writeVersionedText` / `writeVersionedTexts`, `copyVersionedArtifact`, `runVersionedEmit`, `flatArtifactName`).
+- `runPluginBuild` uses `writeTextDual` + `PLUGIN_OUTPUT_RELATIVE` (same dual-write path as copy emitters); CE event fragments use the same helper.
+- Copy/bundle emitters refactored to thin `runVersionedEmit` wrappers: DiscordSRV, Essentials, GriefPrevention, CrazyCrates, PlaceholderAPI, WorldGuard (overworld/nether), LuckPerms; BookGUI uses pipeline header helpers (outDir-only book writes unchanged).
+
+**Tests:** `emitPipeline.test.ts`; existing `dualWrite`, `luckPermsEmitter`, `emitterValidation` tests updated/passing.
+
+**Acceptance:** New copy plugins add a short emitter + `GeneratorVersionKey`; header and dual-write live in one pipeline module.
+
 ---
 
 ## High priority
-
----
-
-### 5. Extend `runPluginBuild` pattern to all build outputs
-
-**Problem:** AA, CE, TAB, LM, LMCD, MC, CW use `electron/build/buildPluginConfig.ts` → `runPluginBuild`. Copy/bundle plugins (DiscordSRV, Essentials, BookGUI, CrazyCrates, PlaceholderAPI, WorldGuard, LuckPerms, etc.) live in separate emitters with duplicated header/write patterns.
-
-**Proposal:** Register copy/generate plugins in the same pipeline (validate → optional diff → header → write paths) where applicable, or share more logic between `runPluginBuild` and emitters.
-
-**Acceptance:** New plugins add one emitter + optional `PluginType` extension, not a new 80-line block; emitters stay thin wrappers over shared pipeline code.
 
 ---
 

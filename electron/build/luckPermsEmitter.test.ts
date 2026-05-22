@@ -4,10 +4,15 @@ import { join } from 'path'
 import { tmpdir } from 'os'
 
 const getLuckPermsBundledExportPath = vi.fn()
+const ensureBuildDirectory = vi.fn()
 
 vi.mock('../utils/luckPermsBundledExport', () => ({
   LUCKPERMS_BUNDLED_EXPORT_FILENAME: 'perms-exploration.json.gz',
   getLuckPermsBundledExportPath: () => getLuckPermsBundledExportPath(),
+}))
+
+vi.mock('../storage', () => ({
+  ensureBuildDirectory: (...args: unknown[]) => ensureBuildDirectory(...args),
 }))
 
 import { emitLuckPermsCopy } from './emitters/luckPermsEmitter'
@@ -18,7 +23,6 @@ describe('emitLuckPermsCopy', () => {
   let outDir: string
   let buildDir: string
   let bundledPath: string
-  const ensureBuildDirectory = vi.fn()
 
   beforeEach(() => {
     const srcDir = mkdtempSync(join(tmpdir(), 'lp-src-'))
@@ -32,7 +36,7 @@ describe('emitLuckPermsCopy', () => {
 
   it('writes flat artifacts under outDir and buildDir when not propagating', () => {
     const ctx = testEmitContext({ inputs: { outDir }, propagate: false })
-    const result = emitLuckPermsCopy(ctx, { ensureBuildDirectory })
+    const result = emitLuckPermsCopy(ctx)
     expect(result.success).toBe(true)
     const flatName = `test-server-luckperms-${LUCKPERMS_BUNDLED_EXPORT_FILENAME}`
     const outFlat = join(outDir, flatName)
@@ -48,7 +52,7 @@ describe('emitLuckPermsCopy', () => {
 
   it('writes under LuckPerms plugin folder when propagating', () => {
     const ctx = testEmitContext({ inputs: { outDir }, propagate: true })
-    const result = emitLuckPermsCopy(ctx, { ensureBuildDirectory })
+    const result = emitLuckPermsCopy(ctx)
     expect(result.success).toBe(true)
     const propagated = join(outDir, 'LuckPerms', LUCKPERMS_BUNDLED_EXPORT_FILENAME)
     const flatName = `test-server-luckperms-${LUCKPERMS_BUNDLED_EXPORT_FILENAME}`

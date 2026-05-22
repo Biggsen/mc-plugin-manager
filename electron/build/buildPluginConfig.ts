@@ -7,10 +7,12 @@ const path = require('path')
 const yaml = require('yaml')
 const {
   resolveConfigPath,
-  getPluginOutputPaths,
+  CONFIG_FILENAMES,
+  PLUGIN_OUTPUT_RELATIVE,
   getCEEventFragmentPropagatedRelativePath,
   getCEEventFragmentFlatName,
 } = require('../utils/configPathResolver')
+const { writeTextDual } = require('./dualWrite')
 const { ensureBuildDirectory } = require('../storage')
 const { generateAACommands, generateAACustom, mergeAAConfig } = require('../aaGenerator')
 const { resolveMilestoneRewardsForServer } = require('../milestoneRewardsResolve')
@@ -290,31 +292,29 @@ export function runPluginBuild(
     }
     const contentToWrite = prependGeneratorVersionHeader(content, headerArgs)
     const buildDir = ensureBuildDirectory(context.serverId, context.buildId)
-    const { outputPath, buildPath } = getPluginOutputPaths(
-      type,
-      inputs.outDir,
+    const flatName = `${context.serverNameSanitized}-${CONFIG_FILENAMES[type]}`
+    writeTextDual({
+      content: contentToWrite,
+      flatName,
       buildDir,
-      context.serverNameSanitized,
-      context.propagate
-    )
-    if (context.propagate) {
-      fs.mkdirSync(path.dirname(outputPath), { recursive: true })
-    }
-    fs.writeFileSync(outputPath, contentToWrite, 'utf-8')
-    fs.writeFileSync(buildPath, contentToWrite, 'utf-8')
+      outDir: inputs.outDir,
+      propagate: context.propagate,
+      propagatedRelativePath: PLUGIN_OUTPUT_RELATIVE[type],
+    })
 
     if (type === 'ce' && ceEventFragments) {
       const sn = context.serverNameSanitized
       for (const basename of CE_EVENT_FRAGMENT_BASENAMES) {
         const fragBody = ceEventFragments[basename]
         const fragToWrite = prependGeneratorVersionHeader(fragBody, headerArgs)
-        const fragBuildPath = path.join(buildDir, getCEEventFragmentFlatName(sn, basename))
-        const fragOutputPath = context.propagate
-          ? path.join(inputs.outDir, getCEEventFragmentPropagatedRelativePath(basename))
-          : path.join(inputs.outDir, getCEEventFragmentFlatName(sn, basename))
-        fs.mkdirSync(path.dirname(fragOutputPath), { recursive: true })
-        fs.writeFileSync(fragOutputPath, fragToWrite, 'utf-8')
-        fs.writeFileSync(fragBuildPath, fragToWrite, 'utf-8')
+        writeTextDual({
+          content: fragToWrite,
+          flatName: getCEEventFragmentFlatName(sn, basename),
+          buildDir,
+          outDir: inputs.outDir,
+          propagate: context.propagate,
+          propagatedRelativePath: getCEEventFragmentPropagatedRelativePath(basename),
+        })
       }
     }
 

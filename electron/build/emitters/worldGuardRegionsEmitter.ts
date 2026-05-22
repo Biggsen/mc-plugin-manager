@@ -1,20 +1,16 @@
 const fs = require('fs')
-const {
-  prependGeneratorVersionHeader,
-  stripGeneratorVersionCommentLines,
-} = require('../../utils/generatorVersionHeader')
+const { stripGeneratorVersionCommentLines } = require('../../utils/generatorVersionHeader')
 const {
   sanitizeWorldGuardWorldFolder,
   getWorldGuardRegionsPropagatedRelativePath,
 } = require('../../utils/worldGuardRegionsPaths')
 import type { BuildEmitContext } from '../buildEmitContext'
-import { writeTextDual } from '../dualWrite'
+import { flatArtifactName, runVersionedEmit, writeVersionedText } from '../emitPipeline'
 import { worldGuardSourceValidationError, type WorldGuardVariant } from './worldGuardValidation'
 import type { EmitterResult } from './types'
 
 function variantConfig(variant: WorldGuardVariant): {
   versionKey: 'worldguardregions' | 'worldguardregionsnether'
-  plugin: 'worldguardregions' | 'worldguardregionsnether'
   flatSuffix: string
   sourcePath: (ctx: BuildEmitContext) => string
   worldFolder: (ctx: BuildEmitContext) => string | undefined
@@ -25,7 +21,6 @@ function variantConfig(variant: WorldGuardVariant): {
   if (variant === 'overworld') {
     return {
       versionKey: 'worldguardregions',
-      plugin: 'worldguardregions',
       flatSuffix: 'worldguard-regions',
       sourcePath: (ctx) => (ctx.inputs.worldGuardRegionsPath ?? '').trim(),
       worldFolder: (ctx) => ctx.inputs.worldGuardRegionsWorldFolder,
@@ -40,7 +35,6 @@ function variantConfig(variant: WorldGuardVariant): {
   }
   return {
     versionKey: 'worldguardregionsnether',
-    plugin: 'worldguardregionsnether',
     flatSuffix: 'worldguard-regions-nether',
     sourcePath: (ctx) => (ctx.inputs.worldGuardRegionsNetherPath ?? '').trim(),
     worldFolder: (ctx) => ctx.inputs.worldGuardRegionsNetherWorldFolder,
@@ -65,38 +59,18 @@ function emitWorldGuardRegionsVariant(
     return { success: false, error: validationError }
   }
 
-  try {
-    const { ensureBuildDirectory } = require('../../storage')
-    const nextGeneratorVersion = ctx.versionForEmit(cfg.versionKey)
+  return runVersionedEmit(ctx, cfg.versionKey, cfg.failureMessage, (session) => {
     const rawBody = fs.readFileSync(srcPath, 'utf-8')
     const body = stripGeneratorVersionCommentLines(rawBody)
-    const content = prependGeneratorVersionHeader(body, {
-      plugin: cfg.plugin,
-      profileId: ctx.serverId,
-      buildId: ctx.buildId,
-      nextVersion: nextGeneratorVersion,
-      generatedAt: ctx.timestamp,
-      buildNote: ctx.headerStampNote,
-      testEmit: ctx.testBuild,
-    })
-    const flatName = `${ctx.serverNameSanitized}-${cfg.flatSuffix}.yml`
-    const buildDir = ensureBuildDirectory(ctx.serverId, ctx.buildId)
     const worldFolder = sanitizeWorldGuardWorldFolder(cfg.worldFolder(ctx))
-    writeTextDual({
-      content,
-      flatName,
-      buildDir,
-      outDir: ctx.inputs.outDir,
-      propagate: ctx.propagate,
+    writeVersionedText(ctx, session, {
+      body,
+      flatName: flatArtifactName(ctx, `${cfg.flatSuffix}.yml`),
       propagatedRelativePath: getWorldGuardRegionsPropagatedRelativePath(worldFolder),
     })
-    ctx.persistGeneratorVersion(cfg.versionKey, nextGeneratorVersion)
     cfg.setProfilePaths(ctx, srcPath, worldFolder)
-    return { success: true, configSource: { path: srcPath, isDefault: false } }
-  } catch (error: unknown) {
-    const err = error as Error
-    return { success: false, error: err.message || cfg.failureMessage }
-  }
+    return { configSource: { path: srcPath, isDefault: false } }
+  })
 }
 
 export function emitWorldGuardRegions(ctx: BuildEmitContext): EmitterResult {
