@@ -1,6 +1,6 @@
 # Refactor Improvements — Backlog
 
-**Status:** Backlog (opportunities identified 2026-05-21)  
+**Status:** Backlog (opportunities identified 2026-05-21; item 1 completed 2026-05-22)  
 **Purpose:** Improve maintainability, reduce duplication, and make the codebase easier to extend without changing product behavior.
 
 Related: [Performance_Improvements.md](./Performance_Improvements.md) · Completed prior work: [Refactor_Spec.md](../completed/Refactor_Spec.md)
@@ -9,27 +9,33 @@ Related: [Performance_Improvements.md](./Performance_Improvements.md) · Complet
 
 ## Summary
 
-The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **large monolithic files**, **duplicated utilities**, **inconsistent module style**, and **build orchestration** that has outgrown a single IPC handler.
+The generator architecture is sound (`runPluginBuild`, per-plugin modules, shared `@shared/types`, Vitest on core paths). Remaining pain is concentrated in **large monolithic files**, **duplicated utilities**, and **inconsistent module style**. Build IPC orchestration has been split into emitters (see completed item 1).
+
+---
+
+## Completed
+
+### 1. Split `buildHandlers.ts` — done (2026-05-22, `ceed920`)
+
+**Shipped:**
+
+- `electron/ipc/handlers/buildHandlers.ts` (~240 lines) — validate inputs → run selected emitters → report + profile save only.
+- `electron/build/emitters/` — per-plugin emitters (`emitRunPluginBuild`, `emitDiscordSrv`, `emitEssentials`, `emitBookGui`, `emitGriefPrevention`, `emitCrazyCrates`, `emitLuckPermsCopy`, `emitPlaceholderApiBundle`, `emitWorldGuardRegions` / nether).
+- Shared: `buildEmitContext.ts` (`versionForEmit`, `persistGeneratorVersion`, `buildContextBase`), `buildHandlerInputs.ts`, `dualWrite.ts`.
+- Validation helpers: `mcValidation.ts`, `discordSrvValidation.ts`, `worldGuardValidation.ts`.
+
+**Tests added (opt-in via `npm run test:run`):**
+
+- `buildEmitContext.test.ts` — version bump vs test build.
+- `dualWrite.test.ts` — flat vs propagate writes.
+- `emitters/emitterValidation.test.ts` — MC / Discord / WorldGuard guard rails.
+- `luckPermsEmitter.test.ts` — copy layout smoke test (flat + propagate).
+
+**Acceptance:** Handler is orchestration-only; emitters isolated; behavior unchanged (golden build diff still recommended before release).
 
 ---
 
 ## High priority
-
-### 1. Split `buildHandlers.ts` (~890 lines)
-
-**Problem:** `electron/ipc/handlers/buildHandlers.ts` mixes orchestration, version-header stamping, and many plugin-specific code paths (generated YAML plugins vs copy-only bundles vs WorldGuard file copies).
-
-**Proposal:**
-
-- Introduce small **emitters** per plugin or plugin group, e.g. `emitRunPluginBuild(type)`, `emitPlaceholderApiBundle()`, `emitWorldGuardRegions()`, `emitLuckPermsCopy()`.
-- Keep `registerBuildHandlers` as: validate inputs → load profile → run selected emitters → aggregate warnings → save profile + build report.
-- Share helpers: `versionForEmit` / `persistGeneratorVersion`, `buildContextBase`, dual-write (flat + `buildDir`).
-
-**Files:** `electron/ipc/handlers/buildHandlers.ts`, new `electron/build/emitters/` (or `electron/ipc/handlers/build/`).
-
-**Acceptance:** Handler file shrinks to orchestration only; each emitter unit-testable in isolation; no behavior change on golden build output.
-
----
 
 ### 2. Split `aaGenerator.ts` (~1,200 lines)
 
@@ -83,11 +89,11 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 ### 5. Extend `runPluginBuild` pattern to all build outputs
 
-**Problem:** AA, CE, TAB, LM, LMCD, MC, CW use `electron/build/buildPluginConfig.ts` → `runPluginBuild`. DiscordSRV, Essentials, BookGUI, CrazyCrates, PlaceholderAPI, WorldGuard, etc. are inline in `buildHandlers.ts`.
+**Problem:** AA, CE, TAB, LM, LMCD, MC, CW use `electron/build/buildPluginConfig.ts` → `runPluginBuild`. Copy/bundle plugins (DiscordSRV, Essentials, BookGUI, CrazyCrates, PlaceholderAPI, WorldGuard, LuckPerms, etc.) live in separate emitters with duplicated header/write patterns.
 
-**Proposal:** Register copy/generate plugins in the same pipeline (validate → optional diff → header → write paths) where applicable.
+**Proposal:** Register copy/generate plugins in the same pipeline (validate → optional diff → header → write paths) where applicable, or share more logic between `runPluginBuild` and emitters.
 
-**Acceptance:** New plugins add one emitter + optional `PluginType` extension, not a new 80-line block in the handler.
+**Acceptance:** New plugins add one emitter + optional `PluginType` extension, not a new 80-line block; emitters stay thin wrappers over shared pipeline code.
 
 ---
 
@@ -149,18 +155,19 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 ## Testing gaps to close during refactors
 
-| Area | Suggestion |
-|------|------------|
-| `buildHandlers` / emitters | Integration test with mocked FS for one full build |
-| `lmCustomDropsGenerator` | Unit tests for merge + empty table omission |
-| Emitter registry | Snapshot or golden-file tests per plugin type |
+| Area | Suggestion | Status |
+|------|------------|--------|
+| `buildHandlers` / emitters | Integration test with mocked FS for one full build | Open |
+| `buildHandlers` / emitters | Validation, `dualWrite`, LuckPerms layout unit tests | Done (2026-05-22) |
+| `lmCustomDropsGenerator` | Unit tests for merge + empty table omission | Open |
+| Emitter registry | Snapshot or golden-file tests per plugin type | Open |
 
 ---
 
 ## Suggested implementation order
 
 1. Shared utilities (`normalizeItemId`, region counts) — low risk.  
-2. `buildHandlers` emitter extraction — highest daily-dev friction.  
+2. ~~`buildHandlers` emitter extraction~~ — **done** (2026-05-22).  
 3. `aaGenerator` split — when touching AA/structures/milestones.  
 4. React screen splits — incremental per screen.  
 5. `runPluginBuild` extension — as new plugins are added.
@@ -169,7 +176,9 @@ The generator architecture is sound (`runPluginBuild`, per-plugin modules, share
 
 ## References
 
-- `electron/ipc/handlers/buildHandlers.ts`
+- `electron/ipc/handlers/buildHandlers.ts` (orchestration)
+- `electron/build/emitters/` (per-plugin build emitters)
+- `electron/build/buildEmitContext.ts`, `electron/build/dualWrite.ts`
 - `electron/build/buildPluginConfig.ts`
 - `electron/aaGenerator.ts`, `electron/ceGenerator.ts`, `electron/tabGenerator.ts`
 - `src/screens/DropTableEditorScreen.tsx`, `src/screens/BuildScreen.tsx`
