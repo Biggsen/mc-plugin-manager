@@ -46,6 +46,7 @@ type RegionsMetaExport = {
     items?: Array<{ id: string; name: string }>
     theme?: Array<{ a: string; b: string }>
     description?: string
+    coords?: { x: number; y?: number; z: number }
   }>
   onboarding?: {
     startRegionId: string
@@ -98,6 +99,41 @@ function parseStructureFamilies(
     out[typeKey] = { label: label.trim(), counter: counter.trim() }
   }
   return Object.keys(out).length > 0 ? out : undefined
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+/**
+ * Parse regions-meta `coords`; invalid values are ignored with a warning.
+ * Exported for unit tests.
+ */
+export function parseRegionCoords(
+  regionId: string,
+  kind: RegionKind,
+  raw: unknown
+): { x: number; y?: number; z: number } | undefined {
+  if (raw === undefined || raw === null) return undefined
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    console.warn(`Region ${regionId}: coords expected object, ignoring`)
+    return undefined
+  }
+  const c = raw as Record<string, unknown>
+  if (!isFiniteNumber(c.x) || !isFiniteNumber(c.z)) {
+    console.warn(`Region ${regionId}: coords must have numeric x and z, ignoring`)
+    return undefined
+  }
+  if (c.y !== undefined && !isFiniteNumber(c.y)) {
+    console.warn(`Region ${regionId}: coords.y must be numeric when present, ignoring`)
+    return undefined
+  }
+  if (kind === 'system' || kind === 'water') {
+    console.warn(`Region ${regionId}: coords is unusual for kind ${kind}`)
+  }
+  const coords: { x: number; y?: number; z: number } = { x: c.x, z: c.z }
+  if (c.y !== undefined) coords.y = c.y
+  return coords
 }
 
 /**
@@ -526,6 +562,8 @@ export function importRegionsMeta(
     if (region.items?.length) record.items = region.items
     if (region.theme?.length) record.theme = region.theme
     if (region.description) record.description = region.description
+    const coords = parseRegionCoords(canonicalId, region.kind as RegionKind, region.coords)
+    if (coords) record.coords = coords
 
     regions.push(record)
   }
@@ -587,4 +625,4 @@ export function importRegionsMeta(
   return result
 }
 
-module.exports = { importRegions, importRegionsMeta, classifyRegion }
+module.exports = { importRegions, importRegionsMeta, classifyRegion, parseRegionCoords }

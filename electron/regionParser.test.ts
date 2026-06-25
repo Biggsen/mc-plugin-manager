@@ -1,8 +1,8 @@
 import { mkdtempSync, writeFileSync, unlinkSync } from 'fs'
 import { join } from 'path'
 import { tmpdir } from 'os'
-import { describe, it, expect } from 'vitest'
-import { classifyRegion, importRegionsMeta } from './regionParser'
+import { describe, it, expect, vi } from 'vitest'
+import { classifyRegion, importRegionsMeta, parseRegionCoords } from './regionParser'
 
 describe('classifyRegion', () => {
   const noOnboarding = { startRegionId: '', teleport: { world: 'world', x: 0, z: 0 } }
@@ -240,5 +240,124 @@ regions:
     } finally {
       unlinkSync(filePath)
     }
+  })
+
+  it('imports coords on village, heart, nerve, and structure', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'coords.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+structureFamilies:
+  ancient_city:
+    label: Ancient Cities
+    counter: ancient_cities_found
+regions:
+  - id: cherrybrook
+    world: overworld
+    kind: village
+    discover:
+      method: on_enter
+    coords:
+      x: 224
+      z: -848
+      y: 99
+  - id: heart_of_warriotos
+    world: overworld
+    kind: heart
+    discover:
+      method: on_enter
+    coords:
+      x: 661
+      z: -23
+      y: 76
+  - id: nerve_of_warriotos
+    world: overworld
+    kind: nerve
+    discover:
+      method: on_enter
+    coords:
+      x: -85
+      z: -478
+      y: 5
+  - id: inner_core
+    world: overworld
+    kind: structure
+    structureType: ancient_city
+    discover:
+      method: on_enter
+    coords:
+      x: -256
+      z: -336
+      y: -32
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      expect(result.regions.find((r) => r.id === 'cherrybrook')?.coords).toEqual({
+        x: 224,
+        y: 99,
+        z: -848,
+      })
+      expect(result.regions.find((r) => r.id === 'heart_of_warriotos')?.coords).toEqual({
+        x: 661,
+        y: 76,
+        z: -23,
+      })
+      expect(result.regions.find((r) => r.id === 'nerve_of_warriotos')?.coords).toEqual({
+        x: -85,
+        y: 5,
+        z: -478,
+      })
+      expect(result.regions.find((r) => r.id === 'inner_core')?.coords).toEqual({
+        x: -256,
+        y: -32,
+        z: -336,
+      })
+    } finally {
+      unlinkSync(filePath)
+    }
+  })
+
+  it('omits invalid coords and keeps region', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'bad-coords.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+regions:
+  - id: bad_coords
+    world: overworld
+    kind: village
+    discover:
+      method: on_enter
+    coords:
+      x: 1
+      z: not-a-number
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      const village = result.regions.find((r) => r.id === 'bad_coords')
+      expect(village?.kind).toBe('village')
+      expect(village?.coords).toBeUndefined()
+      expect(warn).toHaveBeenCalledWith(
+        'Region bad_coords: coords must have numeric x and z, ignoring'
+      )
+    } finally {
+      warn.mockRestore()
+      unlinkSync(filePath)
+    }
+  })
+})
+
+describe('parseRegionCoords', () => {
+  it('returns coords without y when y is omitted', () => {
+    expect(parseRegionCoords('test', 'village', { x: 10, z: -20 })).toEqual({ x: 10, z: -20 })
   })
 })

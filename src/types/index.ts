@@ -148,6 +148,14 @@ export interface RegionRecord {
   loreBookAnchors?: string[]
   /** Lore book description override: editable text for lore books. When set, used instead of description for export. Cleared on re-import. */
   loreBookDescription?: string
+  /** Block position from regions-meta `coords` (navigation anchors for villages, hearts, nerves, structures). */
+  coords?: RegionCoords
+}
+
+export interface RegionCoords {
+  x: number
+  y?: number
+  z: number
 }
 
 export interface OnboardingConfig {

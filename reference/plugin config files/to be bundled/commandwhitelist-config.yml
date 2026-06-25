@@ -49,6 +49,7 @@ groups:
     - lore
     - bookgui
     - structures
+    - vote_compass
     - main
     - abandonclaim
     - trust

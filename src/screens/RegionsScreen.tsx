@@ -21,7 +21,7 @@ import {
   IconDroplet,
   IconDownload,
 } from '@tabler/icons-react'
-import type { ServerProfile, RegionRecord } from '../types'
+import type { ServerProfile, RegionRecord, RegionCoords } from '../types'
 import { formatRegionLabel } from '@shared/stringFormatters'
 import {
   buildRegionExportDocument,
@@ -113,6 +113,12 @@ function kindColor(kind: RegionRecord['kind']): string {
   }
 }
 
+function formatRegionCoords(coords: RegionCoords): string {
+  const parts = [`x: ${coords.x}`, `z: ${coords.z}`]
+  if (coords.y !== undefined) parts.splice(1, 0, `y: ${coords.y}`)
+  return parts.join(', ')
+}
+
 function RegionPanel({
   region,
   levelledMobsDifficulty,
@@ -141,6 +147,11 @@ function RegionPanel({
           {region.discover.commandIdOverride && (
             <Text size="sm">
               Command ID override: <strong>{region.discover.commandIdOverride}</strong>
+            </Text>
+          )}
+          {region.coords && (
+            <Text size="sm">
+              Coords: <strong>{formatRegionCoords(region.coords)}</strong>
             </Text>
           )}
         </Group>

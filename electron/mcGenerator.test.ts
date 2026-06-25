@@ -58,4 +58,37 @@ describe('generateMCConfig', () => {
     const desertIdx = out.indexOf('desert_ruins')
     expect(cherryIdx).toBeLessThan(desertIdx)
   })
+
+  it('merges vote_compass commands when regions have compass coords', () => {
+    const regions: RegionRecord[] = [
+      {
+        world: 'overworld',
+        id: 'cherrybrook',
+        kind: 'village',
+        discover: { method: 'on_enter', recipeId: 'village' },
+        coords: { x: 224, y: 99, z: -848 },
+      },
+      {
+        world: 'overworld',
+        id: 'heart_of_test',
+        kind: 'heart',
+        discover: { method: 'on_enter', recipeId: 'heart' },
+        coords: { x: 10, y: 20, z: 30 },
+      },
+    ]
+    const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', regions, false)
+    expect(out).toMatch(/vote_compass:/)
+    expect(out).toMatch(/type: RUN_CONSOLE_RANDOM/)
+    expect(out).toContain("'random_village_compass $arg1'")
+    expect(out).toContain("'random_heart_compass $arg1'")
+    expect(out).toContain("'minecraft:give $arg1 minecraft:compass")
+    expect(out).toContain('target_id:"cherrybrook"')
+    expect(out).toContain("Wayfinder''s Compass")
+  })
+
+  it('omits compass commands when no coords are present', () => {
+    const regions: RegionRecord[] = [region('oak_village', 'village')]
+    const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', regions, false)
+    expect(out).not.toMatch(/vote_compass:/)
+  })
 })

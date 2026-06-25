@@ -2,6 +2,7 @@ const { readFileSync } = require('fs')
 const yaml = require('yaml')
 
 import type { RegionRecord } from './types'
+import { generateCompassCommands } from './mcCompassCommands'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
 const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
@@ -18,6 +19,9 @@ const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
  * When hasLore is true and regions are provided, the lore command's tab_completer is replaced with
  * main region IDs (overworld, kind: region), sorted alphabetically.
  * When hasLore is false, the lore command, server_guide_lore, and the Lore line in server_guides are omitted.
+ *
+ * When regions include coords on village/heart/nerve/structure rows, vote_compass and random_*_compass
+ * command blocks are merged into the config.
  */
 export function generateMCConfig(
   templatePath: string,
@@ -49,6 +53,11 @@ export function generateMCConfig(
       .map((r) => r.id)
       .sort((a, b) => a.localeCompare(b))
     config.lore.tab_completer = mainRegionIds
+  }
+
+  const compassCommands = generateCompassCommands(regions)
+  if (compassCommands) {
+    Object.assign(config, compassCommands)
   }
 
   return yaml.stringify(config, YAML_STRINGIFY_OPTIONS)
