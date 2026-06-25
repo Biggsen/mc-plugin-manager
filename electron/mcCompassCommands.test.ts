@@ -5,7 +5,9 @@ import {
   buildCompassGiveLine,
   buildVoteCompassRuncmd,
   generateCompassCommands,
+  generateVoteRewardCommand,
   VILLAGE_COMPASS_NAMES,
+  VOTE_REWARD_GIVE_LINES,
 } from './mcCompassCommands'
 import type { RegionRecord } from './types'
 import { Scalar } from 'yaml'
@@ -74,6 +76,21 @@ describe('buildCompassGiveLine', () => {
       },
     }
     expect(buildCompassCustomData(region, 'vote')).toContain('target_name:"Deep Core"')
+  })
+})
+
+describe('generateVoteRewardCommand', () => {
+  it('builds vote_reward with quoted console give lines', () => {
+    const commands = generateVoteRewardCommand()
+    expect(commands.vote_reward).toMatchObject({
+      command: '/vote_reward',
+      type: 'RUN_CONSOLE_RANDOM',
+      register: true,
+      required_args: 1,
+    })
+    const runcmd = (commands.vote_reward as { runcmd: Scalar[] }).runcmd
+    expect(runcmd).toHaveLength(VOTE_REWARD_GIVE_LINES.length)
+    expect(runcmdLineValues(runcmd)).toEqual([...VOTE_REWARD_GIVE_LINES])
   })
 })
 

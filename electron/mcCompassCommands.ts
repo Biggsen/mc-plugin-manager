@@ -82,6 +82,25 @@ export const COMPASS_VOTE_WEIGHTS: Record<CompassTargetKind, number> = {
   nerve: 1,
 }
 
+export const VOTE_REWARD_GIVE_LINES = [
+  'minecraft:give $arg1 paper 32',
+  'minecraft:give $arg1 redstone 12',
+  'minecraft:give $arg1 torch 32',
+  'minecraft:give $arg1 iron_ingot 4',
+  'minecraft:give $arg1 gold_ingot 1',
+  'minecraft:give $arg1 coal 12',
+  'minecraft:give $arg1 lantern 4',
+  'minecraft:give $arg1 cooked_beef 8',
+  'minecraft:give $arg1 white_wool 16',
+  'minecraft:give $arg1 oak_log 8',
+  'minecraft:give $arg1 leather 8',
+  'minecraft:give $arg1 white_banner 3',
+  'minecraft:give $arg1 bookshelf 2',
+  'minecraft:give $arg1 map 1',
+  'minecraft:give $arg1 emerald 1',
+  'minecraft:give $arg1 diamond 1',
+] as const
+
 function quoteRuncmdLine(line: string): Scalar {
   const scalar = new Scalar(line)
   scalar.type = Scalar.QUOTE_SINGLE
@@ -153,6 +172,19 @@ export function buildVoteCompassRuncmd(presentKinds: ReadonlySet<CompassTargetKi
   return runcmd
 }
 
+export function generateVoteRewardCommand(): Record<string, unknown> {
+  return {
+    vote_reward: {
+      command: '/vote_reward',
+      type: 'RUN_CONSOLE_RANDOM',
+      'permission-required': false,
+      register: true,
+      required_args: 1,
+      runcmd: VOTE_REWARD_GIVE_LINES.map((line) => quoteRuncmdLine(line)),
+    },
+  }
+}
+
 function buildKindCompassCommand(
   kind: CompassTargetKind,
   regions: RegionRecord[],
@@ -218,6 +250,7 @@ export function generateCompassCommands(
 }
 
 module.exports = {
+  generateVoteRewardCommand,
   generateCompassCommands,
   assignCompassFlavourNames,
   buildCompassCustomData,

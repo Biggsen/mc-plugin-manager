@@ -49,7 +49,7 @@ groups:
     - lore
     - bookgui
     - structures
-    - vote_compass
+    - vote
     - main
     - abandonclaim
     - trust

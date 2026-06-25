@@ -21,6 +21,8 @@ describe('generateMCConfig', () => {
     expect(out).toContain('charidh')
     expect(out).not.toContain('{SERVER_NAME}')
     expect(out).not.toContain('{TEBEX_SUBDOMAIN}')
+    expect(out).toMatch(/vote_reward:/)
+    expect(out).toContain("'minecraft:give $arg1 paper 32'")
   })
 
   it('omits discord command block', () => {
@@ -77,7 +79,10 @@ describe('generateMCConfig', () => {
       },
     ]
     const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', regions, false)
-    expect(out).toMatch(/vote_compass:/)
+    const rewardIdx = out.indexOf('vote_reward:')
+    const compassIdx = out.indexOf('vote_compass:')
+    expect(rewardIdx).toBeGreaterThan(-1)
+    expect(compassIdx).toBeGreaterThan(rewardIdx)
     expect(out).toMatch(/type: RUN_CONSOLE_RANDOM/)
     expect(out).toContain("'random_village_compass $arg1'")
     expect(out).toContain("'random_heart_compass $arg1'")
