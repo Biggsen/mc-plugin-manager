@@ -32,37 +32,75 @@ export function saveOutputPathPresets(presets: OutputPathPreset[]): void {
   window.localStorage.setItem(OUTPUT_PATH_PRESETS_KEY, JSON.stringify(presets))
 }
 
+/** Server detail nav sections linked from build plugin dependency hints. */
+export type BuildDependencySection =
+  | 'import'
+  | 'regions'
+  | 'onboarding'
+  | 'dropTables'
+  | 'crates'
+  | 'milestoneRewards'
+
+export const BUILD_DEPENDENCY_SECTION_LABELS: Record<BuildDependencySection, string> = {
+  import: 'Import Regions',
+  regions: 'Regions',
+  onboarding: 'Onboarding',
+  dropTables: 'Drop Tables',
+  crates: 'Crates',
+  milestoneRewards: 'Milestone rewards',
+}
+
 export const BUILD_PLUGINS = [
-  { id: 'aa', label: 'AdvancedAchievements', overrideLabel: 'AdvancedAchievements config.yml (optional override)', dialogTitle: 'Select AdvancedAchievements config.yml', generateKey: 'generateAA', pathKey: 'aaPath' },
-  { id: 'bookgui', label: 'BookGUI', generateKey: 'generateBookGUI', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'discordsrv', label: 'DiscordSRV', generateKey: 'generateDiscordSRV', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'essentials', label: 'EssentialsX', generateKey: 'generateEssentials', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'cw', label: 'CommandWhitelist', overrideLabel: 'CommandWhitelist config.yml (optional override)', dialogTitle: 'Select CommandWhitelist config.yml', generateKey: 'generateCW', pathKey: 'cwPath' },
-  { id: 'ce', label: 'ConditionalEvents', overrideLabel: 'ConditionalEvents config.yml (optional override)', dialogTitle: 'Select ConditionalEvents config.yml', generateKey: 'generateCE', pathKey: 'cePath' },
-  { id: 'crazycrates', label: 'CrazyCrates', generateKey: 'generateCrazyCrates', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'lm', label: 'LevelledMobs', overrideLabel: 'LevelledMobs rules.yml (optional override)', dialogTitle: 'Select LevelledMobs rules.yml', generateKey: 'generateLM', pathKey: 'lmPath' },
-  { id: 'lmcd', label: 'LevelledMobs CustomDrops', overrideLabel: 'LevelledMobs customdrops.yml (optional override)', dialogTitle: 'Select LevelledMobs customdrops.yml', generateKey: 'generateLMCustomDrops', pathKey: 'lmCustomDropsPath' },
-  { id: 'luckperms', label: 'LuckPerms', generateKey: 'generateLuckPerms', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'mc', label: 'MyCommand', overrideLabel: 'MyCommand commands.yml (optional override)', dialogTitle: 'Select MyCommand commands.yml', generateKey: 'generateMC', pathKey: 'mcPath' },
-  { id: 'placeholderapi', label: 'PlaceholderAPI', generateKey: 'generatePlaceholderAPI', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
-  { id: 'tab', label: 'TAB', overrideLabel: 'TAB config.yml (optional override)', dialogTitle: 'Select TAB config.yml', generateKey: 'generateTAB', pathKey: 'tabPath' },
-  { id: 'griefprevention', label: 'GriefPreventionData', generateKey: 'generateGriefPrevention', overrideLabel: undefined, dialogTitle: undefined, pathKey: undefined },
   {
-    id: 'worldguardregions',
-    label: 'WorldGuard regions.yml (overworld)',
-    overrideLabel: 'Overworld regions.yml (Region Forge export)',
-    dialogTitle: 'Select overworld WorldGuard regions.yml',
-    generateKey: 'generateWorldGuardRegions',
-    pathKey: 'worldGuardRegionsPath',
+    id: 'aa',
+    label: 'AdvancedAchievements',
+    generateKey: 'generateAA',
+    usesSections: ['regions', 'milestoneRewards'] as const,
   },
   {
-    id: 'worldguardregionsnether',
-    label: 'WorldGuard regions.yml (nether)',
-    overrideLabel: 'Nether regions.yml (Region Forge export)',
-    dialogTitle: 'Select nether WorldGuard regions.yml',
-    generateKey: 'generateWorldGuardRegionsNether',
-    pathKey: 'worldGuardRegionsNetherPath',
+    id: 'bookgui',
+    label: 'BookGUI',
+    generateKey: 'generateBookGUI',
+    usesSections: ['regions'] as const,
+    usesSectionsNote: 'regions with lore',
   },
+  { id: 'discordsrv', label: 'DiscordSRV', generateKey: 'generateDiscordSRV', hasBuildConfig: true },
+  { id: 'essentials', label: 'EssentialsX', generateKey: 'generateEssentials' },
+  { id: 'cw', label: 'CommandWhitelist', generateKey: 'generateCW' },
+  {
+    id: 'ce',
+    label: 'ConditionalEvents',
+    generateKey: 'generateCE',
+    usesSections: ['regions', 'onboarding'] as const,
+  },
+  {
+    id: 'crazycrates',
+    label: 'CrazyCrates',
+    generateKey: 'generateCrazyCrates',
+    usesSections: ['crates'] as const,
+  },
+  {
+    id: 'lm',
+    label: 'LevelledMobs',
+    generateKey: 'generateLM',
+    usesSections: ['regions'] as const,
+  },
+  {
+    id: 'lmcd',
+    label: 'LevelledMobs CustomDrops',
+    generateKey: 'generateLMCustomDrops',
+    usesSections: ['dropTables', 'regions'] as const,
+  },
+  { id: 'luckperms', label: 'LuckPerms', generateKey: 'generateLuckPerms' },
+  { id: 'mc', label: 'MyCommand', generateKey: 'generateMC', hasBuildConfig: true },
+  { id: 'placeholderapi', label: 'PlaceholderAPI', generateKey: 'generatePlaceholderAPI' },
+  {
+    id: 'tab',
+    label: 'TAB',
+    generateKey: 'generateTAB',
+    usesSections: ['regions'] as const,
+  },
+  { id: 'griefprevention', label: 'GriefPreventionData', generateKey: 'generateGriefPrevention' },
 ] as const
 
 export type BuildPluginId = (typeof BUILD_PLUGINS)[number]['id']
@@ -82,16 +120,14 @@ export const PLUGIN_VERSION_KEY_BY_ID: Record<BuildPluginId, GeneratorVersionKey
   placeholderapi: 'placeholderapi',
   tab: 'tab',
   griefprevention: 'griefprevention',
-  worldguardregions: 'worldguardregions',
-  worldguardregionsnether: 'worldguardregionsnether',
 }
 
-export function getInitialPluginOptions(): Record<BuildPluginId, { generate: boolean; path: string }> {
+export function getInitialPluginOptions(): Record<BuildPluginId, { generate: boolean }> {
   return BUILD_PLUGINS.reduce(
     (acc, p) => {
-      acc[p.id] = { generate: false, path: '' }
+      acc[p.id] = { generate: false }
       return acc
     },
-    {} as Record<BuildPluginId, { generate: boolean; path: string }>
+    {} as Record<BuildPluginId, { generate: boolean }>
   )
 }

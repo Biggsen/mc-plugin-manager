@@ -1,28 +1,30 @@
 import { Stack, Text } from '@mantine/core'
 import type { ServerProfile } from '../types'
 import { BuildOutputPanel } from './buildScreen/BuildOutputPanel'
-import { BuildPathOverridesPanel } from './buildScreen/BuildPathOverridesPanel'
 import { BuildPluginTogglesPanel } from './buildScreen/BuildPluginTogglesPanel'
 import { BuildReportPanel } from './buildScreen/BuildReportPanel'
+import type { BuildDependencySection } from './buildScreen/buildScreenConstants'
 import { useBuildScreen } from './buildScreen/useBuildScreen'
 
 interface BuildScreenProps {
   server: ServerProfile
   /** Called after build success or DiscordSRV persist so parent state matches saved profile (survives tab unmount). */
   onServerUpdate?: (server: ServerProfile) => void
+  /** Jump to a server data section (Regions, Onboarding, etc.) from plugin dependency links. */
+  onOpenSection?: (section: BuildDependencySection) => void
 }
 
-export function BuildScreen({ server, onServerUpdate }: BuildScreenProps) {
+export function BuildScreen({ server, onServerUpdate, onOpenSection }: BuildScreenProps) {
   const build = useBuildScreen({ server, onServerUpdate })
 
   return (
     <Stack gap="xl">
       <Text size="sm" c="dimmed">
-        Generate or include config files for the selected plugins. Use bundled defaults or provide custom sources.
+        Generate or include config files for the selected plugins. Bundled defaults are used for each plugin
+        template.
       </Text>
 
-      <BuildPluginTogglesPanel {...build} />
-      <BuildPathOverridesPanel {...build} />
+      <BuildPluginTogglesPanel {...build} onOpenSection={onOpenSection} />
       <BuildOutputPanel {...build} />
       <BuildReportPanel {...build} />
     </Stack>

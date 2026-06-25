@@ -31,8 +31,6 @@ export type GeneratorVersionKey =
   | 'crazycrates'
   | 'luckperms'
   | 'placeholderapi'
-  | 'worldguardregions'
-  | 'worldguardregionsnether'
 
 export type BuildTarget = 'next' | 'live'
 
@@ -73,17 +71,6 @@ export interface ServerProfile {
     outputDirectory?: string
     loreBooksOutputDirectory?: string
     propagateToPluginFolders?: boolean
-    /** Last selected Region Forge / WorldGuard regions.yml source for builds. */
-    worldGuardRegionsSourcePath?: string
-    /**
-     * WorldGuard world folder name under plugins/WorldGuard/worlds/ (e.g. `world`).
-     * Used when "propagate to plugin folders" is on.
-     */
-    worldGuardRegionsWorldFolder?: string
-    /** Nether WorldGuard regions.yml source (Region Forge export for nether world). */
-    worldGuardRegionsNetherSourcePath?: string
-    /** Nether world folder under WorldGuard/worlds/ (e.g. `world_nether`). */
-    worldGuardRegionsNetherWorldFolder?: string
     /** MyCommand Tebex store subdomain (left side of `.tebex.io`). */
     mcTebexSubdomain?: string
   }
@@ -213,8 +200,6 @@ export interface BuildResult {
     crazycrates?: { path: string; isDefault: boolean }
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
-    worldguardregions?: { path: string; isDefault: boolean }
-    worldguardregionsnether?: { path: string; isDefault: boolean }
   }
 }
 
@@ -261,9 +246,6 @@ export interface BuildReport {
     luckperms?: boolean
     /** Bundled PlaceholderAPI tree (YAML + binaries); treat absent as false. */
     placeholderapi?: boolean
-    /** WorldGuard regions.yml from user-provided source (e.g. Region Forge). */
-    worldguardregions?: boolean
-    worldguardregionsnether?: boolean
   }
   configSources?: {
     aa?: { path: string; isDefault: boolean }
@@ -280,8 +262,6 @@ export interface BuildReport {
     crazycrates?: { path: string; isDefault: boolean }
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
-    worldguardregions?: { path: string; isDefault: boolean }
-    worldguardregionsnether?: { path: string; isDefault: boolean }
   }
   warnings: string[]
   errors: string[]

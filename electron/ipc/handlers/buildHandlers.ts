@@ -21,8 +21,6 @@ const {
   emitCrazyCrates,
   emitLuckPermsCopy,
   emitPlaceholderApiBundle,
-  emitWorldGuardRegions,
-  emitWorldGuardRegionsNether,
   emptyGeneratedFlags,
 } = require('../../build/emitters')
 
@@ -71,9 +69,7 @@ function anyPluginSelected(inputs: BuildHandlerInputs): boolean {
       inputs.generateGriefPrevention ||
       inputs.generateCrazyCrates ||
       inputs.generateLuckPerms ||
-      inputs.generatePlaceholderAPI ||
-      inputs.generateWorldGuardRegions ||
-      inputs.generateWorldGuardRegionsNether
+      inputs.generatePlaceholderAPI
   )
 }
 
@@ -94,7 +90,7 @@ export function registerBuildHandlers(): void {
           return {
             success: false,
             error:
-              'At least one plugin (AA, BookGUI, CE, TAB, LM, LM CustomDrops, MC, CommandWhitelist, EssentialsX, DiscordSRV, GriefPreventionData, CrazyCrates, LuckPerms, PlaceholderAPI, WorldGuard overworld regions.yml, or WorldGuard nether regions.yml) must be selected',
+              'At least one plugin (AA, BookGUI, CE, TAB, LM, LM CustomDrops, MC, CommandWhitelist, EssentialsX, DiscordSRV, GriefPreventionData, CrazyCrates, LuckPerms, or PlaceholderAPI) must be selected',
           }
         }
         if (!inputs.outDir || inputs.outDir.trim().length === 0) {
@@ -166,13 +162,7 @@ export function registerBuildHandlers(): void {
           run(inputs.generateGriefPrevention, 'griefprevention', () => emitGriefPrevention(ctx)) ??
           run(inputs.generateCrazyCrates, 'crazycrates', () => emitCrazyCrates(ctx)) ??
           run(inputs.generateLuckPerms, 'luckperms', () => emitLuckPermsCopy(ctx)) ??
-          run(inputs.generatePlaceholderAPI, 'placeholderapi', () => emitPlaceholderApiBundle(ctx)) ??
-          run(inputs.generateWorldGuardRegions, 'worldguardregions', () => emitWorldGuardRegions(ctx)) ??
-          run(
-            inputs.generateWorldGuardRegionsNether,
-            'worldguardregionsnether',
-            () => emitWorldGuardRegionsNether(ctx)
-          )
+          run(inputs.generatePlaceholderAPI, 'placeholderapi', () => emitPlaceholderApiBundle(ctx))
 
         if (fail) return fail
 

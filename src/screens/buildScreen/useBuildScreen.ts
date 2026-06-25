@@ -49,33 +49,11 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [buildReport, setBuildReport] = useState<BuildReport | null>(null)
   const [pastBuilds, setPastBuilds] = useState<BuildListItem[]>([])
   const [validationError, setValidationError] = useState<string | null>(null)
-  const [showOverrides, setShowOverrides] = useState(false)
-  const [showDiscordSrvSettings, setShowDiscordSrvSettings] = useState(false)
+  const [expandedPluginId, setExpandedPluginId] = useState<BuildPluginId | null>(null)
   const [openFolderError, setOpenFolderError] = useState<string | null>(null)
-  const [worldGuardWorldFolder, setWorldGuardWorldFolder] = useState(
-    () => server.build?.worldGuardRegionsWorldFolder?.trim() || 'world'
-  )
-  const [worldGuardNetherWorldFolder, setWorldGuardNetherWorldFolder] = useState(
-    () => server.build?.worldGuardRegionsNetherWorldFolder?.trim() || 'world_nether'
-  )
   const [mcTebexSubdomain, setMcTebexSubdomain] = useState(
     () => server.build?.mcTebexSubdomain?.trim() || ''
   )
-
-  async function handleSelectPluginFile(id: BuildPluginId) {
-    const plugin = BUILD_PLUGINS.find((p) => p.id === id)
-    if (!plugin || !('dialogTitle' in plugin) || !plugin.dialogTitle) return
-    const path = await window.electronAPI.showConfigFileDialog(
-      plugin.dialogTitle,
-      pluginOptions[id].path || undefined
-    )
-    if (path) {
-      setPluginOptions((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], path },
-      }))
-    }
-  }
 
   async function handleSelectOutputDir() {
     const path = await window.electronAPI.showOutputDialog()
@@ -96,9 +74,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   }
 
   async function handleBuild() {
-    // Validate on submit
     setValidationError(null)
-    
+
     if (!BUILD_PLUGINS.some((p) => pluginOptions[p.id].generate)) {
       setValidationError('Please select at least one plugin to generate')
       return
@@ -130,19 +107,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
     }
 
-    if (pluginOptions.worldguardregions.generate && !pluginOptions.worldguardregions.path?.trim()) {
-      setValidationError('Overworld WorldGuard regions.yml requires a source file — use Browse under overrides')
-      return
-    }
-
-    if (
-      pluginOptions.worldguardregionsnether.generate &&
-      !pluginOptions.worldguardregionsnether.path?.trim()
-    ) {
-      setValidationError('Nether WorldGuard regions.yml requires a source file — use Browse under overrides')
-      return
-    }
-
     if (!testBuild && !buildNote.trim()) {
       setValidationError('Enter a build note (or enable Test build for optional note and no version bump).')
       return
@@ -162,12 +126,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       } as Record<string, unknown>
       for (const p of BUILD_PLUGINS) {
         payload[p.generateKey] = pluginOptions[p.id].generate
-        if (pluginOptions[p.id].generate && 'pathKey' in p && p.pathKey) {
-          const filePath = pluginOptions[p.id].path?.trim()
-          if (filePath) {
-            payload[p.pathKey] = filePath
-          }
-        }
       }
       if (pluginOptions.discordsrv.generate) {
         payload.discordSrv = {
@@ -180,12 +138,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
       if (pluginOptions.mc.generate) {
         payload.mcTebexSubdomain = mcTebexSubdomain.trim()
-      }
-      if (pluginOptions.worldguardregions.generate) {
-        payload.worldGuardRegionsWorldFolder = worldGuardWorldFolder.trim() || 'world'
-      }
-      if (pluginOptions.worldguardregionsnether.generate) {
-        payload.worldGuardRegionsNetherWorldFolder = worldGuardNetherWorldFolder.trim() || 'world_nether'
       }
       const result = await window.electronAPI.buildConfigs(
         server.id,
@@ -202,7 +154,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         if (updated) onServerUpdate(updated)
       }
 
-      // Load build report if successful
       if (result.success && result.buildId) {
         await loadBuildReport(result.buildId)
         void loadPastBuilds()
@@ -237,36 +188,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   }, [server.id, server.discordSrvByTarget, server.discordSrv, buildTarget])
 
   useEffect(() => {
-    setWorldGuardWorldFolder(server.build?.worldGuardRegionsWorldFolder?.trim() || 'world')
-  }, [server.id, server.build?.worldGuardRegionsWorldFolder])
-
-  useEffect(() => {
-    setWorldGuardNetherWorldFolder(
-      server.build?.worldGuardRegionsNetherWorldFolder?.trim() || 'world_nether'
-    )
-  }, [server.id, server.build?.worldGuardRegionsNetherWorldFolder])
-
-  useEffect(() => {
     setMcTebexSubdomain(server.build?.mcTebexSubdomain?.trim() || '')
   }, [server.id, server.build?.mcTebexSubdomain])
-
-  useEffect(() => {
-    const saved = server.build?.worldGuardRegionsSourcePath?.trim()
-    if (!saved) return
-    setPluginOptions((prev) => ({
-      ...prev,
-      worldguardregions: { ...prev.worldguardregions, path: saved },
-    }))
-  }, [server.id, server.build?.worldGuardRegionsSourcePath])
-
-  useEffect(() => {
-    const saved = server.build?.worldGuardRegionsNetherSourcePath?.trim()
-    if (!saved) return
-    setPluginOptions((prev) => ({
-      ...prev,
-      worldguardregionsnether: { ...prev.worldguardregionsnether, path: saved },
-    }))
-  }, [server.id, server.build?.worldGuardRegionsNetherSourcePath])
 
   useEffect(() => {
     setOpenFolderError(null)
@@ -352,19 +275,12 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     pastBuilds,
     validationError,
     setValidationError,
-    showOverrides,
-    setShowOverrides,
-    showDiscordSrvSettings,
-    setShowDiscordSrvSettings,
+    expandedPluginId,
+    setExpandedPluginId,
     openFolderError,
     setOpenFolderError,
-    worldGuardWorldFolder,
-    setWorldGuardWorldFolder,
-    worldGuardNetherWorldFolder,
-    setWorldGuardNetherWorldFolder,
     mcTebexSubdomain,
     setMcTebexSubdomain,
-    handleSelectPluginFile,
     handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,

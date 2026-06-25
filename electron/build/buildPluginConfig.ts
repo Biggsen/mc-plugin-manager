@@ -52,14 +52,7 @@ export interface BuildInputs {
   generateLMCustomDrops?: boolean
   generateMC?: boolean
   generateCW?: boolean
-  aaPath?: string
-  cePath?: string
-  tabPath?: string
-  lmPath?: string
-  lmCustomDropsPath?: string
-  mcPath?: string
   mcTebexSubdomain?: string
-  cwPath?: string
   buildTarget?: BuildTarget
   outDir: string
   propagateToPluginFolders?: boolean
@@ -85,10 +78,6 @@ export interface BuildPluginContext {
   buildNote?: string
   /** When true, header includes `emit=test`. */
   testEmit?: boolean
-}
-
-function isDefaultPath(userPath: string | undefined): boolean {
-  return !userPath || userPath.trim().length === 0
 }
 
 function resolveDiscordInviteUrl(profile: ServerProfile): string {
@@ -125,15 +114,8 @@ export function buildPluginContent(
   warnings?: string[]
   ownedDropTables?: string[]
 } {
-  const pathInput = type === 'aa' ? inputs.aaPath
-    : type === 'ce' ? inputs.cePath
-    : type === 'tab' ? inputs.tabPath
-    : type === 'lm' ? inputs.lmPath
-    : type === 'lmcd' ? inputs.lmCustomDropsPath
-    : type === 'mc' ? inputs.mcPath
-    : inputs.cwPath
-  const configPath = resolveConfigPath(type, pathInput)
-  const isDefault = isDefaultPath(pathInput)
+  const configPath = resolveConfigPath(type)
+  const isDefault = true
   const configServerName = resolveConfigServerName(profile)
 
   switch (type) {

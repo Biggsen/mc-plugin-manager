@@ -127,29 +127,15 @@ interface ElectronAPI {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
-      generateWorldGuardRegions?: boolean
-      worldGuardRegionsPath?: string
-      worldGuardRegionsWorldFolder?: string
-      generateWorldGuardRegionsNether?: boolean
-      worldGuardRegionsNetherPath?: string
-      worldGuardRegionsNetherWorldFolder?: string
       buildTarget?: import('./types').BuildTarget
       discordSrv?: import('./types').DiscordSrvSettings
-      aaPath?: string
-      cePath?: string
-      tabPath?: string
-      lmPath?: string
-      lmCustomDropsPath?: string
-      mcPath?: string
       mcTebexSubdomain?: string
-      cwPath?: string
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
       buildNote?: string
     }
   ) => Promise<BuildResult>
-  showConfigFileDialog: (title: string, defaultPath?: string) => Promise<string | null>
   showOutputDialog: () => Promise<string | null>
   showFolderDialog: (title: string, defaultPath?: string) => Promise<string | null>
   openPathInExplorer: (path: string) => Promise<{ success: boolean; error?: string }>

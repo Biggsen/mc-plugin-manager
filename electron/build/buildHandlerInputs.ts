@@ -17,12 +17,6 @@ export interface BuildHandlerInputs extends BuildInputs {
   generateCrazyCrates?: boolean
   generateLuckPerms?: boolean
   generatePlaceholderAPI?: boolean
-  generateWorldGuardRegions?: boolean
-  worldGuardRegionsPath?: string
-  worldGuardRegionsWorldFolder?: string
-  generateWorldGuardRegionsNether?: boolean
-  worldGuardRegionsNetherPath?: string
-  worldGuardRegionsNetherWorldFolder?: string
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings
   testBuild?: boolean

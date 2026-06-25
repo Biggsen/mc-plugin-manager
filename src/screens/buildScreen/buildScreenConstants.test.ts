@@ -8,11 +8,11 @@ import {
 } from './buildScreenConstants'
 
 describe('getInitialPluginOptions', () => {
-  it('initializes every plugin as unchecked with empty path', () => {
+  it('initializes every plugin as unchecked', () => {
     const opts = getInitialPluginOptions()
     expect(Object.keys(opts).length).toBe(BUILD_PLUGINS.length)
     for (const p of BUILD_PLUGINS) {
-      expect(opts[p.id]).toEqual({ generate: false, path: '' })
+      expect(opts[p.id]).toEqual({ generate: false })
     }
   })
 })

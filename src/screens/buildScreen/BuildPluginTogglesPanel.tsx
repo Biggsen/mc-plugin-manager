@@ -1,13 +1,6 @@
-import {
-  Checkbox,
-  Collapse,
-  Group,
-  Stack,
-  Text,
-  TextInput,
-  UnstyledButton,
-} from '@mantine/core'
-import { BUILD_PLUGINS } from './buildScreenConstants'
+import { Checkbox, Stack, Text } from '@mantine/core'
+import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
+import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
 
 type PluginTogglesSlice = Pick<
@@ -19,19 +12,34 @@ type PluginTogglesSlice = Pick<
   | 'getLastGeneratedVersionLabel'
   | 'discordSrv'
   | 'setDiscordSrv'
-  | 'showDiscordSrvSettings'
-  | 'setShowDiscordSrvSettings'
+  | 'expandedPluginId'
+  | 'setExpandedPluginId'
   | 'persistDiscordSrv'
-  | 'propagateToPluginFolders'
-  | 'worldGuardWorldFolder'
-  | 'setWorldGuardWorldFolder'
-  | 'worldGuardNetherWorldFolder'
-  | 'setWorldGuardNetherWorldFolder'
   | 'mcTebexSubdomain'
   | 'setMcTebexSubdomain'
 >
 
-export function BuildPluginTogglesPanel(props: PluginTogglesSlice) {
+interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
+  onOpenSection?: (section: BuildDependencySection) => void
+}
+
+function pluginNeedsConfig(id: BuildPluginId, discordSrv: PluginTogglesSlice['discordSrv'], tebex: string): boolean {
+  if (id === 'discordsrv') {
+    return (
+      !discordSrv.botToken?.trim() ||
+      !discordSrv.globalChannelId?.trim() ||
+      !discordSrv.statusChannelId?.trim() ||
+      !discordSrv.discordInviteUrl?.trim()
+    )
+  }
+  if (id === 'mc') return !tebex.trim()
+  return false
+}
+
+export function BuildPluginTogglesPanel({
+  onOpenSection,
+  ...props
+}: BuildPluginTogglesPanelProps) {
   const {
     buildTarget,
     setBuildTarget,
@@ -40,17 +48,32 @@ export function BuildPluginTogglesPanel(props: PluginTogglesSlice) {
     getLastGeneratedVersionLabel,
     discordSrv,
     setDiscordSrv,
-    showDiscordSrvSettings,
-    setShowDiscordSrvSettings,
+    expandedPluginId,
+    setExpandedPluginId,
     persistDiscordSrv,
-    propagateToPluginFolders,
-    worldGuardWorldFolder,
-    setWorldGuardWorldFolder,
-    worldGuardNetherWorldFolder,
-    setWorldGuardNetherWorldFolder,
     mcTebexSubdomain,
     setMcTebexSubdomain,
   } = props
+
+  function handleCheckedChange(id: BuildPluginId, checked: boolean) {
+    setPluginOptions((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], generate: checked },
+    }))
+    if (!checked) {
+      if (expandedPluginId === id) setExpandedPluginId(null)
+      return
+    }
+    const plugin = BUILD_PLUGINS.find((p) => p.id === id)
+    if (
+      plugin &&
+      'hasBuildConfig' in plugin &&
+      plugin.hasBuildConfig &&
+      pluginNeedsConfig(id, discordSrv, mcTebexSubdomain)
+    ) {
+      setExpandedPluginId(id)
+    }
+  }
 
   return (
     <Stack gap="xs">
@@ -68,171 +91,32 @@ export function BuildPluginTogglesPanel(props: PluginTogglesSlice) {
       <Text size="sm" fw={600}>
         Select Plugins to Generate:
       </Text>
-      <Stack gap="xs">
+      <Stack gap="sm">
         {BUILD_PLUGINS.map((p) => (
-          <Checkbox
+          <BuildPluginRow
             key={p.id}
-            label={
-              <Group gap={8} wrap="wrap">
-                <Text size="sm">{p.label}</Text>
-                <Text size="xs" c="dimmed">
-                  Last generated: {getLastGeneratedVersionLabel(p.id)}
-                </Text>
-              </Group>
-            }
+            plugin={p}
             checked={pluginOptions[p.id].generate}
-            onChange={() =>
-              setPluginOptions((prev) => ({
-                ...prev,
-                [p.id]: { ...prev[p.id], generate: !prev[p.id].generate },
-              }))
+            onCheckedChange={(checked) => handleCheckedChange(p.id, checked)}
+            lastGeneratedLabel={getLastGeneratedVersionLabel(p.id)}
+            expanded={expandedPluginId === p.id}
+            onToggleExpand={() =>
+              setExpandedPluginId((current) => (current === p.id ? null : p.id))
             }
+            onOpenSection={onOpenSection}
+            buildTarget={buildTarget}
+            discordSrv={discordSrv}
+            setDiscordSrv={setDiscordSrv}
+            persistDiscordSrv={persistDiscordSrv}
+            mcTebexSubdomain={mcTebexSubdomain}
+            setMcTebexSubdomain={setMcTebexSubdomain}
           />
         ))}
       </Stack>
       <Text size="sm" c="dimmed">
-        Checked plugins will be generated. For most plugins, leave paths empty to use bundled defaults, or pick
-        custom files under overrides. WorldGuard overworld and nether regions.yml each need a source file when
-        enabled.
+        Checked plugins use bundled defaults plus your server data. Plugins with Configure need build-time
+        settings before you build.
       </Text>
-      {pluginOptions.discordsrv.generate && (
-        <Stack gap="xs" mt="sm">
-          <UnstyledButton
-            onClick={() => setShowDiscordSrvSettings((o) => !o)}
-            c="blue.6"
-            td="underline"
-            size="sm"
-            style={{ alignSelf: 'flex-start' }}
-          >
-            {showDiscordSrvSettings ? '▼' : '▶'} DiscordSRV Settings{' '}
-            <Text component="span" c="red" fz="sm">
-              *
-            </Text>
-          </UnstyledButton>
-          {!showDiscordSrvSettings && (
-            <Text size="xs" c="dimmed">
-              Expand to set bot token, channel IDs, and invite URL before building.
-            </Text>
-          )}
-          <Collapse in={showDiscordSrvSettings}>
-            <Stack gap="sm" mt="xs">
-              <Text size="xs" c="dimmed">
-                Values are written into generated config.yml. Console channel ID may be left empty to
-                disable the console channel.
-              </Text>
-              <Text size="xs" fw={600}>
-                Editing target: {buildTarget.toUpperCase()}
-              </Text>
-              <TextInput
-                label="Bot token"
-                type="password"
-                value={discordSrv.botToken ?? ''}
-                onChange={(e) => {
-                  const botToken = e.currentTarget.value
-                  setDiscordSrv((prev) => ({ ...prev, botToken }))
-                }}
-                onBlur={(e) =>
-                  void persistDiscordSrv(buildTarget, { ...discordSrv, botToken: e.currentTarget.value })
-                }
-              />
-              <TextInput
-                label="Global channel ID"
-                value={discordSrv.globalChannelId ?? ''}
-                onChange={(e) => {
-                  const globalChannelId = e.currentTarget.value
-                  setDiscordSrv((prev) => ({ ...prev, globalChannelId }))
-                }}
-                onBlur={(e) =>
-                  void persistDiscordSrv(buildTarget, { ...discordSrv, globalChannelId: e.currentTarget.value })
-                }
-              />
-              <TextInput
-                label="Status channel ID"
-                value={discordSrv.statusChannelId ?? ''}
-                onChange={(e) => {
-                  const statusChannelId = e.currentTarget.value
-                  setDiscordSrv((prev) => ({ ...prev, statusChannelId }))
-                }}
-                onBlur={(e) =>
-                  void persistDiscordSrv(buildTarget, { ...discordSrv, statusChannelId: e.currentTarget.value })
-                }
-              />
-              <TextInput
-                label="Console channel ID (optional)"
-                value={discordSrv.consoleChannelId ?? ''}
-                onChange={(e) => {
-                  const consoleChannelId = e.currentTarget.value
-                  setDiscordSrv((prev) => ({ ...prev, consoleChannelId }))
-                }}
-                onBlur={(e) =>
-                  void persistDiscordSrv(buildTarget, { ...discordSrv, consoleChannelId: e.currentTarget.value })
-                }
-              />
-              <TextInput
-                label="Discord invite URL"
-                value={discordSrv.discordInviteUrl ?? ''}
-                onChange={(e) => {
-                  const discordInviteUrl = e.currentTarget.value
-                  setDiscordSrv((prev) => ({ ...prev, discordInviteUrl }))
-                }}
-                onBlur={(e) =>
-                  void persistDiscordSrv(buildTarget, {
-                    ...discordSrv,
-                    discordInviteUrl: e.currentTarget.value,
-                  })
-                }
-              />
-            </Stack>
-          </Collapse>
-        </Stack>
-      )}
-      {pluginOptions.worldguardregions.generate && (
-        <Stack gap="xs" mt="sm">
-          <Text size="xs" c="dimmed">
-            Pick overworld <Text component="span" fw={600}>regions.yml</Text> under overrides. Output gets the
-            same generator header as other configs; prior PM header lines are stripped from the source.
-          </Text>
-          <TextInput
-            label="Overworld — folder under WorldGuard/worlds/"
-            description={
-              propagateToPluginFolders
-                ? 'regions.yml is written to this folder under the output directory.'
-                : 'Used only when “Propagate to plugin folders” is on (flat mode uses a single prefixed file).'
-            }
-            value={worldGuardWorldFolder}
-            onChange={(e) => setWorldGuardWorldFolder(e.currentTarget.value)}
-          />
-        </Stack>
-      )}
-      {pluginOptions.mc.generate && (
-        <Stack gap="xs" mt="sm">
-          <TextInput
-            label="MyCommand Tebex subdomain"
-            description="Used for /store URL as https://[subdomain].tebex.io"
-            placeholder="e.g. charidh"
-            value={mcTebexSubdomain}
-            onChange={(e) => setMcTebexSubdomain(e.currentTarget.value)}
-          />
-        </Stack>
-      )}
-      {pluginOptions.worldguardregionsnether.generate && (
-        <Stack gap="xs" mt="sm">
-          <Text size="xs" c="dimmed">
-            Pick nether <Text component="span" fw={600}>regions.yml</Text> under overrides (separate Region Forge
-            export). Same header behavior as overworld.
-          </Text>
-          <TextInput
-            label="Nether — folder under WorldGuard/worlds/"
-            description={
-              propagateToPluginFolders
-                ? 'Nether regions.yml is written to this folder (often world_nether).'
-                : 'Used only when “Propagate to plugin folders” is on (flat file ends with -worldguard-regions-nether.yml).'
-            }
-            value={worldGuardNetherWorldFolder}
-            onChange={(e) => setWorldGuardNetherWorldFolder(e.currentTarget.value)}
-          />
-        </Stack>
-      )}
     </Stack>
   )
 }

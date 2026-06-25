@@ -358,7 +358,11 @@ export function ServerDetailScreen({
           <OnboardingScreen server={server} onServerUpdate={handleServerUpdate} />
         )}
         {activeSection === 'build' && (
-          <BuildScreen server={server} onServerUpdate={handleServerUpdate} />
+          <BuildScreen
+            server={server}
+            onServerUpdate={handleServerUpdate}
+            onOpenSection={setActiveSection}
+          />
         )}
         {activeSection === 'loreBooks' && (
           <LoreBooksScreen server={server} onServerUpdate={handleServerUpdate} />

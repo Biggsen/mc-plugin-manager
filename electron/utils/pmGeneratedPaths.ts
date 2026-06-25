@@ -7,7 +7,6 @@ const { readdirSync } = require('fs')
 import type { PluginType } from '../types'
 import { PLUGIN_TYPES } from '../types'
 import { PLUGIN_OUTPUT_RELATIVE, getCEEventFragmentPropagatedRelativePath } from './configPathResolver'
-import { getWorldGuardRegionsPropagatedRelativePath } from './worldGuardRegionsPaths'
 import { CE_EVENT_FRAGMENT_BASENAMES } from '../ceGenerator'
 import { getGuideBooksSourceDir } from './guideBooksDir'
 import { listPlaceholderApiBundledRelativePaths } from './placeholderApiBundledDir'
@@ -112,16 +111,6 @@ export function getPmGeneratedEntries(): {
       id: 'essentials-rules',
       label: 'EssentialsX (rules.txt)',
       relativePath: path.join('essentials', 'rules.txt'),
-    },
-    {
-      id: 'worldguardregions',
-      label: 'WorldGuard (worlds/world/regions.yml)',
-      relativePath: getWorldGuardRegionsPropagatedRelativePath('world'),
-    },
-    {
-      id: 'worldguardregionsnether',
-      label: 'WorldGuard nether (worlds/world_nether/regions.yml)',
-      relativePath: getWorldGuardRegionsPropagatedRelativePath('world_nether'),
     }
   )
 

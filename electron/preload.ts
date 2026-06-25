@@ -153,29 +153,15 @@ export interface ElectronAPI {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
-      generateWorldGuardRegions?: boolean
-      worldGuardRegionsPath?: string
-      worldGuardRegionsWorldFolder?: string
-      generateWorldGuardRegionsNether?: boolean
-      worldGuardRegionsNetherPath?: string
-      worldGuardRegionsNetherWorldFolder?: string
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
-      aaPath?: string
-      cePath?: string
-      tabPath?: string
-      lmPath?: string
-      lmCustomDropsPath?: string
-      mcPath?: string
       mcTebexSubdomain?: string
-      cwPath?: string
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
       buildNote?: string
     }
   ) => Promise<BuildResult>
-  showConfigFileDialog: (title: string, defaultPath?: string) => Promise<string | null>
   showOutputDialog: () => Promise<string | null>
   showFolderDialog: (title: string, defaultPath?: string) => Promise<string | null>
   openPathInExplorer: (path: string) => Promise<{ success: boolean; error?: string }>
@@ -300,30 +286,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
-      generateWorldGuardRegions?: boolean
-      worldGuardRegionsPath?: string
-      worldGuardRegionsWorldFolder?: string
-      generateWorldGuardRegionsNether?: boolean
-      worldGuardRegionsNetherPath?: string
-      worldGuardRegionsNetherWorldFolder?: string
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
-      aaPath?: string
-      cePath?: string
-      tabPath?: string
-      lmPath?: string
-      lmCustomDropsPath?: string
-      mcPath?: string
       mcTebexSubdomain?: string
-      cwPath?: string
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
       buildNote?: string
     }
   ) => ipcRenderer.invoke('build-configs', serverId, inputs),
-  showConfigFileDialog: (title: string, defaultPath?: string) =>
-    ipcRenderer.invoke('show-config-file-dialog', title, defaultPath),
   showOutputDialog: () => ipcRenderer.invoke('show-output-dialog'),
   showFolderDialog: (title: string, defaultPath?: string) =>
     ipcRenderer.invoke('show-folder-dialog', title, defaultPath),

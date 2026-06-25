@@ -18,7 +18,5 @@ export function emptyGeneratedFlags(): GeneratedFlags {
     crazycrates: false,
     luckperms: false,
     placeholderapi: false,
-    worldguardregions: false,
-    worldguardregionsnether: false,
   }
 }
