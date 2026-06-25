@@ -51,6 +51,7 @@ export type {
   ResolvedMilestoneRewards,
   CeRewardKind,
   CeRewardCatalogEntry,
+  VotingPluginVoteSite,
 } from '@shared/types'
 
 export const PLUGIN_TYPES: import('@shared/types').PluginType[] = ['aa', 'ce', 'tab', 'lm', 'lmcd', 'mc', 'cw']

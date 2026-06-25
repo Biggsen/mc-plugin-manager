@@ -1,6 +1,8 @@
 import { type Dispatch, type SetStateAction } from 'react'
 import { Checkbox, Collapse, Group, Paper, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
-import type { BuildTarget, DiscordSrvSettings } from '../../types'
+import type { BuildTarget, DiscordSrvSettings, VotingPluginVoteSite } from '../../types'
+import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
+import { VotingPluginRowConfig } from './VotingPluginRowConfig'
 import {
   BUILD_DEPENDENCY_SECTION_LABELS,
   type BuildDependencySection,
@@ -23,6 +25,9 @@ export interface BuildPluginRowProps {
   persistDiscordSrv: (target: BuildTarget, next: DiscordSrvSettings) => Promise<void>
   mcTebexSubdomain: string
   setMcTebexSubdomain: (value: string) => void
+  voteSites: VotingPluginVoteSite[]
+  includeTestSite: boolean
+  onPersistVotingPlugin: (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => Promise<void>
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -38,7 +43,9 @@ function readinessHint(
   pluginId: BuildPluginId,
   checked: boolean,
   discordSrv: DiscordSrvSettings,
-  mcTebexSubdomain: string
+  mcTebexSubdomain: string,
+  voteSites: VotingPluginVoteSite[],
+  includeTestSite: boolean
 ): string | null {
   if (!checked) return null
   if (pluginId === 'discordsrv' && discordSrvIncomplete(discordSrv)) {
@@ -46,6 +53,12 @@ function readinessHint(
   }
   if (pluginId === 'mc' && !mcTebexSubdomain.trim()) {
     return 'Tebex subdomain required'
+  }
+  if (pluginId === 'votingplugin') {
+    const hasSites = voteSites.some(voteSiteRowReady)
+    if (!hasSites && !includeTestSite) {
+      return 'At least one vote site required'
+    }
   }
   return null
 }
@@ -161,12 +174,15 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     persistDiscordSrv,
     mcTebexSubdomain,
     setMcTebexSubdomain,
+    voteSites,
+    includeTestSite,
+    onPersistVotingPlugin,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
   const usesSections = 'usesSections' in plugin ? plugin.usesSections : undefined
   const usesNote = 'usesSectionsNote' in plugin ? plugin.usesSectionsNote : undefined
-  const hint = readinessHint(plugin.id, checked, discordSrv, mcTebexSubdomain)
+  const hint = readinessHint(plugin.id, checked, discordSrv, mcTebexSubdomain, voteSites, includeTestSite)
 
   return (
     <Stack gap={4}>
@@ -252,6 +268,13 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                   <MyCommandRowConfig
                     mcTebexSubdomain={mcTebexSubdomain}
                     setMcTebexSubdomain={setMcTebexSubdomain}
+                  />
+                )}
+                {plugin.id === 'votingplugin' && (
+                  <VotingPluginRowConfig
+                    voteSites={voteSites}
+                    includeTestSite={includeTestSite}
+                    onPersistVotingPlugin={onPersistVotingPlugin}
                   />
                 )}
               </Paper>

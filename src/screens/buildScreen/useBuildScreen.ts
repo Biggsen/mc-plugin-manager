@@ -6,6 +6,7 @@ import type {
   BuildListItem,
   DiscordSrvSettings,
   BuildTarget,
+  VotingPluginVoteSite,
 } from '../../types'
 import {
   BUILD_PLUGINS,
@@ -16,6 +17,7 @@ import {
   type BuildPluginId,
   type OutputPathPreset,
 } from './buildScreenConstants'
+import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 
 export interface UseBuildScreenOptions {
   server: ServerProfile
@@ -53,6 +55,12 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [openFolderError, setOpenFolderError] = useState<string | null>(null)
   const [mcTebexSubdomain, setMcTebexSubdomain] = useState(
     () => server.build?.mcTebexSubdomain?.trim() || ''
+  )
+  const [voteSites, setVoteSites] = useState<VotingPluginVoteSite[]>(
+    () => server.votingPlugin?.voteSites ?? []
+  )
+  const [includeTestSite, setIncludeTestSite] = useState(
+    () => Boolean(server.votingPlugin?.includeTestSite)
   )
 
   async function handleSelectOutputDir() {
@@ -103,6 +111,15 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     if (pluginOptions.mc.generate) {
       if (!mcTebexSubdomain.trim()) {
         setValidationError('MyCommand requires a Tebex subdomain (for https://[subdomain].tebex.io)')
+        return
+      }
+    }
+    if (pluginOptions.votingplugin.generate) {
+      const hasSites = voteSites.some(voteSiteRowReady)
+      if (!hasSites && !includeTestSite) {
+        setValidationError(
+          'VotingPlugin requires at least one vote site (add a site or enable Include test site)'
+        )
         return
       }
     }
@@ -192,6 +209,11 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   }, [server.id, server.build?.mcTebexSubdomain])
 
   useEffect(() => {
+    setVoteSites(server.votingPlugin?.voteSites ?? [])
+    setIncludeTestSite(Boolean(server.votingPlugin?.includeTestSite))
+  }, [server.id, server.votingPlugin?.voteSites, server.votingPlugin?.includeTestSite])
+
+  useEffect(() => {
     setOpenFolderError(null)
   }, [outDir])
 
@@ -246,6 +268,18 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     updateSavedOutputPaths(savedOutputPaths.filter((preset) => preset.path !== path))
   }
 
+  async function persistVotingPlugin(config: {
+    voteSites: VotingPluginVoteSite[]
+    includeTestSite: boolean
+  }) {
+    const updated = await window.electronAPI.updateServerVotingPlugin(server.id, config)
+    if (updated) {
+      setVoteSites(updated.votingPlugin?.voteSites ?? [])
+      setIncludeTestSite(Boolean(updated.votingPlugin?.includeTestSite))
+      if (onServerUpdate) onServerUpdate(updated)
+    }
+  }
+
   function getLastGeneratedVersionLabel(id: BuildPluginId): string {
     const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
     const version = server.generatorVersions?.[versionKey]
@@ -281,6 +315,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setOpenFolderError,
     mcTebexSubdomain,
     setMcTebexSubdomain,
+    voteSites,
+    includeTestSite,
+    persistVotingPlugin,
     handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,

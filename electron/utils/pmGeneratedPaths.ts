@@ -111,6 +111,16 @@ export function getPmGeneratedEntries(): {
       id: 'essentials-rules',
       label: 'EssentialsX (rules.txt)',
       relativePath: path.join('essentials', 'rules.txt'),
+    },
+    {
+      id: 'votingplugin-config',
+      label: 'VotingPlugin (Config.yml)',
+      relativePath: path.join('VotingPlugin', 'Config.yml'),
+    },
+    {
+      id: 'votingplugin-votesites',
+      label: 'VotingPlugin (VoteSites.yml)',
+      relativePath: path.join('VotingPlugin', 'VoteSites.yml'),
     }
   )
 

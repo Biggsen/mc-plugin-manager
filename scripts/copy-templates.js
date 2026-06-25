@@ -180,6 +180,29 @@ if (placeholderApiFileCount === 0) {
   process.exit(1)
 }
 
+// VotingPlugin: Config.yml + VoteSites header/footer fragments
+const votingPluginSrc = path.join(sourceDir, 'VotingPlugin')
+const votingPluginDst = path.join(targetDir, 'VotingPlugin')
+const votingPluginRequired = ['Config.yml', 'VoteSites.header.yml', 'VoteSites.footer.yml']
+if (!fs.existsSync(votingPluginSrc)) {
+  console.error(`Error: VotingPlugin bundle folder not found: ${votingPluginSrc}`)
+  process.exit(1)
+}
+if (!fs.existsSync(votingPluginDst)) {
+  fs.mkdirSync(votingPluginDst, { recursive: true })
+}
+for (const name of votingPluginRequired) {
+  const srcPath = path.join(votingPluginSrc, name)
+  const destPath = path.join(votingPluginDst, name)
+  if (!fs.existsSync(srcPath)) {
+    console.error(`Error: VotingPlugin file not found: ${srcPath}`)
+    process.exit(1)
+  }
+  const content = fs.readFileSync(srcPath, 'utf-8')
+  fs.writeFileSync(destPath, stripVersionHeaders(content), 'utf-8')
+  console.log(`Copied VotingPlugin: ${name}`)
+}
+
 // Copy guide books (BookGUI) to dist-electron/assets/templates/guide-books
 const guideBooksSourceDir = path.join(__dirname, '..', 'reference', 'plugin config files', 'guide books')
 const guideBooksTargetDir = path.join(targetDir, 'guide-books')

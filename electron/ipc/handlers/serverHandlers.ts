@@ -12,7 +12,9 @@ import type {
   OnboardingConfig,
   DiscordSrvSettings,
   BuildTarget,
+  VotingPluginVoteSite,
 } from '../../types'
+const { voteSiteKeyFromServiceSite } = require('../../voteSitesGenerator')
 
 export function registerServerHandlers(): void {
   ipcMain.handle('list-servers', async (_event: unknown) => {
@@ -193,6 +195,43 @@ export function registerServerHandlers(): void {
       const ids = payload?.libraryCrateIds ?? []
       profile.crazyCrates = {
         libraryCrateIds: [...new Set(ids.filter((x) => typeof x === 'string'))],
+      }
+      saveServerProfile(profile)
+      return profile
+    }
+  )
+
+  ipcMain.handle(
+    'update-server-voting-plugin',
+    async (
+      _event: unknown,
+      serverId: string,
+      payload: {
+        voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]
+        includeTestSite?: boolean
+      }
+    ): Promise<ServerProfile | null> => {
+      const profile = loadServerProfile(serverId)
+      if (!profile) return null
+      const rows: VotingPluginVoteSite[] = Array.isArray(payload?.voteSites)
+        ? payload.voteSites
+        : profile.votingPlugin?.voteSites ?? []
+      const includeTestSite =
+        payload?.includeTestSite !== undefined
+          ? Boolean(payload.includeTestSite)
+          : Boolean(profile.votingPlugin?.includeTestSite)
+      profile.votingPlugin = {
+        voteSites: rows
+          .map((row) => {
+            const serviceSite = String(row?.serviceSite ?? '').trim()
+            const voteUrl = String(row?.voteUrl ?? '').trim()
+            const siteId =
+              String(row?.siteId ?? '').trim() ||
+              (serviceSite ? voteSiteKeyFromServiceSite(serviceSite) : '')
+            return { siteId, serviceSite, voteUrl }
+          })
+          .filter((row) => row.serviceSite.length > 0 && row.voteUrl.length > 0),
+        includeTestSite,
       }
       saveServerProfile(profile)
       return profile

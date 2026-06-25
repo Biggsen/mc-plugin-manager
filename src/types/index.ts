@@ -31,8 +31,22 @@ export type GeneratorVersionKey =
   | 'crazycrates'
   | 'luckperms'
   | 'placeholderapi'
+  | 'votingplugin'
 
 export type BuildTarget = 'next' | 'live'
+
+export interface VotingPluginVoteSite {
+  /** VoteSites.yml key (internal identifier; no spaces or dots). */
+  siteId: string
+  serviceSite: string
+  voteUrl: string
+}
+
+export interface VotingPluginServerConfig {
+  voteSites: VotingPluginVoteSite[]
+  /** Emit bundled test site (ServiceSite: test) in VoteSites.yml for votifier testing. */
+  includeTestSite?: boolean
+}
 
 export interface ServerProfile {
   id: ServerId
@@ -80,6 +94,8 @@ export interface ServerProfile {
   crazyCrates?: CrazyCratesServerAssignment
   /** Optional global milestone rewards library preset for AA Custom named milestones. */
   milestoneRewards?: MilestoneRewardsServerAssignment
+  /** VotingPlugin vote sites for generated VoteSites.yml. */
+  votingPlugin?: VotingPluginServerConfig
   /** Per-plugin successful emit serial (1-based), keyed by plugin id. */
   generatorVersions?: Partial<Record<GeneratorVersionKey, number>>
   /** DiscordSRV build inputs (legacy single-target shape). */
@@ -200,6 +216,7 @@ export interface BuildResult {
     crazycrates?: { path: string; isDefault: boolean }
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
+    votingplugin?: { path: string; isDefault: boolean }
   }
 }
 
@@ -246,6 +263,8 @@ export interface BuildReport {
     luckperms?: boolean
     /** Bundled PlaceholderAPI tree (YAML + binaries); treat absent as false. */
     placeholderapi?: boolean
+    /** VotingPlugin Config.yml + generated VoteSites.yml; treat absent as false. */
+    votingplugin?: boolean
   }
   configSources?: {
     aa?: { path: string; isDefault: boolean }
@@ -262,6 +281,7 @@ export interface BuildReport {
     crazycrates?: { path: string; isDefault: boolean }
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
+    votingplugin?: { path: string; isDefault: boolean }
   }
   warnings: string[]
   errors: string[]

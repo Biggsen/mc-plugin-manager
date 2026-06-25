@@ -96,6 +96,10 @@ interface ElectronAPI {
     serverId: string,
     payload: { libraryCrateIds: string[] }
   ) => Promise<ServerProfile | null>
+  updateServerVotingPlugin: (
+    serverId: string,
+    payload: { voteSites?: import('./types').VotingPluginVoteSite[]; includeTestSite?: boolean }
+  ) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<import('./types').MilestoneRewardsLibraryEntry[]>
   listCeRewardCatalog: () => Promise<import('./types').CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: {
@@ -127,6 +131,7 @@ interface ElectronAPI {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
+      generateVotingPlugin?: boolean
       buildTarget?: import('./types').BuildTarget
       discordSrv?: import('./types').DiscordSrvSettings
       mcTebexSubdomain?: string

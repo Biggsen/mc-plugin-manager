@@ -122,6 +122,10 @@ export interface ElectronAPI {
     serverId: string,
     payload: { libraryCrateIds: string[] }
   ) => Promise<ServerProfile | null>
+  updateServerVotingPlugin: (
+    serverId: string,
+    payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
+  ) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<MilestoneRewardsLibraryEntry[]>
   listCeRewardCatalog: () => Promise<CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: { name?: string }) => Promise<MilestoneRewardsLibraryEntry>
@@ -153,6 +157,7 @@ export interface ElectronAPI {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
+      generateVotingPlugin?: boolean
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string
@@ -257,6 +262,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('set-virtual-crate-key-values', values),
   updateServerCrazyCrates: (serverId: string, payload: { libraryCrateIds: string[] }) =>
     ipcRenderer.invoke('update-server-crazy-crates', serverId, payload),
+  updateServerVotingPlugin: (
+    serverId: string,
+    payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
+  ) => ipcRenderer.invoke('update-server-voting-plugin', serverId, payload),
   listMilestoneRewardsLibrary: () => ipcRenderer.invoke('list-milestone-rewards-library'),
   listCeRewardCatalog: () => ipcRenderer.invoke('list-ce-reward-catalog'),
   createMilestoneRewardsProfile: (input?: { name?: string }) =>
@@ -286,6 +295,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       generateCrazyCrates?: boolean
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
+      generateVotingPlugin?: boolean
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string

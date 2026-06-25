@@ -1,0 +1,56 @@
+# ###################################################################################################
+# VotingPlugin – VoteSites Configuration (VoteSites.yml)
+# Author: BenCodez
+#
+# This file defines:
+#  • Vote sites (matching the incoming ServiceSite / serviceName)
+#  • Vote URLs shown by /vote
+#  • Vote delays used by /vote next (and optional vote-delay enforcement)
+#  • INLINE rewards per site (no reward files required)
+#  • Optional “EverySiteReward” (reward on every configured site vote)
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# 📑 Quick Notes
+# ─────────────────────────────────────────────────────────────────────────────
+# • The VoteSites key name (example: ExampleVoteSite) is the internal identifier:
+#   - Used for saving vote-site specific data
+#   - Keep it short: NO spaces, NO dots
+#
+# • ServiceSite MUST match the incoming vote “serviceName” exactly.
+#   - If votes aren’t being detected, check your console logs after voting.
+#
+# • Inline rewards are the normal setup for most servers:
+#   - You do NOT need reward files/folders to run rewards.
+#   - Reward files are optional organization only.
+#   - Inline reward docs:
+#       https://github.com/BenCodez/VotingPlugin/wiki/Rewards
+#
+# • Advanced reward systems (Top Voter, Milestones, Cumulative, AllSite, etc.)
+#   are configured in specialrewards.yml (not here).
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# 🌐 Proxy / Network Setups (Velocity / Bungee / Multi-server)
+# ─────────────────────────────────────────────────────────────────────────────
+# • Votes are typically received at the proxy and then forwarded to backend servers.
+# • Rewards are usually processed on BACKEND servers.
+# • Make sure each backend has a unique ServerName in BungeeSettings.yml.
+# • Keep votesites.yml consistent across all backend servers (recommended).
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# 🧠 Editing Tips
+# ─────────────────────────────────────────────────────────────────────────────
+# • Use Ctrl + F to search.
+# • Setting a message to '' disables it (empty string).
+# • Removing a config entry causes the plugin to fall back to its internal default.
+#   (Only remove entries intentionally, as defaults may change between versions.)
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# 📘 Documentation
+# ─────────────────────────────────────────────────────────────────────────────
+# GitHub Wiki (primary):
+#   https://github.com/BenCodez/VotingPlugin/wiki
+#
+# Second / New Wiki (WIP):
+#   https://wiki.bencodez.com/en/VotingPlugin
+#
+# ###################################################################################################

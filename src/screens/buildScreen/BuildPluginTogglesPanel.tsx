@@ -1,4 +1,6 @@
 import { Checkbox, Stack, Text } from '@mantine/core'
+import type { VotingPluginVoteSite } from '../../types'
+import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
 import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
@@ -17,13 +19,22 @@ type PluginTogglesSlice = Pick<
   | 'persistDiscordSrv'
   | 'mcTebexSubdomain'
   | 'setMcTebexSubdomain'
+  | 'voteSites'
+  | 'includeTestSite'
+  | 'persistVotingPlugin'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
   onOpenSection?: (section: BuildDependencySection) => void
 }
 
-function pluginNeedsConfig(id: BuildPluginId, discordSrv: PluginTogglesSlice['discordSrv'], tebex: string): boolean {
+function pluginNeedsConfig(
+  id: BuildPluginId,
+  discordSrv: PluginTogglesSlice['discordSrv'],
+  tebex: string,
+  voteSites: VotingPluginVoteSite[],
+  includeTestSite: boolean
+): boolean {
   if (id === 'discordsrv') {
     return (
       !discordSrv.botToken?.trim() ||
@@ -33,6 +44,10 @@ function pluginNeedsConfig(id: BuildPluginId, discordSrv: PluginTogglesSlice['di
     )
   }
   if (id === 'mc') return !tebex.trim()
+  if (id === 'votingplugin') {
+    const hasSites = voteSites.some(voteSiteRowReady)
+    return !hasSites && !includeTestSite
+  }
   return false
 }
 
@@ -53,6 +68,9 @@ export function BuildPluginTogglesPanel({
     persistDiscordSrv,
     mcTebexSubdomain,
     setMcTebexSubdomain,
+    voteSites,
+    includeTestSite,
+    persistVotingPlugin,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -69,7 +87,7 @@ export function BuildPluginTogglesPanel({
       plugin &&
       'hasBuildConfig' in plugin &&
       plugin.hasBuildConfig &&
-      pluginNeedsConfig(id, discordSrv, mcTebexSubdomain)
+      pluginNeedsConfig(id, discordSrv, mcTebexSubdomain, voteSites, includeTestSite)
     ) {
       setExpandedPluginId(id)
     }
@@ -110,6 +128,9 @@ export function BuildPluginTogglesPanel({
             persistDiscordSrv={persistDiscordSrv}
             mcTebexSubdomain={mcTebexSubdomain}
             setMcTebexSubdomain={setMcTebexSubdomain}
+            voteSites={voteSites}
+            includeTestSite={includeTestSite}
+            onPersistVotingPlugin={persistVotingPlugin}
           />
         ))}
       </Stack>

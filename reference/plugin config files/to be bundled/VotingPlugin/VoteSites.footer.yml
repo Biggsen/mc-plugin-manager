@@ -1,0 +1,16 @@
+# Reward for any site
+# Similar to AnySiteReward
+# This requires the site to be configured in order to get the reward.
+EverySiteReward:
+  Commands:
+  - vote_reward %player%
+  - acb %player% 10
+  Messages:
+    Player: '&aYou received a reward and 10 claimblocks'
+  AdvancedPriority:
+    CompassReward:
+      Chance: 20
+      Commands:
+      - vote_compass %player%
+      Messages:
+        Player: '&6✦ You also received a mysterious compass!'

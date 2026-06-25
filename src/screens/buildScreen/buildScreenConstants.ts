@@ -94,6 +94,7 @@ export const BUILD_PLUGINS = [
   { id: 'luckperms', label: 'LuckPerms', generateKey: 'generateLuckPerms' },
   { id: 'mc', label: 'MyCommand', generateKey: 'generateMC', hasBuildConfig: true },
   { id: 'placeholderapi', label: 'PlaceholderAPI', generateKey: 'generatePlaceholderAPI' },
+  { id: 'votingplugin', label: 'VotingPlugin', generateKey: 'generateVotingPlugin', hasBuildConfig: true },
   {
     id: 'tab',
     label: 'TAB',
@@ -118,6 +119,7 @@ export const PLUGIN_VERSION_KEY_BY_ID: Record<BuildPluginId, GeneratorVersionKey
   luckperms: 'luckperms',
   mc: 'mc',
   placeholderapi: 'placeholderapi',
+  votingplugin: 'votingplugin',
   tab: 'tab',
   griefprevention: 'griefprevention',
 }
