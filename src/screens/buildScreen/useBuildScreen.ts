@@ -256,12 +256,20 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     saveOutputPathPresets(next)
   }
 
-  function upsertSavedOutputPath(path: string) {
+  function upsertSavedOutputPath(path: string, name?: string) {
     const normalizedPath = path.trim()
     if (!normalizedPath) return
     const now = new Date().toISOString()
+    const existing = savedOutputPaths.find((preset) => preset.path === normalizedPath)
+    const trimmedName = name?.trim()
+    const resolvedName = trimmedName || existing?.name?.trim()
     const deduped = savedOutputPaths.filter((preset) => preset.path !== normalizedPath)
-    updateSavedOutputPaths([{ path: normalizedPath, lastUsedAt: now }, ...deduped])
+    const entry: OutputPathPreset = {
+      path: normalizedPath,
+      lastUsedAt: now,
+      ...(resolvedName ? { name: resolvedName } : {}),
+    }
+    updateSavedOutputPaths([entry, ...deduped])
   }
 
   function removeSavedOutputPath(path: string) {

@@ -1,7 +1,17 @@
+import { vi } from 'vitest'
 import { createBuildEmitContext } from '../buildEmitContext'
 import type { BuildEmitContext } from '../buildEmitContext'
 import type { BuildHandlerInputs } from '../buildHandlerInputs'
 import type { ServerProfile } from '../../types'
+
+vi.mock('../buildSession', () => ({
+  createBuildSession: () => ({
+    itemIndex: [],
+    itemIndexWarnings: [],
+    dropTableLibrary: [],
+    milestoneLibrary: [],
+  }),
+}))
 
 export function minimalProfile(overrides: Partial<ServerProfile> = {}): ServerProfile {
   return {

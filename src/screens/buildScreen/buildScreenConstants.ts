@@ -5,6 +5,27 @@ export const OUTPUT_PATH_PRESETS_KEY = 'mcpm.outputPathPresets.v1'
 export interface OutputPathPreset {
   path: string
   lastUsedAt: string
+  name?: string
+}
+
+/** Short label from the path when no custom preset name is set. */
+export function derivePresetNameFromPath(path: string): string {
+  const normalized = path.trim().replace(/\\/g, '/').replace(/\/+$/, '')
+  const segments = normalized.split('/').filter(Boolean)
+  if (segments.length === 0) return path.trim()
+
+  const last = segments[segments.length - 1]!.toLowerCase()
+  if (last === 'plugins' || last === 'plugins next' || last === 'plugins-next') {
+    const parent = segments[segments.length - 2]
+    if (parent) return parent
+  }
+  return segments[segments.length - 1]!
+}
+
+export function getOutputPathPresetLabel(preset: OutputPathPreset): string {
+  const custom = preset.name?.trim()
+  if (custom) return custom
+  return derivePresetNameFromPath(preset.path)
 }
 
 export function loadOutputPathPresets(): OutputPathPreset[] {
@@ -20,7 +41,8 @@ export function loadOutputPathPresets(): OutputPathPreset[] {
           typeof item === 'object' &&
           typeof item.path === 'string' &&
           item.path.trim().length > 0 &&
-          typeof item.lastUsedAt === 'string'
+          typeof item.lastUsedAt === 'string' &&
+          (typeof item.name === 'undefined' || typeof item.name === 'string')
       )
       .sort((a, b) => Date.parse(b.lastUsedAt) - Date.parse(a.lastUsedAt))
   } catch {

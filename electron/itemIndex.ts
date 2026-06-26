@@ -21,8 +21,9 @@ function coerceNumeric(value: unknown): number | undefined {
 }
 
 export function getBundledItemIndexPath(): string {
-  const isPackaged = electron.app.isPackaged
-  const basePath = isPackaged ? electron.app.getAppPath() : path.join(__dirname, '..')
+  const app = electron.app
+  const isPackaged = app?.isPackaged === true
+  const basePath = isPackaged && app ? app.getAppPath() : path.join(__dirname, '..')
   const dataDir = isPackaged
     ? path.join(basePath, 'dist-electron', 'assets', 'data')
     : path.join(basePath, 'reference', 'data')

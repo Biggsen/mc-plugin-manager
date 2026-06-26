@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from 'react'
 import {
   Alert,
   Button,
@@ -9,6 +10,10 @@ import {
   TextInput,
 } from '@mantine/core'
 import { IconFolderOpen } from '@tabler/icons-react'
+import {
+  derivePresetNameFromPath,
+  getOutputPathPresetLabel,
+} from './buildScreenConstants'
 import type { BuildScreenModel } from './useBuildScreen'
 
 type OutputSlice = Pick<
@@ -59,6 +64,30 @@ export function BuildOutputPanel(props: OutputSlice) {
     buildResult,
   } = props
 
+  const [presetName, setPresetName] = useState('')
+
+  const savedPathOptions = useMemo(
+    () =>
+      savedOutputPaths.map((preset) => ({
+        value: preset.path,
+        label: getOutputPathPresetLabel(preset),
+      })),
+    [savedOutputPaths]
+  )
+
+  useEffect(() => {
+    const match = savedOutputPaths.find((preset) => preset.path === outDir)
+    if (match) {
+      setPresetName(match.name?.trim() || derivePresetNameFromPath(match.path))
+      return
+    }
+    if (outDir.trim()) {
+      setPresetName(derivePresetNameFromPath(outDir))
+      return
+    }
+    setPresetName('')
+  }, [outDir, savedOutputPaths])
+
   return (
     <>
       <Stack gap="xs">
@@ -90,25 +119,64 @@ export function BuildOutputPanel(props: OutputSlice) {
             {openFolderError}
           </Alert>
         )}
+        <Select
+          label="Saved paths"
+          placeholder="Select a saved output path..."
+          value={savedOutputPaths.some((preset) => preset.path === outDir) ? outDir : null}
+          data={savedPathOptions}
+          onChange={(value) => {
+            if (!value) return
+            setOutDir(value)
+            upsertSavedOutputPath(value)
+          }}
+          clearable
+          searchable
+          filter={({ options, search }) => {
+            const query = search.trim().toLowerCase()
+            if (!query) return options
+            return options.filter((option) => {
+              const preset = savedOutputPaths.find((item) => item.path === option.value)
+              const haystack = [
+                option.label,
+                preset?.path,
+                preset?.name,
+              ]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase()
+              return haystack.includes(query)
+            })
+          }}
+          renderOption={({ option }) => {
+            const preset = savedOutputPaths.find((item) => item.path === option.value)
+            return (
+              <Stack gap={0} py={2}>
+                <Text size="sm" fw={500} lineClamp={1}>
+                  {option.label}
+                </Text>
+                {preset && (
+                  <Text size="xs" c="dimmed" lineClamp={1}>
+                    {preset.path}
+                  </Text>
+                )}
+              </Stack>
+            )
+          }}
+        />
         <Group gap="sm" align="end">
-          <Select
-            label="Saved paths"
-            placeholder="Select a saved output path..."
-            value={savedOutputPaths.some((preset) => preset.path === outDir) ? outDir : null}
-            data={savedOutputPaths.map((preset) => ({
-              value: preset.path,
-              label: preset.path,
-            }))}
-            onChange={(value) => {
-              if (!value) return
-              setOutDir(value)
-              upsertSavedOutputPath(value)
-            }}
-            clearable
-            searchable
+          <TextInput
+            label="Preset name"
+            description="Shown in the saved paths list instead of the full path."
+            placeholder="e.g. Teledosi · live workspace"
+            value={presetName}
+            onChange={(e) => setPresetName(e.currentTarget.value)}
             flex={1}
           />
-          <Button variant="default" onClick={() => upsertSavedOutputPath(outDir)} disabled={!outDir.trim()}>
+          <Button
+            variant="default"
+            onClick={() => upsertSavedOutputPath(outDir, presetName)}
+            disabled={!outDir.trim()}
+          >
             Save current
           </Button>
           <Button
