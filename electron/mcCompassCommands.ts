@@ -1,4 +1,4 @@
-import type { RegionRecord } from './types'
+import type { OnboardingConfig, RegionRecord } from './types'
 import { Scalar } from 'yaml'
 import { formatRegionLabel } from './shared/stringFormatters'
 
@@ -82,6 +82,21 @@ export const COMPASS_VOTE_WEIGHTS: Record<CompassTargetKind, number> = {
   nerve: 1,
 }
 
+export type StarterCompassKind = 'village' | 'structure' | 'heart'
+
+const STARTER_COMPASS_KINDS: readonly StarterCompassKind[] = ['village', 'structure', 'heart']
+
+/** starter_compass runcmd repeats per kind (village : structure : heart). */
+export const STARTER_COMPASS_WEIGHTS: Record<StarterCompassKind, number> = {
+  village: 2,
+  structure: 2,
+  heart: 1,
+}
+
+const STARTER_COMPASS_MIN_DISTANCE = 400
+const STARTER_COMPASS_MAX_DISTANCE = 1800
+const STARTER_COMPASS_EXCLUDED_STRUCTURES = new Set(['ancient_city'])
+
 export const VOTE_REWARD_GIVE_LINES = [
   'minecraft:give $arg1 paper 32',
   'minecraft:give $arg1 redstone 12',
@@ -159,6 +174,86 @@ function randomCompassCommandKey(kind: CompassTargetKind): string {
   return `random_${kind}_compass`
 }
 
+function randomNearSpawnCompassCommandKey(kind: StarterCompassKind): string {
+  return `random_${kind}_compass_near_spawn`
+}
+
+export function resolveStarterCompassSpawn(
+  spawnCenter?: { x: number; z: number },
+  teleport?: OnboardingConfig['teleport']
+): { x: number; z: number } | undefined {
+  if (spawnCenter) {
+    return { x: spawnCenter.x, z: spawnCenter.z }
+  }
+  if (teleport) {
+    return { x: teleport.x, z: teleport.z }
+  }
+  return undefined
+}
+
+export function horizontalDistanceFromSpawn(
+  region: RegionRecord,
+  spawn: { x: number; z: number }
+): number | undefined {
+  const coords = region.coords
+  if (!coords) return undefined
+  const dx = coords.x - spawn.x
+  const dz = coords.z - spawn.z
+  return Math.sqrt(dx * dx + dz * dz)
+}
+
+export function isEligibleStarterCompassRegion(
+  region: RegionRecord,
+  spawn: { x: number; z: number },
+  startRegionId: string
+): boolean {
+  if (!region.coords) return false
+  if (region.world !== 'overworld') return false
+  if (region.id === startRegionId) return false
+  if (!STARTER_COMPASS_KINDS.includes(region.kind as StarterCompassKind)) return false
+  if (
+    region.kind === 'structure' &&
+    region.structureType &&
+    STARTER_COMPASS_EXCLUDED_STRUCTURES.has(region.structureType)
+  ) {
+    return false
+  }
+  const distance = horizontalDistanceFromSpawn(region, spawn)
+  if (distance === undefined) return false
+  return distance >= STARTER_COMPASS_MIN_DISTANCE && distance <= STARTER_COMPASS_MAX_DISTANCE
+}
+
+export function filterRegionsForStarterCompass(
+  regions: RegionRecord[],
+  spawn: { x: number; z: number },
+  startRegionId: string
+): RegionRecord[] {
+  return regions.filter((r) => isEligibleStarterCompassRegion(r, spawn, startRegionId))
+}
+
+export function starterCompassWouldGenerate(
+  regions: RegionRecord[],
+  spawnCenter: { x: number; z: number } | undefined,
+  onboarding: OnboardingConfig
+): boolean {
+  const spawn = resolveStarterCompassSpawn(spawnCenter, onboarding.teleport)
+  if (!spawn) return false
+  return filterRegionsForStarterCompass(regions, spawn, onboarding.startRegionId).length > 0
+}
+
+export function buildStarterCompassRuncmd(presentKinds: ReadonlySet<StarterCompassKind>): Scalar[] {
+  const runcmd: Scalar[] = []
+  for (const kind of STARTER_COMPASS_KINDS) {
+    const weight = STARTER_COMPASS_WEIGHTS[kind]
+    if (!presentKinds.has(kind)) continue
+    const line = `${randomNearSpawnCompassCommandKey(kind)} $arg1`
+    for (let i = 0; i < weight; i += 1) {
+      runcmd.push(quoteRuncmdLine(line))
+    }
+  }
+  return runcmd
+}
+
 export function buildVoteCompassRuncmd(presentKinds: ReadonlySet<CompassTargetKind>): Scalar[] {
   const runcmd: Scalar[] = []
   for (const kind of COMPASS_VOTE_KIND_ORDER) {
@@ -188,7 +283,8 @@ export function generateVoteRewardCommand(): Record<string, unknown> {
 function buildKindCompassCommand(
   kind: CompassTargetKind,
   regions: RegionRecord[],
-  rewardSource: string
+  rewardSource: string,
+  commandKey = randomCompassCommandKey(kind)
 ): Record<string, unknown> {
   const flavourById = assignCompassFlavourNames(regions, COMPASS_NAME_POOLS[kind])
   const sorted = [...regions].sort((a, b) => a.id.localeCompare(b.id))
@@ -196,7 +292,7 @@ function buildKindCompassCommand(
     quoteRuncmdLine(buildCompassGiveLine(region, flavourById.get(region.id)!, rewardSource))
   )
   return {
-    command: `/${randomCompassCommandKey(kind)}`,
+    command: `/${commandKey}`,
     type: 'RUN_CONSOLE_RANDOM',
     'permission-required': false,
     register: true,
@@ -249,9 +345,67 @@ export function generateCompassCommands(
   }
 }
 
+/**
+ * Build starter_compass and random_*_compass_near_spawn MyCommand blocks from overworld
+ * village/heart/structure regions within 400–1800 blocks of spawn (horizontal).
+ * Returns undefined when spawn is unknown or no eligible regions exist.
+ */
+export function generateStarterCompassCommands(
+  regions: RegionRecord[],
+  spawnCenter: { x: number; z: number } | undefined,
+  onboarding: OnboardingConfig
+): Record<string, unknown> | undefined {
+  const spawn = resolveStarterCompassSpawn(spawnCenter, onboarding.teleport)
+  if (!spawn) return undefined
+
+  const eligible = filterRegionsForStarterCompass(regions, spawn, onboarding.startRegionId)
+  const byKind = new Map<StarterCompassKind, RegionRecord[]>()
+  for (const kind of STARTER_COMPASS_KINDS) {
+    const list = eligible.filter((r) => r.kind === kind)
+    if (list.length > 0) {
+      byKind.set(kind, list)
+    }
+  }
+  if (byKind.size === 0) return undefined
+
+  const innerCommands: Record<string, unknown> = {}
+  const presentKinds = new Set<StarterCompassKind>()
+
+  for (const kind of STARTER_COMPASS_KINDS) {
+    const list = byKind.get(kind)
+    if (!list) continue
+    presentKinds.add(kind)
+    innerCommands[randomNearSpawnCompassCommandKey(kind)] = buildKindCompassCommand(
+      kind,
+      list,
+      'starter',
+      randomNearSpawnCompassCommandKey(kind)
+    )
+  }
+
+  return {
+    starter_compass: {
+      command: '/starter_compass',
+      type: 'RUN_CONSOLE_RANDOM',
+      'permission-required': false,
+      register: true,
+      required_args: 1,
+      runcmd: buildStarterCompassRuncmd(presentKinds),
+    },
+    ...innerCommands,
+  }
+}
+
 module.exports = {
   generateVoteRewardCommand,
   generateCompassCommands,
+  generateStarterCompassCommands,
+  starterCompassWouldGenerate,
+  resolveStarterCompassSpawn,
+  filterRegionsForStarterCompass,
+  isEligibleStarterCompassRegion,
+  horizontalDistanceFromSpawn,
+  buildStarterCompassRuncmd,
   assignCompassFlavourNames,
   buildCompassCustomData,
   buildCompassGiveLine,
@@ -260,4 +414,5 @@ module.exports = {
   NERVE_COMPASS_NAMES,
   STRUCTURE_COMPASS_NAMES,
   COMPASS_VOTE_WEIGHTS,
+  STARTER_COMPASS_WEIGHTS,
 }

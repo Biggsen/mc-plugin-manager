@@ -139,7 +139,8 @@ export function buildPluginContent(
         profile.regions,
         profile.onboarding,
         profile.regionsMeta?.levelledMobs?.regionBands,
-        profile.regionsMeta?.structureFamilies
+        profile.regionsMeta?.structureFamilies,
+        profile.spawnCenter
       )
       const bundle = buildCEConfigBundle(configPath, ownedEvents, profile.regions || [])
       let content = bundle.mainYaml
@@ -183,7 +184,9 @@ export function buildPluginContent(
         configServerName,
         String(inputs.mcTebexSubdomain ?? profile.build?.mcTebexSubdomain ?? ''),
         profile.regions || [],
-        hasLore
+        hasLore,
+        profile.spawnCenter,
+        profile.onboarding
       )
       return { content, configPath, isDefault }
     }

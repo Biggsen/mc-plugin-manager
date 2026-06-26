@@ -1,6 +1,7 @@
 const yaml = require('yaml')
 
 import { generateCommandId } from './aaGenerator'
+import { starterCompassWouldGenerate } from './mcCompassCommands'
 import type { StructureFamiliesMap } from './aaGenerator'
 import type { RegionRecord, OnboardingConfig } from './types'
 import { formatRegionLabel, formatRegionTitle } from './shared/stringFormatters'
@@ -242,7 +243,8 @@ function generateRegionNerveDiscoverOnce(): CEEvent {
 function generateFirstJoinEvent(
   onboarding: OnboardingConfig,
   regions: RegionRecord[],
-  regionBands?: Record<string, string>
+  regionBands?: Record<string, string>,
+  includeStarterCompass = false
 ): CEEvent {
   const tp = tpCommand(onboarding.teleport)
   const startRegion =
@@ -277,10 +279,18 @@ function generateFirstJoinEvent(
     'wait: 10',
     'console_command: aach add 1 Custom.total_discovered %player%',
     'title: 20;100;20;Your first reward!;Open crates with /cc',
-    'console_command: cc give virtual RegionCrate 1 %player%',
-    'wait: 30',
-    'message: &bFor help on how to play use &e/guides'
+    'console_command: cc give virtual RegionCrate 1 %player%'
   )
+
+  if (includeStarterCompass) {
+    actions.push(
+      'wait: 20',
+      'message: &6A mysterious compass has been placed in your inventory...',
+      'console_command: starter_compass %player%'
+    )
+  }
+
+  actions.push('wait: 30', 'message: &bFor help on how to play use &e/guides')
 
   if (hasStartRegionWithDescription) {
     const displayName = formatRegionDisplayName(startRegion!)
@@ -418,11 +428,18 @@ export function generateOwnedCEEvents(
   regions: RegionRecord[],
   onboarding: OnboardingConfig,
   regionBands?: Record<string, string>,
-  structureFamilies?: StructureFamiliesMap
+  structureFamilies?: StructureFamiliesMap,
+  spawnCenter?: { x: number; z: number }
 ): CEEventsSection {
   const owned: CEEventsSection = {}
 
-  owned.first_join = generateFirstJoinEvent(onboarding, regions, regionBands)
+  const includeStarterCompass = starterCompassWouldGenerate(regions, spawnCenter, onboarding)
+  owned.first_join = generateFirstJoinEvent(
+    onboarding,
+    regions,
+    regionBands,
+    includeStarterCompass
+  )
   owned.join_log = generateJoinLogEvent()
   owned.leave_log = generateLeaveLogEvent()
   owned.region_heart_discover_once = generateRegionHeartDiscoverOnce()

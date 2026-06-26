@@ -1,8 +1,8 @@
 const { readFileSync } = require('fs')
 const yaml = require('yaml')
 
-import type { RegionRecord } from './types'
-import { generateVoteRewardCommand, generateCompassCommands } from './mcCompassCommands'
+import type { OnboardingConfig, RegionRecord } from './types'
+import { generateVoteRewardCommand, generateCompassCommands, generateStarterCompassCommands } from './mcCompassCommands'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
 const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
@@ -22,13 +22,18 @@ const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
  *
  * When regions include coords on village/heart/nerve/structure rows, vote_reward, vote_compass,
  * and random_*_compass command blocks are merged into the config.
+ *
+ * When spawn and onboarding are provided, starter_compass and random_*_compass_near_spawn blocks
+ * are merged for eligible overworld targets within 400–1800 blocks of spawn.
  */
 export function generateMCConfig(
   templatePath: string,
   serverName: string,
   tebexSubdomain: string,
   regions: RegionRecord[] = [],
-  hasLore: boolean = false
+  hasLore: boolean = false,
+  spawnCenter?: { x: number; z: number },
+  onboarding?: OnboardingConfig
 ): string {
   let content = readFileSync(templatePath, 'utf-8')
   content = content.replace(/\{SERVER_NAME\}/g, serverName)
@@ -60,6 +65,13 @@ export function generateMCConfig(
   const compassCommands = generateCompassCommands(regions)
   if (compassCommands) {
     Object.assign(config, compassCommands)
+  }
+
+  if (onboarding) {
+    const starterCompassCommands = generateStarterCompassCommands(regions, spawnCenter, onboarding)
+    if (starterCompassCommands) {
+      Object.assign(config, starterCompassCommands)
+    }
   }
 
   return yaml.stringify(config, YAML_STRINGIFY_OPTIONS)

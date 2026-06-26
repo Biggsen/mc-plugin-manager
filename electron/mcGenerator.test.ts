@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import path from 'path'
 import { generateMCConfig } from './mcGenerator'
-import type { RegionRecord } from './types'
+import type { OnboardingConfig, RegionRecord } from './types'
 
 const FIXTURE_PATH = path.join(__dirname, 'fixtures', 'mc-template.yml')
 
@@ -95,5 +95,32 @@ describe('generateMCConfig', () => {
     const regions: RegionRecord[] = [region('oak_village', 'village')]
     const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', regions, false)
     expect(out).not.toMatch(/vote_compass:/)
+  })
+
+  it('merges starter_compass when onboarding and eligible near-spawn targets exist', () => {
+    const onboarding: OnboardingConfig = {
+      startRegionId: 'cherrybrook',
+      teleport: { world: 'world', x: 100, y: 64, z: 200 },
+    }
+    const regions: RegionRecord[] = [
+      {
+        world: 'overworld',
+        id: 'cherrybrook',
+        kind: 'region',
+        discover: { method: 'first_join', recipeId: 'region' },
+        coords: { x: 100, z: 200 },
+      },
+      {
+        world: 'overworld',
+        id: 'oak_village',
+        kind: 'village',
+        discover: { method: 'on_enter', recipeId: 'village' },
+        coords: { x: 600, z: 200, y: 64 },
+      },
+    ]
+    const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', regions, false, { x: 100, z: 200 }, onboarding)
+    expect(out).toMatch(/starter_compass:/)
+    expect(out).toContain("'random_village_compass_near_spawn $arg1'")
+    expect(out).toContain('reward_source:"starter"')
   })
 })

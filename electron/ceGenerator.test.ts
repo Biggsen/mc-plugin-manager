@@ -152,6 +152,28 @@ describe('generateOwnedCEEvents', () => {
     expect(actions.some((a) => a.startsWith('console_command: tp %player% 100'))).toBe(true)
     expect(actions.some((a) => a.includes('Welcome to {SERVER_NAME}'))).toBe(true)
     expect(actions.some((a) => a.includes('aach give'))).toBe(true)
+    expect(actions.some((a) => a.includes('starter_compass'))).toBe(false)
+  })
+
+  it('first_join includes starter compass actions when eligible targets exist near spawn', () => {
+    const regions: RegionRecord[] = [
+      region('cherrybrook', 'region', 'overworld', 'first_join'),
+      {
+        world: 'overworld',
+        id: 'oak_village',
+        kind: 'village',
+        discover: { method: 'on_enter', recipeId: 'village' },
+        coords: { x: 600, z: 200, y: 64 },
+      },
+    ]
+    const events = generateOwnedCEEvents(regions, onboarding, undefined, undefined, { x: 100, z: 200 })
+    const actions = events.first_join!.actions!.default as string[]
+    const crateIdx = actions.indexOf('console_command: cc give virtual RegionCrate 1 %player%')
+    expect(actions[crateIdx + 1]).toBe('wait: 20')
+    expect(actions[crateIdx + 2]).toBe('message: &6A mysterious compass has been placed in your inventory...')
+    expect(actions[crateIdx + 3]).toBe('console_command: starter_compass %player%')
+    expect(actions[crateIdx + 4]).toBe('wait: 30')
+    expect(actions[crateIdx + 5]).toBe('message: &bFor help on how to play use &e/guides')
   })
 
   it('does not emit structure discover_once without structureFamilies', () => {
