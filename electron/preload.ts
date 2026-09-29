@@ -126,6 +126,7 @@ export interface ElectronAPI {
     serverId: string,
     payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
   ) => Promise<ServerProfile | null>
+  setRecordExplorationDiscoveries: (serverId: string, enabled: boolean) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<MilestoneRewardsLibraryEntry[]>
   listCeRewardCatalog: () => Promise<CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: { name?: string }) => Promise<MilestoneRewardsLibraryEntry>
@@ -161,6 +162,7 @@ export interface ElectronAPI {
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string
+      recordExplorationDiscoveries?: boolean
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
@@ -266,6 +268,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     serverId: string,
     payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
   ) => ipcRenderer.invoke('update-server-voting-plugin', serverId, payload),
+  setRecordExplorationDiscoveries: (serverId: string, enabled: boolean) =>
+    ipcRenderer.invoke('set-record-exploration-discoveries', serverId, enabled),
   listMilestoneRewardsLibrary: () => ipcRenderer.invoke('list-milestone-rewards-library'),
   listCeRewardCatalog: () => ipcRenderer.invoke('list-ce-reward-catalog'),
   createMilestoneRewardsProfile: (input?: { name?: string }) =>
@@ -299,6 +303,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string
+      recordExplorationDiscoveries?: boolean
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean

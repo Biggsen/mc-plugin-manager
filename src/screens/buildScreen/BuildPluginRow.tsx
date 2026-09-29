@@ -28,6 +28,8 @@ export interface BuildPluginRowProps {
   voteSites: VotingPluginVoteSite[]
   includeTestSite: boolean
   onPersistVotingPlugin: (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => Promise<void>
+  recordExplorationDiscoveries: boolean
+  onRecordExplorationDiscoveriesChange: (enabled: boolean) => void
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -177,6 +179,8 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     voteSites,
     includeTestSite,
     onPersistVotingPlugin,
+    recordExplorationDiscoveries,
+    onRecordExplorationDiscoveriesChange,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
@@ -251,6 +255,16 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                 </Group>
               ))}
             </Group>
+          )}
+
+          {checked && plugin.id === 'ce' && (
+            <Checkbox
+              mt={4}
+              size="xs"
+              label="ExplorationCore record commands"
+              checked={recordExplorationDiscoveries}
+              onChange={(e) => onRecordExplorationDiscoveriesChange(e.currentTarget.checked)}
+            />
           )}
 
           {hasBuildConfig && checked && (

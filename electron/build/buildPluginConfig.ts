@@ -53,6 +53,7 @@ export interface BuildInputs {
   generateMC?: boolean
   generateCW?: boolean
   mcTebexSubdomain?: string
+  recordExplorationDiscoveries?: boolean
   buildTarget?: BuildTarget
   outDir: string
   propagateToPluginFolders?: boolean
@@ -140,7 +141,8 @@ export function buildPluginContent(
         profile.onboarding,
         profile.regionsMeta?.levelledMobs?.regionBands,
         profile.regionsMeta?.structureFamilies,
-        profile.spawnCenter
+        profile.spawnCenter,
+        Boolean(inputs.recordExplorationDiscoveries)
       )
       const bundle = buildCEConfigBundle(configPath, ownedEvents, profile.regions || [])
       let content = bundle.mainYaml

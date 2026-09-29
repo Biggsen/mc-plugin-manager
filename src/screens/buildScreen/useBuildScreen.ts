@@ -62,6 +62,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [includeTestSite, setIncludeTestSite] = useState(
     () => Boolean(server.votingPlugin?.includeTestSite)
   )
+  const [recordExplorationDiscoveries, setRecordExplorationDiscoveries] = useState(
+    () => Boolean(server.build?.recordExplorationDiscoveries)
+  )
 
   async function handleSelectOutputDir() {
     const path = await window.electronAPI.showOutputDialog()
@@ -156,6 +159,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       if (pluginOptions.mc.generate) {
         payload.mcTebexSubdomain = mcTebexSubdomain.trim()
       }
+      if (pluginOptions.ce.generate) {
+        payload.recordExplorationDiscoveries = recordExplorationDiscoveries
+      }
       const result = await window.electronAPI.buildConfigs(
         server.id,
         payload as unknown as BuildPayload
@@ -212,6 +218,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setVoteSites(server.votingPlugin?.voteSites ?? [])
     setIncludeTestSite(Boolean(server.votingPlugin?.includeTestSite))
   }, [server.id, server.votingPlugin?.voteSites, server.votingPlugin?.includeTestSite])
+
+  useEffect(() => {
+    setRecordExplorationDiscoveries(Boolean(server.build?.recordExplorationDiscoveries))
+  }, [server.id, server.build?.recordExplorationDiscoveries])
 
   useEffect(() => {
     setOpenFolderError(null)
@@ -276,6 +286,12 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     updateSavedOutputPaths(savedOutputPaths.filter((preset) => preset.path !== path))
   }
 
+  async function persistRecordExplorationDiscoveries(enabled: boolean) {
+    setRecordExplorationDiscoveries(enabled)
+    const updated = await window.electronAPI.setRecordExplorationDiscoveries(server.id, enabled)
+    if (updated && onServerUpdate) onServerUpdate(updated)
+  }
+
   async function persistVotingPlugin(config: {
     voteSites: VotingPluginVoteSite[]
     includeTestSite: boolean
@@ -326,6 +342,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     voteSites,
     includeTestSite,
     persistVotingPlugin,
+    recordExplorationDiscoveries,
+    persistRecordExplorationDiscoveries,
     handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,

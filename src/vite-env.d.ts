@@ -100,6 +100,7 @@ interface ElectronAPI {
     serverId: string,
     payload: { voteSites?: import('./types').VotingPluginVoteSite[]; includeTestSite?: boolean }
   ) => Promise<ServerProfile | null>
+  setRecordExplorationDiscoveries: (serverId: string, enabled: boolean) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<import('./types').MilestoneRewardsLibraryEntry[]>
   listCeRewardCatalog: () => Promise<import('./types').CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: {
@@ -135,6 +136,7 @@ interface ElectronAPI {
       buildTarget?: import('./types').BuildTarget
       discordSrv?: import('./types').DiscordSrvSettings
       mcTebexSubdomain?: string
+      recordExplorationDiscoveries?: boolean
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean

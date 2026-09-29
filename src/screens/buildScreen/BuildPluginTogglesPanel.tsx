@@ -22,6 +22,8 @@ type PluginTogglesSlice = Pick<
   | 'voteSites'
   | 'includeTestSite'
   | 'persistVotingPlugin'
+  | 'recordExplorationDiscoveries'
+  | 'persistRecordExplorationDiscoveries'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
@@ -71,6 +73,8 @@ export function BuildPluginTogglesPanel({
     voteSites,
     includeTestSite,
     persistVotingPlugin,
+    recordExplorationDiscoveries,
+    persistRecordExplorationDiscoveries,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -131,6 +135,10 @@ export function BuildPluginTogglesPanel({
             voteSites={voteSites}
             includeTestSite={includeTestSite}
             onPersistVotingPlugin={persistVotingPlugin}
+            recordExplorationDiscoveries={recordExplorationDiscoveries}
+            onRecordExplorationDiscoveriesChange={(enabled) =>
+              void persistRecordExplorationDiscoveries(enabled)
+            }
           />
         ))}
       </Stack>

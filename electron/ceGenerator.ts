@@ -48,6 +48,65 @@ function difficultyToDiff(difficulty: string | undefined): number {
   return DIFFICULTY_TO_DIFF[difficulty.toLowerCase()] ?? 0
 }
 
+const RECORDABLE_KINDS = new Set(['region', 'village', 'heart', 'nerve', 'structure'])
+
+function encodeExplorationDisplayName(displayName: string): string {
+  return Buffer.from(displayName, 'utf8').toString('base64url')
+}
+
+function assertRecordIdentity(id: string, displayName: string): void {
+  if (!id || /\s/.test(id)) {
+    throw new Error(
+      `ExplorationCore record command rejected: region id "${id}" is empty or contains whitespace`
+    )
+  }
+  if (!displayName.trim()) {
+    throw new Error(`ExplorationCore record command rejected: display name for "${id}" is blank`)
+  }
+}
+
+function structureTypeToken(region: RegionRecord): string {
+  const structureType = region.structureType?.trim() ?? ''
+  if (!structureType || /\s/.test(structureType)) {
+    throw new Error(
+      `ExplorationCore record command rejected: structure type for "${region.id}" is empty or contains whitespace`
+    )
+  }
+  return structureType
+}
+
+function isRecordableWorld(world: RegionRecord['world']): world is 'overworld' | 'nether' {
+  return world === 'overworld' || world === 'nether'
+}
+
+function explorationCoreRecordCommand(
+  region: RegionRecord,
+  entityType: string,
+  displayName: string,
+  difficulty: number
+): string {
+  assertRecordIdentity(region.id, displayName)
+  const token = encodeExplorationDisplayName(displayName)
+  const command = `console_command: explorationcore record %player% ${region.world} ${entityType} ${region.id} ${token} ${difficulty}`
+  if (entityType !== 'structure') return command
+  return `${command} ${structureTypeToken(region)}`
+}
+
+function prependRecordCommand(
+  actions: string[],
+  enabled: boolean,
+  region: RegionRecord,
+  entityType: string,
+  displayName: string,
+  difficulty: number
+): string[] {
+  if (!enabled) return actions
+  if (!isRecordableWorld(region.world)) return actions
+  if (region.kind === 'system' || region.kind === 'water') return actions
+  if (!RECORDABLE_KINDS.has(region.kind)) return actions
+  return [explorationCoreRecordCommand(region, entityType, displayName, difficulty), ...actions]
+}
+
 function recipeForRegion(region: RegionRecord): { counters: string[]; crate?: string } {
   if (region.kind === 'village') {
     return {
@@ -92,7 +151,8 @@ function recipeForRegion(region: RegionRecord): { counters: string[]; crate?: st
 
 function generateDiscoverOnceEvent(
   region: RegionRecord,
-  regionBands?: Record<string, string>
+  regionBands: Record<string, string> | undefined,
+  recordDiscoveries: boolean
 ): CEEvent {
   const cmd = getAACommandId(region)
   const recipe = recipeForRegion(region)
@@ -112,6 +172,7 @@ function generateDiscoverOnceEvent(
       'console_command: aach add 1 Custom.total_discovered %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=village player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% villages=%aach_custom_villages_discovered%',
     ]
+    actions = prependRecordCommand(actions, recordDiscoveries, region, 'village', displayName, 0)
   } else if (region.kind === 'region') {
     const diff = difficultyToDiff(regionBands?.[region.id])
     const displayName = formatRegionDisplayName(region)
@@ -131,6 +192,7 @@ function generateDiscoverOnceEvent(
       `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
     )
+    actions = prependRecordCommand(actions, recordDiscoveries, region, 'region', displayName, diff)
   } else if (region.kind === 'nerve') {
     const parentRegionId = region.id.startsWith('nerve_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
@@ -144,6 +206,7 @@ function generateDiscoverOnceEvent(
       `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% nerves=%aach_custom_nerves_discovered%',
     ]
+    actions = prependRecordCommand(actions, recordDiscoveries, region, 'nerve', parentDisplayName, 0)
   } else {
     const parentRegionId = region.id.startsWith('heart_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
@@ -157,6 +220,9 @@ function generateDiscoverOnceEvent(
       `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% hearts=%aach_custom_hearts_discovered%',
     ]
+    if (region.kind === 'heart') {
+      actions = prependRecordCommand(actions, recordDiscoveries, region, 'heart', parentDisplayName, 0)
+    }
   }
 
   return {
@@ -167,25 +233,35 @@ function generateDiscoverOnceEvent(
   }
 }
 
-function generateStructureDiscoverOnceEvent(region: RegionRecord, customCounter: string): CEEvent {
+function generateStructureDiscoverOnceEvent(
+  region: RegionRecord,
+  customCounter: string,
+  recordDiscoveries: boolean
+): CEEvent {
   const cmd = getAACommandId(region)
   const displayName = formatRegionDisplayName(region)
+  const actions = prependRecordCommand(
+    [
+      'wait: 3',
+      `console_command: aach give ${cmd} %player%`,
+      `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
+      'wait: 6',
+      `console_command: aach add 1 Custom.${customCounter} %player%`,
+      'wait: 6',
+      'console_command: aach add 1 Custom.structures_found %player%',
+      `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%aach_custom_${customCounter}% structures_found=%aach_custom_structures_found%`,
+    ],
+    recordDiscoveries,
+    region,
+    'structure',
+    displayName,
+    0
+  )
   return {
     type: 'wgevents_region_enter',
     one_time: true,
     conditions: [`%region% == ${region.id}`],
-    actions: {
-      default: [
-        'wait: 3',
-        `console_command: aach give ${cmd} %player%`,
-        `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
-        'wait: 6',
-        `console_command: aach add 1 Custom.${customCounter} %player%`,
-        'wait: 6',
-        'console_command: aach add 1 Custom.structures_found %player%',
-        `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%aach_custom_${customCounter}% structures_found=%aach_custom_structures_found%`,
-      ],
-    },
+    actions: { default: actions },
   }
 }
 
@@ -243,13 +319,19 @@ function generateRegionNerveDiscoverOnce(): CEEvent {
 function generateFirstJoinEvent(
   onboarding: OnboardingConfig,
   regions: RegionRecord[],
-  regionBands?: Record<string, string>,
-  includeStarterCompass = false
+  regionBands: Record<string, string> | undefined,
+  includeStarterCompass: boolean,
+  recordDiscoveries: boolean
 ): CEEvent {
   const tp = tpCommand(onboarding.teleport)
   const startRegion =
     regions.find((r) => r.id === onboarding.startRegionId && r.world === 'overworld') ||
     regions.find((r) => r.id === onboarding.startRegionId)
+  if (recordDiscoveries && !startRegion) {
+    throw new Error(
+      `ExplorationCore record command rejected: start region "${onboarding.startRegionId}" was not found`
+    )
+  }
   const hasStartRegionWithDescription =
     startRegion?.description?.trim() &&
     startRegion.kind !== 'village' &&
@@ -301,10 +383,21 @@ function generateFirstJoinEvent(
     'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
   )
 
+  const recordedActions = startRegion
+    ? prependRecordCommand(
+        actions,
+        recordDiscoveries,
+        startRegion,
+        'region',
+        startDisplayName,
+        startDiff
+      )
+    : actions
+
   return {
     type: 'player_join',
     one_time: true,
-    actions: { default: actions },
+    actions: { default: recordedActions },
   }
 }
 
@@ -429,7 +522,8 @@ export function generateOwnedCEEvents(
   onboarding: OnboardingConfig,
   regionBands?: Record<string, string>,
   structureFamilies?: StructureFamiliesMap,
-  spawnCenter?: { x: number; z: number }
+  spawnCenter?: { x: number; z: number },
+  recordExplorationDiscoveries = false
 ): CEEventsSection {
   const owned: CEEventsSection = {}
 
@@ -438,7 +532,8 @@ export function generateOwnedCEEvents(
     onboarding,
     regions,
     regionBands,
-    includeStarterCompass
+    includeStarterCompass,
+    recordExplorationDiscoveries
   )
   owned.join_log = generateJoinLogEvent()
   owned.leave_log = generateLeaveLogEvent()
@@ -479,9 +574,17 @@ export function generateOwnedCEEvents(
 
   for (const entry of discoverEntries) {
     if (entry.variant === 'structure') {
-      owned[entry.key] = generateStructureDiscoverOnceEvent(entry.region, entry.counter)
+      owned[entry.key] = generateStructureDiscoverOnceEvent(
+        entry.region,
+        entry.counter,
+        recordExplorationDiscoveries
+      )
     } else {
-      owned[entry.key] = generateDiscoverOnceEvent(entry.region, regionBands)
+      owned[entry.key] = generateDiscoverOnceEvent(
+        entry.region,
+        regionBands,
+        recordExplorationDiscoveries
+      )
     }
   }
 

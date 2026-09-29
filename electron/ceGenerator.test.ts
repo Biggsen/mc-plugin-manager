@@ -312,3 +312,216 @@ describe('buildCEConfigBundle', () => {
     expect(bundle.eventFragmentYamls['server-core']).toContain('first_join')
   })
 })
+
+function generateWithRecording(
+  regions: RegionRecord[],
+  regionBands?: Record<string, string>,
+  structureFamilies?: Record<string, { label: string; counter: string }>,
+  start: OnboardingConfig = onboarding
+) {
+  return generateOwnedCEEvents(regions, start, regionBands, structureFamilies, undefined, true)
+}
+
+describe('ExplorationCore record commands', () => {
+  const start = region('cherrybrook', 'region', 'overworld', 'first_join')
+
+  it('prepends a region command from the band and the label', () => {
+    const events = generateWithRecording(
+      [start, region('sakonotur', 'region')],
+      { sakonotur: 'normal' }
+    )
+    const actions = events.sakonotur_discover_once!.actions.default as string[]
+    expect(actions[0]).toBe(
+      'console_command: explorationcore record %player% overworld region sakonotur U2Frb25vdHVy 2'
+    )
+    expect(actions[1]).toBe('wait: 3')
+    expect(actions.some((a) => a.includes('region=Sakonotur diff=2'))).toBe(true)
+  })
+
+  it('records a heart and a nerve under the parent title at difficulty 0', () => {
+    const events = generateWithRecording([
+      start,
+      region('heart_of_sakonotur', 'heart', 'overworld', 'on_enter', {
+        discover: {
+          method: 'on_enter',
+          recipeId: 'heart',
+          displayNameOverride: 'Not The Parent',
+        },
+      }),
+      region('nerve_of_sakonotur', 'nerve'),
+    ])
+    const heart = events.heart_of_sakonotur_discover_once!.actions.default as string[]
+    const nerve = events.nerve_of_sakonotur_discover_once!.actions.default as string[]
+    expect(heart[0]).toBe(
+      'console_command: explorationcore record %player% overworld heart heart_of_sakonotur U2Frb25vdHVy 0'
+    )
+    expect(heart[1]).toContain('aach give')
+    expect(heart.some((a) => a.includes('region=Sakonotur'))).toBe(true)
+    expect(nerve[0]).toBe(
+      'console_command: explorationcore record %player% overworld nerve nerve_of_sakonotur U2Frb25vdHVy 0'
+    )
+  })
+
+  it('prepends a structure command and leaves the later actions in place', () => {
+    const families = {
+      ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' },
+    }
+    const events = generateWithRecording(
+      [
+        start,
+        {
+          world: 'overworld' as const,
+          id: 'inner_core',
+          kind: 'structure' as const,
+          structureType: 'ancient_city',
+          discover: { method: 'on_enter' as const, recipeId: 'none' as const },
+        },
+      ],
+      undefined,
+      families
+    )
+    const actions = events.inner_core_discover_once!.actions.default as string[]
+    expect(actions[0]).toBe(
+      'console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ancient_city'
+    )
+    expect(actions.slice(1)).toEqual([
+      'wait: 3',
+      'console_command: aach give discoverInnerCore %player%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
+      'wait: 6',
+      'console_command: aach add 1 Custom.ancient_cities_found %player%',
+      'wait: 6',
+      'console_command: aach add 1 Custom.structures_found %player%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%aach_custom_ancient_cities_found% structures_found=%aach_custom_structures_found%',
+    ])
+  })
+
+  it('skips a structure with no family counter when recording is on', () => {
+    const events = generateWithRecording([
+      start,
+      {
+        world: 'overworld',
+        id: 'lonely_ruin',
+        kind: 'structure',
+        structureType: 'ocean_ruin',
+        discover: { method: 'on_enter', recipeId: 'none' },
+      },
+    ])
+    expect(events.lonely_ruin_discover_once).toBeUndefined()
+  })
+
+  it('fails a recorded structure whose type is empty or contains whitespace', () => {
+    const spaced = {
+      world: 'overworld' as const,
+      id: 'ocean_ruin_37',
+      kind: 'structure' as const,
+      structureType: 'ocean ruin',
+      discover: { method: 'on_enter' as const, recipeId: 'none' as const },
+    }
+    const families = {
+      'ocean ruin': { label: 'Ocean Ruins', counter: 'ocean_ruins_found' },
+    }
+    expect(() => generateWithRecording([start, spaced], undefined, families)).toThrow(/ocean_ruin_37/)
+    expect(() =>
+      generateOwnedCEEvents([start, spaced], onboarding, undefined, families)
+    ).not.toThrow()
+  })
+
+  it('uses the nether world on the command and leaves the state line alone', () => {
+    const events = generateWithRecording(
+      [start, region('ash_trail', 'region', 'nether')],
+      { ash_trail: 'hard' }
+    )
+    const actions = events.ash_trail_discover_once!.actions.default as string[]
+    expect(actions[0]).toContain('explorationcore record %player% nether region ash_trail ')
+    expect(actions[0]?.endsWith(' 3')).toBe(true)
+    expect(
+      actions.some((a) => a.includes('regions=%aach_custom_regions_discovered%'))
+    ).toBe(true)
+  })
+
+  it('records first_join as a region before the teleport', () => {
+    const events = generateWithRecording([start])
+    const actions = events.first_join!.actions.default as string[]
+    const token = Buffer.from('Cherrybrook', 'utf8').toString('base64url')
+    expect(actions[0]).toBe(
+      `console_command: explorationcore record %player% overworld region cherrybrook ${token} 0`
+    )
+    expect(actions[1]).toContain('console_command: tp %player%')
+    expect(events.join_log!.actions.default.join(' ')).not.toContain('explorationcore')
+    expect(events.leave_log!.actions.default.join(' ')).not.toContain('explorationcore')
+    expect(events.region_heart_discover_once!.actions.default.join(' ')).not.toContain('explorationcore')
+    expect(events.region_nerve_discover_once!.actions.default.join(' ')).not.toContain('explorationcore')
+  })
+
+  it('records a village start region as entity type region', () => {
+    const villageOnboarding: OnboardingConfig = {
+      startRegionId: 'oak_village',
+      teleport: onboarding.teleport,
+    }
+    const events = generateWithRecording(
+      [region('oak_village', 'village', 'overworld', 'first_join')],
+      undefined,
+      undefined,
+      villageOnboarding
+    )
+    const first = events.first_join!.actions.default[0] as string
+    expect(first).toContain(' overworld region oak_village ')
+    expect(first).not.toContain(' village ')
+  })
+
+  it('emits end and system discoveries without a record command', () => {
+    const endRegion: RegionRecord = {
+      world: 'end',
+      id: 'outer_islands',
+      kind: 'region',
+      discover: { method: 'on_enter', recipeId: 'end_region' },
+    }
+    const events = generateWithRecording([
+      start,
+      endRegion,
+      region('spawn', 'system', 'overworld', 'on_enter'),
+    ])
+    const endActions = events.outer_islands_discover_once!.actions.default as string[]
+    const systemActions = events.spawn_discover_once!.actions.default as string[]
+    expect(endActions.join(' ')).not.toContain('explorationcore')
+    expect(endActions[0]).toBe('wait: 3')
+    expect(systemActions.join(' ')).not.toContain('explorationcore')
+    expect(systemActions[0]).toContain('aach give')
+  })
+
+  it('fails the build for a bad id, a blank display name, and a missing start region', () => {
+    expect(() =>
+      generateWithRecording([start, region('bad id', 'region')])
+    ).toThrow(/bad id/)
+    expect(() =>
+      generateWithRecording([
+        start,
+        region('sakonotur', 'region', 'overworld', 'on_enter', {
+          discover: { method: 'on_enter', recipeId: 'region', displayNameOverride: '   ' },
+        }),
+      ])
+    ).toThrow(/sakonotur/)
+    expect(() => generateWithRecording([region('other_place', 'region')])).toThrow(/cherrybrook/)
+  })
+
+  it('does not fail those identity cases when recording is off', () => {
+    expect(() =>
+      generateOwnedCEEvents([start, region('bad id', 'region')], onboarding)
+    ).not.toThrow()
+    expect(() =>
+      generateOwnedCEEvents(
+        [
+          start,
+          region('sakonotur', 'region', 'overworld', 'on_enter', {
+            discover: { method: 'on_enter', recipeId: 'region', displayNameOverride: '   ' },
+          }),
+        ],
+        onboarding
+      )
+    ).not.toThrow()
+    const events = generateOwnedCEEvents([region('other_place', 'region')], onboarding)
+    expect(events.first_join).toBeDefined()
+    expect((events.first_join!.actions.default as string[]).join(' ')).not.toContain('explorationcore')
+  })
+})
