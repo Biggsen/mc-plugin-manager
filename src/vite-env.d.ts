@@ -133,6 +133,7 @@ interface ElectronAPI {
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
       generateVotingPlugin?: boolean
+      generateExplorationCore?: boolean
       buildTarget?: import('./types').BuildTarget
       discordSrv?: import('./types').DiscordSrvSettings
       mcTebexSubdomain?: string

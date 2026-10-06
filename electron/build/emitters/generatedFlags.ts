@@ -19,5 +19,6 @@ export function emptyGeneratedFlags(): GeneratedFlags {
     luckperms: false,
     placeholderapi: false,
     votingplugin: false,
+    explorationcore: false,
   }
 }

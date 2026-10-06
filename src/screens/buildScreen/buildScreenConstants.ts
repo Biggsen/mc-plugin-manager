@@ -96,6 +96,12 @@ export const BUILD_PLUGINS = [
     usesSections: ['regions', 'onboarding'] as const,
   },
   {
+    id: 'explorationcore',
+    label: 'ExplorationCore',
+    generateKey: 'generateExplorationCore',
+    usesSections: ['regions'] as const,
+  },
+  {
     id: 'crazycrates',
     label: 'CrazyCrates',
     generateKey: 'generateCrazyCrates',
@@ -135,6 +141,7 @@ export const PLUGIN_VERSION_KEY_BY_ID: Record<BuildPluginId, GeneratorVersionKey
   essentials: 'essentials',
   cw: 'cw',
   ce: 'ce',
+  explorationcore: 'explorationcore',
   crazycrates: 'crazycrates',
   lm: 'lm',
   lmcd: 'lmcd',

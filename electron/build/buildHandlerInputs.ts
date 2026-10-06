@@ -18,6 +18,7 @@ export interface BuildHandlerInputs extends BuildInputs {
   generateLuckPerms?: boolean
   generatePlaceholderAPI?: boolean
   generateVotingPlugin?: boolean
+  generateExplorationCore?: boolean
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings
   testBuild?: boolean

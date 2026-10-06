@@ -22,6 +22,7 @@ const {
   emitLuckPermsCopy,
   emitPlaceholderApiBundle,
   emitVotingPlugin,
+  emitExplorationTotals,
   emptyGeneratedFlags,
 } = require('../../build/emitters')
 
@@ -71,7 +72,8 @@ function anyPluginSelected(inputs: BuildHandlerInputs): boolean {
       inputs.generateCrazyCrates ||
       inputs.generateLuckPerms ||
       inputs.generatePlaceholderAPI ||
-      inputs.generateVotingPlugin
+      inputs.generateVotingPlugin ||
+      inputs.generateExplorationCore
   )
 }
 
@@ -92,7 +94,7 @@ export function registerBuildHandlers(): void {
           return {
             success: false,
             error:
-              'At least one plugin (AA, BookGUI, CE, TAB, LM, LM CustomDrops, MC, CommandWhitelist, EssentialsX, DiscordSRV, GriefPreventionData, CrazyCrates, LuckPerms, PlaceholderAPI, or VotingPlugin) must be selected',
+              'At least one plugin (AA, BookGUI, CE, ExplorationCore, TAB, LM, LM CustomDrops, MC, CommandWhitelist, EssentialsX, DiscordSRV, GriefPreventionData, CrazyCrates, LuckPerms, PlaceholderAPI, or VotingPlugin) must be selected',
           }
         }
         if (!inputs.outDir || inputs.outDir.trim().length === 0) {
@@ -153,6 +155,7 @@ export function registerBuildHandlers(): void {
         let fail =
           run(inputs.generateAA, 'aa', () => emitRunPluginBuild('aa', ctx)) ??
           run(inputs.generateCE, 'ce', () => emitRunPluginBuild('ce', ctx)) ??
+          run(inputs.generateExplorationCore, 'explorationcore', () => emitExplorationTotals(ctx)) ??
           run(inputs.generateDiscordSRV, 'discordsrv', () => emitDiscordSrv(ctx)) ??
           run(inputs.generateTAB, 'tab', () => emitRunPluginBuild('tab', ctx)) ??
           run(inputs.generateLM, 'lm', () => emitRunPluginBuild('lm', ctx)) ??

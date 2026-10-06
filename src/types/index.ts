@@ -32,6 +32,7 @@ export type GeneratorVersionKey =
   | 'luckperms'
   | 'placeholderapi'
   | 'votingplugin'
+  | 'explorationcore'
 
 export type BuildTarget = 'next' | 'live'
 
@@ -222,6 +223,7 @@ export interface BuildResult {
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
     votingplugin?: { path: string; isDefault: boolean }
+    explorationcore?: { path: string; isDefault: boolean }
   }
 }
 
@@ -270,6 +272,8 @@ export interface BuildReport {
     placeholderapi?: boolean
     /** VotingPlugin Config.yml + generated VoteSites.yml; treat absent as false. */
     votingplugin?: boolean
+    /** ExplorationCore totals.yml from imported world meta; treat absent as false. */
+    explorationcore?: boolean
   }
   configSources?: {
     aa?: { path: string; isDefault: boolean }
@@ -287,6 +291,7 @@ export interface BuildReport {
     luckperms?: { path: string; isDefault: boolean }
     placeholderapi?: { path: string; isDefault: boolean }
     votingplugin?: { path: string; isDefault: boolean }
+    explorationcore?: { path: string; isDefault: boolean }
   }
   warnings: string[]
   errors: string[]
