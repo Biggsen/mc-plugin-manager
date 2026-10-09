@@ -49,6 +49,7 @@ groups:
     - lore
     - bookgui
     - structures
+    - exploration
     - vote
     - main
     - abandonclaim
