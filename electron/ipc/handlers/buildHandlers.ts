@@ -152,6 +152,7 @@ export function registerBuildHandlers(): void {
           return applyEmitter(emit(), buildId, key, generated, configSources, warnings)
         }
 
+        let guideBookVersionsWritten: Record<string, number> | undefined
         let fail =
           run(inputs.generateAA, 'aa', () => emitRunPluginBuild('aa', ctx)) ??
           run(inputs.generateCE, 'ce', () => emitRunPluginBuild('ce', ctx)) ??
@@ -163,7 +164,13 @@ export function registerBuildHandlers(): void {
           run(inputs.generateMC, 'mc', () => emitMcBuild(ctx)) ??
           run(inputs.generateCW, 'cw', () => emitRunPluginBuild('cw', ctx)) ??
           run(inputs.generateEssentials, 'essentials', () => emitEssentials(ctx)) ??
-          run(inputs.generateBookGUI, 'bookgui', () => emitBookGui(ctx)) ??
+          run(inputs.generateBookGUI, 'bookgui', () => {
+            const result = emitBookGui(ctx)
+            if (result.success && result.guideBookVersions) {
+              guideBookVersionsWritten = result.guideBookVersions
+            }
+            return result
+          }) ??
           run(inputs.generateGriefPrevention, 'griefprevention', () => emitGriefPrevention(ctx)) ??
           run(inputs.generateCrazyCrates, 'crazycrates', () => emitCrazyCrates(ctx)) ??
           run(inputs.generateLuckPerms, 'luckperms', () => emitLuckPermsCopy(ctx)) ??
@@ -187,6 +194,9 @@ export function registerBuildHandlers(): void {
           errors,
           ...(gvSnap && Object.keys(gvSnap).length > 0
             ? { generatorVersionsSnapshot: { ...gvSnap } }
+            : {}),
+          ...(guideBookVersionsWritten && Object.keys(guideBookVersionsWritten).length > 0
+            ? { guideBookVersionsSnapshot: { ...guideBookVersionsWritten } }
             : {}),
         }
         saveBuildReport(serverId, buildId, report)

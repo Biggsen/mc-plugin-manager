@@ -10,6 +10,7 @@ import {
   Title,
 } from '@mantine/core'
 import { BUILD_PLUGINS, PLUGIN_VERSION_KEY_BY_ID } from './buildScreenConstants'
+import { GUIDE_BOOKS } from './guideBookCatalog'
 import type { BuildScreenModel } from './useBuildScreen'
 
 type ReportSlice = Pick<
@@ -93,6 +94,15 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
             <Text size="sm">
               {(() => {
                 const generated = BUILD_PLUGINS.filter((p) => buildReport.generated?.[p.id]).map((p) => {
+                  if (p.id === 'bookgui') {
+                    const written = buildReport.guideBookVersionsSnapshot
+                    if (written && Object.keys(written).length > 0) {
+                      const books = GUIDE_BOOKS.filter((book) => written[book.filename] != null)
+                        .map((book) => `${book.label} v${written[book.filename]}`)
+                        .join(', ')
+                      return `✓ ${p.label} (${books})`
+                    }
+                  }
                   const versionKey = PLUGIN_VERSION_KEY_BY_ID[p.id]
                   const version =
                     buildReport.generatorVersionsSnapshot?.[versionKey] ?? server.generatorVersions?.[versionKey]

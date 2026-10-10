@@ -104,6 +104,8 @@ export interface ServerProfile {
   votingPlugin?: VotingPluginServerConfig
   /** Per-plugin successful emit serial (1-based), keyed by plugin id. */
   generatorVersions?: Partial<Record<GeneratorVersionKey, number>>
+  /** Per guide-book emit serial. Absent entries fall back to `generatorVersions.bookgui`. */
+  guideBookVersions?: Partial<Record<string, number>>
   /** DiscordSRV build inputs (legacy single-target shape). */
   discordSrv?: DiscordSrvSettings
   /** DiscordSRV build inputs keyed by build target. */
@@ -297,6 +299,8 @@ export interface BuildReport {
   errors: string[]
   /** Counter values persisted on the profile after this build (plugins that were emitted). */
   generatorVersionsSnapshot?: Partial<Record<GeneratorVersionKey, number>>
+  /** Guide books written by this build, with the serial stamped on each file. */
+  guideBookVersionsSnapshot?: Record<string, number>
   /** Short note; required for normal builds, optional for test builds. */
   buildNote?: string
   /** When true, generator versions were not bumped (test / iterative emit). */

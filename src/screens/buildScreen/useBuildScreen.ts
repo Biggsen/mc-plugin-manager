@@ -18,6 +18,12 @@ import {
   type OutputPathPreset,
 } from './buildScreenConstants'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
+import {
+  GUIDE_BOOKS,
+  guideBookVersionLabel,
+  initialGuideBookSelection,
+  type GuideBookFilename,
+} from './guideBookCatalog'
 
 export interface UseBuildScreenOptions {
   server: ServerProfile
@@ -65,6 +71,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [recordExplorationDiscoveries, setRecordExplorationDiscoveries] = useState(
     () => Boolean(server.build?.recordExplorationDiscoveries)
   )
+  const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
 
   async function handleSelectOutputDir() {
     const path = await window.electronAPI.showOutputDialog()
@@ -126,6 +133,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         return
       }
     }
+    if (pluginOptions.bookgui.generate && !GUIDE_BOOKS.some((book) => guideBookSelection[book.filename])) {
+      setValidationError('BookGUI requires at least one guide book')
+      return
+    }
 
     if (!testBuild && !buildNote.trim()) {
       setValidationError('Enter a build note (or enable Test build for optional note and no version bump).')
@@ -161,6 +172,11 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
       if (pluginOptions.ce.generate) {
         payload.recordExplorationDiscoveries = recordExplorationDiscoveries
+      }
+      if (pluginOptions.bookgui.generate) {
+        payload.guideBooks = GUIDE_BOOKS.filter((book) => guideBookSelection[book.filename]).map(
+          (book) => book.filename
+        )
       }
       const result = await window.electronAPI.buildConfigs(
         server.id,
@@ -304,6 +320,13 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     }
   }
 
+  function getGuideBookVersionLabel(filename: GuideBookFilename): string {
+    return guideBookVersionLabel(
+      server.guideBookVersions?.[filename],
+      server.generatorVersions?.bookgui
+    )
+  }
+
   function getLastGeneratedVersionLabel(id: BuildPluginId): string {
     const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
     const version = server.generatorVersions?.[versionKey]
@@ -344,6 +367,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     persistVotingPlugin,
     recordExplorationDiscoveries,
     persistRecordExplorationDiscoveries,
+    guideBookSelection,
+    setGuideBookSelection,
+    getGuideBookVersionLabel,
     handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,

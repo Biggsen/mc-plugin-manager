@@ -8,6 +8,7 @@ import {
   type BuildDependencySection,
   type BuildPluginId,
 } from './buildScreenConstants'
+import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 
 type BuildPluginEntry = (typeof import('./buildScreenConstants').BUILD_PLUGINS)[number]
 
@@ -30,6 +31,9 @@ export interface BuildPluginRowProps {
   onPersistVotingPlugin: (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => Promise<void>
   recordExplorationDiscoveries: boolean
   onRecordExplorationDiscoveriesChange: (enabled: boolean) => void
+  guideBookSelection: Record<GuideBookFilename, boolean>
+  onGuideBookSelectionChange: (filename: GuideBookFilename, checked: boolean) => void
+  guideBookVersionLabels: Record<GuideBookFilename, string>
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -181,6 +185,9 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     onPersistVotingPlugin,
     recordExplorationDiscoveries,
     onRecordExplorationDiscoveriesChange,
+    guideBookSelection,
+    onGuideBookSelectionChange,
+    guideBookVersionLabels,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
@@ -200,9 +207,11 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
         <Stack gap={2} flex={1} miw={0}>
           <Group gap={8} wrap="wrap">
             <Text size="sm">{plugin.label}</Text>
-            <Text size="xs" c="dimmed">
-              Last generated: {lastGeneratedLabel}
-            </Text>
+            {plugin.id !== 'bookgui' && (
+              <Text size="xs" c="dimmed">
+                Last generated: {lastGeneratedLabel}
+              </Text>
+            )}
             {hint && (
               <Text size="xs" c="orange">
                 {hint}
@@ -255,6 +264,27 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                 </Group>
               ))}
             </Group>
+          )}
+
+          {checked && plugin.id === 'bookgui' && (
+            <Stack gap={4} mt={4}>
+              <Text fz="xs" c="dimmed">
+                Only checked books are written. The others keep their current version.
+              </Text>
+              {GUIDE_BOOKS.map((book) => (
+                <Group key={book.filename} gap={8} wrap="nowrap">
+                  <Checkbox
+                    size="xs"
+                    label={book.label}
+                    checked={guideBookSelection[book.filename]}
+                    onChange={(e) => onGuideBookSelectionChange(book.filename, e.currentTarget.checked)}
+                  />
+                  <Text size="xs" c="dimmed">
+                    Last generated: {guideBookVersionLabels[book.filename]}
+                  </Text>
+                </Group>
+              ))}
+            </Stack>
           )}
 
           {checked && plugin.id === 'ce' && (

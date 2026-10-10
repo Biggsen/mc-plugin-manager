@@ -121,6 +121,7 @@ interface ElectronAPI {
     inputs: {
       generateAA?: boolean
       generateBookGUI?: boolean
+      guideBooks?: string[]
       generateCE?: boolean
       generateTAB?: boolean
       generateLM?: boolean

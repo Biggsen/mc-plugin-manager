@@ -5,6 +5,8 @@ import type { BuildInputs } from './buildPluginConfig'
 export interface BuildHandlerInputs extends BuildInputs {
   generateAA?: boolean
   generateBookGUI?: boolean
+  /** When set, only these bundled guide yml filenames are written. */
+  guideBooks?: string[]
   generateCE?: boolean
   generateTAB?: boolean
   generateLM?: boolean

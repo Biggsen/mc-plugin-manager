@@ -2,6 +2,7 @@ import { Checkbox, Stack, Text } from '@mantine/core'
 import type { VotingPluginVoteSite } from '../../types'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
+import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
 
@@ -24,6 +25,9 @@ type PluginTogglesSlice = Pick<
   | 'persistVotingPlugin'
   | 'recordExplorationDiscoveries'
   | 'persistRecordExplorationDiscoveries'
+  | 'guideBookSelection'
+  | 'setGuideBookSelection'
+  | 'getGuideBookVersionLabel'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
@@ -75,6 +79,9 @@ export function BuildPluginTogglesPanel({
     persistVotingPlugin,
     recordExplorationDiscoveries,
     persistRecordExplorationDiscoveries,
+    guideBookSelection,
+    setGuideBookSelection,
+    getGuideBookVersionLabel,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -139,6 +146,13 @@ export function BuildPluginTogglesPanel({
             onRecordExplorationDiscoveriesChange={(enabled) =>
               void persistRecordExplorationDiscoveries(enabled)
             }
+            guideBookSelection={guideBookSelection}
+            onGuideBookSelectionChange={(filename: GuideBookFilename, checked: boolean) =>
+              setGuideBookSelection((prev) => ({ ...prev, [filename]: checked }))
+            }
+            guideBookVersionLabels={Object.fromEntries(
+              GUIDE_BOOKS.map((book) => [book.filename, getGuideBookVersionLabel(book.filename)])
+            ) as Record<GuideBookFilename, string>}
           />
         ))}
       </Stack>

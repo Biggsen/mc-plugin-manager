@@ -6,6 +6,8 @@ export type EmitterSuccess = {
   success: true
   configSource?: ConfigSource
   warnings?: string[]
+  /** Guide books written by this emit, filename to serial. */
+  guideBookVersions?: Record<string, number>
 }
 
 export type EmitterResult = EmitterSuccess | EmitterFailure
