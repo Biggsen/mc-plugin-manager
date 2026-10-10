@@ -272,7 +272,7 @@ export interface BuildReport {
     placeholderapi?: boolean
     /** VotingPlugin Config.yml + generated VoteSites.yml; treat absent as false. */
     votingplugin?: boolean
-    /** ExplorationCore totals.yml from imported world meta; treat absent as false. */
+    /** ExplorationCore config.yml and totals.yml; treat absent as false. */
     explorationcore?: boolean
   }
   configSources?: {

@@ -10,6 +10,7 @@ describe('getPmGeneratedEntries', () => {
 
     expect(byId['essentials-config']).toBe('essentials/config.yml')
     expect(byId['essentials-rules']).toBe('essentials/rules.txt')
+    expect(byId['explorationcore-config']).toBe('ExplorationCore/config.yml')
     expect(byId['explorationcore-totals']).toBe('ExplorationCore/totals.yml')
   })
 })

@@ -123,6 +123,11 @@ export function getPmGeneratedEntries(): {
       relativePath: path.join('VotingPlugin', 'VoteSites.yml'),
     },
     {
+      id: 'explorationcore-config',
+      label: 'ExplorationCore (config.yml)',
+      relativePath: path.join('ExplorationCore', 'config.yml'),
+    },
+    {
       id: 'explorationcore-totals',
       label: 'ExplorationCore (totals.yml)',
       relativePath: path.join('ExplorationCore', 'totals.yml'),
