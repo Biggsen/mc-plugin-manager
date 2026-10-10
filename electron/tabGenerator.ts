@@ -2,7 +2,6 @@ const yaml = require('yaml')
 
 import type { RegionRecord } from './types'
 import { computeRegionCounts } from './utils/regionStats'
-import type { RegionCounts } from './utils/regionStats'
 
 export { computeRegionCounts }
 
@@ -27,44 +26,6 @@ function isActiveStructurePoi(r: RegionRecord, structureFamilies?: StructureFami
   )
 }
 
-/** N(T) globally: all worlds, method !== disabled */
-function structureTypeGlobalCount(regions: RegionRecord[], structureType: string): number {
-  return regions.filter(
-    (r) =>
-      r.kind === 'structure' &&
-      r.discover.method !== 'disabled' &&
-      r.structureType === structureType
-  ).length
-}
-
-/**
- * Overworld structure families with at least one POI in overworld (for TAB rows).
- * Sorted by structureType ascending.
- */
-function overworldStructureTabRows(
-  regions: RegionRecord[],
-  structureFamilies?: StructureFamiliesMap
-): Array<{ structureType: string; label: string; counter: string; nGlobal: number }> {
-  if (!structureFamilies) return []
-  const typesInOverworld = new Set<string>()
-  for (const r of regions) {
-    if (r.world !== 'overworld' || !isActiveStructurePoi(r, structureFamilies)) continue
-    typesInOverworld.add(r.structureType!)
-  }
-  const rows: Array<{ structureType: string; label: string; counter: string; nGlobal: number }> = []
-  for (const structureType of [...typesInOverworld].sort((a, b) => a.localeCompare(b))) {
-    const fam = structureFamilies[structureType]
-    if (!fam?.label || !fam.counter) continue
-    rows.push({
-      structureType,
-      label: fam.label,
-      counter: fam.counter,
-      nGlobal: structureTypeGlobalCount(regions, structureType),
-    })
-  }
-  return rows
-}
-
 function overworldStructureRegionIds(
   regions: RegionRecord[],
   structureFamilies?: StructureFamiliesMap
@@ -73,15 +34,6 @@ function overworldStructureRegionIds(
     .filter((r) => r.world === 'overworld' && isActiveStructurePoi(r, structureFamilies))
     .map((r) => r.id)
     .sort((a, b) => a.localeCompare(b))
-}
-
-/** Matches AA Custom.structures_found denominator: all discoverable structure regions (any world). */
-function countDiscoverableStructureSites(regions: RegionRecord[]): number {
-  let n = 0
-  for (const r of regions) {
-    if (r.kind === 'structure' && r.discover.method !== 'disabled') n += 1
-  }
-  return n
 }
 
 function generateStructureNameCondition(sortedIds: string[]): Record<string, unknown> {
@@ -222,61 +174,29 @@ function generateFooter(discordInvite: string = ''): string[] {
   ]
 }
 
+const COMPASS_COORDS_LINE = '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%'
+const SCOREBOARD_DIVIDER_LINE = '%animation:MyAnimation1%'
+/** Scoreboard lines are left-aligned; the spaces sit this under the divider. */
+const EXPLORATION_HINT_LINE = '&7   /exploration'
+
 /**
  * Generate overworld scoreboard section
  */
-function generateOverworldScoreboard(
-  serverName: string,
-  counts: RegionCounts,
-  useDifficultyColour: boolean
-): any {
+function generateOverworldScoreboard(serverName: string, useDifficultyColour: boolean): any {
   const currentRegionLine = useDifficultyColour
     ? REGION_CURRENT_LINE_WITH_DIFFICULTY
     : '&eRegion&7:||%condition:region-name%'
-  const overworldDiscoveryTotal =
-    counts.overworldRegions + counts.villages + counts.overworldHearts + counts.overworldNerves
-  const overworldTotalLine =
-    overworldDiscoveryTotal > 0
-      ? `&eOverworld Total&7:||%math_0_round(({aach_custom_regions_discovered}+{aach_custom_villages_discovered}+{aach_custom_hearts_discovered}+{aach_custom_nerves_discovered})/${overworldDiscoveryTotal}*100,0)%%`
-      : null
   return {
     title: `<#E0B11E>${serverName}</#FF0000>`,
     'display-condition': '%player-version-id%>=765;%bedrock%=false;%world%=world',
     lines: [
-      '%animation:MyAnimation1%',
+      SCOREBOARD_DIVIDER_LINE,
       currentRegionLine,
       VILLAGE_CURRENT_LINE,
-      '',
-      `&eRegions&7:||%aach_custom_regions_discovered%/${counts.overworldRegions}`,
-      `&eVillages&7:||%aach_custom_villages_discovered%/${counts.villages}`,
-      `&eHearts&7:||%aach_custom_hearts_discovered%/${counts.overworldHearts}`,
-      `&eNerves&7:||%aach_custom_nerves_discovered%/${counts.overworldNerves}`,
-      ...(overworldTotalLine ? ['', overworldTotalLine] : []),
-      '%animation:MyAnimation1%',
-      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
-    ],
-  }
-}
-
-function generateStructuresOverworldScoreboard(
-  serverName: string,
-  structureLines: string[],
-  structuresRollupTotal: number
-): any {
-  const structuresTotalLine =
-    structuresRollupTotal > 0
-      ? `&eStructures Total&7:||%math_0_round(({aach_custom_structures_found})/${structuresRollupTotal}*100,0)%%`
-      : null
-  return {
-    title: `<#E0B11E>${serverName}</#FF0000>`,
-    'display-condition': '%player-version-id%>=765;%bedrock%=false;%world%=world',
-    lines: [
-      '%animation:MyAnimation1%',
-      '&bStructures',
-      ...structureLines,
-      ...(structuresTotalLine ? ['', structuresTotalLine] : []),
-      '%animation:MyAnimation1%',
-      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
+      ' ',
+      COMPASS_COORDS_LINE,
+      SCOREBOARD_DIVIDER_LINE,
+      EXPLORATION_HINT_LINE,
     ],
   }
 }
@@ -284,33 +204,19 @@ function generateStructuresOverworldScoreboard(
 /**
  * Generate nether scoreboard section
  */
-function generateNetherScoreboard(
-  serverName: string,
-  counts: RegionCounts,
-  useDifficultyColour: boolean
-): any {
+function generateNetherScoreboard(serverName: string, useDifficultyColour: boolean): any {
   const currentRegionLine = useDifficultyColour
     ? REGION_CURRENT_LINE_WITH_DIFFICULTY
-    : '&eCurrent&7:||%condition:region-name%'
-  const netherDiscoveryTotal = counts.netherRegions + counts.netherHearts
-  const netherTotalLine =
-    netherDiscoveryTotal > 0
-      ? `&eNether Total&7:||%math_0_round(({aach_custom_nether_regions_discovered}+{aach_custom_nether_hearts_discovered})/${netherDiscoveryTotal}*100,0)%%`
-      : null
+    : '&eRegion&7:||%condition:region-name%'
   return {
     title: `<#E0B11E>${serverName}</#FF0000>`,
     'display-condition': '%player-version-id%>=765;%bedrock%=false;%world%=world_nether',
     lines: [
-      '%animation:MyAnimation1%',
-      '&bNether Regions',
+      SCOREBOARD_DIVIDER_LINE,
       currentRegionLine,
-      `&eDiscovered&7:||%aach_custom_nether_regions_discovered%/${counts.netherRegions}`,
-      '',
-      '&bNether Region Hearts',
-      `&eDiscovered&7:||%aach_custom_nether_hearts_discovered%/${counts.netherHearts}`,
-      ...(netherTotalLine ? ['', netherTotalLine] : []),
-      '%animation:MyAnimation1%',
-      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
+      COMPASS_COORDS_LINE,
+      SCOREBOARD_DIVIDER_LINE,
+      EXPLORATION_HINT_LINE,
     ],
   }
 }
@@ -377,24 +283,16 @@ export function generateOwnedTABSections(
     DIFFICULTIES.some((d) => byDifficulty[d].length > 0)
   const useDifficultyColour = Boolean(regionBands && hasAnyDifficultyRegions)
 
-  const overworldStructureRows = overworldStructureTabRows(regions, structureFamilies)
   const structurePoiIds = overworldStructureRegionIds(regions, structureFamilies)
-  const structureLines: string[] = []
-  let structureConditions: Record<string, unknown> | undefined
-  if (overworldStructureRows.length > 0 && structurePoiIds.length > 0) {
-    structureLines.push('&eCurrent&7:||%condition:structure-name%')
-    for (const row of overworldStructureRows) {
-      structureLines.push(
-        `&e${row.label}&7:||%aach_custom_${row.counter}%/${row.nGlobal}`
-      )
-    }
-    structureConditions = {
-      'structure-name': generateStructureNameCondition(structurePoiIds),
-      'village-name': VILLAGE_NAME_WITH_STRUCTURE_GUARD,
-    }
-  }
+  const structureConditions: Record<string, unknown> | undefined =
+    structurePoiIds.length > 0
+      ? {
+          'structure-name': generateStructureNameCondition(structurePoiIds),
+          'village-name': VILLAGE_NAME_WITH_STRUCTURE_GUARD,
+        }
+      : undefined
 
-  const hasOverworldStructures = overworldStructureRows.length > 0
+  const hasOverworldStructures = structurePoiIds.length > 0
 
   // Generate header/footer
   const headerFooter = {
@@ -410,21 +308,10 @@ export function generateOwnedTABSections(
     counts.villages > 0 ||
     hasOverworldStructures
   ) {
-    scoreboards['main-overworld'] = generateOverworldScoreboard(serverName, counts, useDifficultyColour)
-  }
-  if (hasOverworldStructures) {
-    scoreboards['structures-overworld'] = generateStructuresOverworldScoreboard(
-      serverName,
-      structureLines,
-      countDiscoverableStructureSites(regions)
-    )
+    scoreboards['main-overworld'] = generateOverworldScoreboard(serverName, useDifficultyColour)
   }
   if (counts.netherRegions > 0 || counts.netherHearts > 0) {
-    scoreboards['main-nether'] = generateNetherScoreboard(
-      serverName,
-      counts,
-      useDifficultyColour
-    )
+    scoreboards['main-nether'] = generateNetherScoreboard(serverName, useDifficultyColour)
   }
 
   // Generate top explorers conditions
@@ -469,7 +356,6 @@ function isOwnedConditionKey(key: string): boolean {
 function isOwnedScoreboardKey(key: string): boolean {
   return (
     key === 'main-overworld' ||
-    key === 'structures-overworld' ||
     key === 'main-nether' ||
     key === 'scoreboard-end'
   )

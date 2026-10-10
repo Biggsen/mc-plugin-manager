@@ -7,7 +7,6 @@ groups:
     - guideregions
     - sb
     - bookgui
-    - structures
-    - main
+    - exploration
     subcommands:
     - aach reload

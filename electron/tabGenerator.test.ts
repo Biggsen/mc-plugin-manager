@@ -76,10 +76,9 @@ describe('computeRegionCounts', () => {
   })
 })
 
-describe('scoreboard discovery totals', () => {
-  it('adds Overworld Total math line with sum of region, village, heart, and nerve counts', () => {
+describe('location scoreboards', () => {
+  it('keeps overworld to region, village, compass, and the exploration hint', () => {
     const regions = [
-      region('region'),
       region('region'),
       region('village'),
       region('heart'),
@@ -92,22 +91,31 @@ describe('scoreboard discovery totals', () => {
     ]
     const owned = generateOwnedTABSections(regions, 'Srv')
     const lines = owned.scoreboards['main-overworld'].lines as string[]
-    expect(lines.some((l) => l.includes('Overworld Total') && l.includes('/5*100'))).toBe(true)
-    expect(lines.some((l) => l.includes('Nerves&7:') && l.includes('/1'))).toBe(true)
-    expect(lines.some((l) => l.includes('Region&7:'))).toBe(true)
-    expect(lines.some((l) => l.includes('Village&7:'))).toBe(true)
-    const villageIdx = lines.findIndex((l) => l.includes('Village&7:'))
-    const regionsIdx = lines.findIndex((l) => l.includes('Regions&7:') && l.includes('aach_custom_regions_discovered'))
-    expect(villageIdx).toBeGreaterThanOrEqual(0)
-    expect(regionsIdx).toBe(villageIdx + 2)
-    expect(lines[villageIdx + 1]).toBe('')
+    expect(lines).toEqual([
+      '%animation:MyAnimation1%',
+      '&eRegion&7:||%condition:region-name%',
+      '&eVillage&7:||%condition:village-name%',
+      ' ',
+      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
+      '%animation:MyAnimation1%',
+      '&7   /exploration',
+    ])
+    expect(lines.some((l) => l.includes('aach_custom_'))).toBe(false)
+    expect(owned.scoreboards['structures-overworld']).toBeUndefined()
   })
 
-  it('adds Nether Total math line with sum of nether region and heart counts', () => {
+  it('keeps nether to region, compass, and the exploration hint', () => {
     const regions = [region('region', 'nether'), region('heart', 'nether')]
     const owned = generateOwnedTABSections(regions, 'Srv')
     const lines = owned.scoreboards['main-nether'].lines as string[]
-    expect(lines.some((l) => l.includes('Nether Total') && l.includes('/2*100'))).toBe(true)
+    expect(lines).toEqual([
+      '%animation:MyAnimation1%',
+      '&eRegion&7:||%condition:region-name%',
+      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
+      '%animation:MyAnimation1%',
+      '&7   /exploration',
+    ])
+    expect(lines.some((l) => l.includes('aach_custom_') || l.includes('Nether Total'))).toBe(false)
   })
 })
 
@@ -116,7 +124,7 @@ describe('structures TAB section', () => {
     ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' },
   }
 
-  it('adds Structures lines and structure-name when overworld has POIs', () => {
+  it('keeps the village structure guard and does not emit a structures board', () => {
     const regions = [
       {
         world: 'overworld' as const,
@@ -127,16 +135,10 @@ describe('structures TAB section', () => {
       },
     ]
     const owned = generateOwnedTABSections(regions, 'Srv', undefined, '', families)
+    expect(owned.scoreboards['structures-overworld']).toBeUndefined()
     const mainLines = owned.scoreboards['main-overworld'].lines as string[]
-    const lines = owned.scoreboards['structures-overworld'].lines as string[]
-    expect(mainLines.some((l) => l === '&bStructures')).toBe(false)
-    expect(lines.some((l) => l === '&bStructures')).toBe(true)
-    expect(lines.some((l) => l.includes('structure-name'))).toBe(true)
-    expect(lines.some((l) => l.includes('Ancient Cities') && l.includes('ancient_cities_found'))).toBe(
-      true
-    )
-    expect(lines.some((l) => l.includes('Structures Total') && l.includes('/1*100'))).toBe(true)
-    expect(lines.some((l) => l.includes('{aach_custom_structures_found}'))).toBe(true)
+    expect(mainLines.some((l) => l.includes('Structures') || l.includes('aach_custom_'))).toBe(false)
+    expect(mainLines[mainLines.length - 1]).toBe('&7   /exploration')
     const sn = owned.structureConditions?.['structure-name'] as Record<string, unknown>
     expect(sn?.type).toBe('OR')
     expect(sn?.conditions).toEqual(['%worldguard_region_name_1%=inner_core'])

@@ -22,6 +22,4 @@ They don't count toward your main exploration completion, but reward those who g
 - "<bold>Tracking structures</bold>
 
 
-You can switch your scoreboard to view structure discoveries using <dark_green>/structures</dark_green>.
-
-Use <dark_green>/main</dark_green> to return to your main exploration view."
+Structure discoveries are listed in <dark_green>/exploration</dark_green>, along with the rest of your exploration progress."

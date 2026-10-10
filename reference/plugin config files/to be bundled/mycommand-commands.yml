@@ -8,23 +8,6 @@ store:
   - '&7Support the server and receive claimblocks to help protect your builds:'
   - '$OPEN_URL$&f{TEBEX_SUBDOMAIN}.tebex.io; &eClick to open;https://{TEBEX_SUBDOMAIN}.tebex.io'
   
-structures:
-  command: /structures
-  type: RUN_CONSOLE
-  permission-required: false
-  register: true
-  runcmd:
-  - $world=%world%/tab scoreboard show structures-overworld $player
-
-mainstats:
-  command: /main
-  type: RUN_CONSOLE
-  permission-required: false
-  register: true
-  runcmd:
-  - $world=%world%/tab scoreboard show main-overworld $player
-  - $world=%world_nether%/tab scoreboard show main-nether $player
-
 server_help:
   command: /help
   type: TEXT
