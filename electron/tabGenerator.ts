@@ -214,6 +214,7 @@ function generateNetherScoreboard(serverName: string, useDifficultyColour: boole
     lines: [
       SCOREBOARD_DIVIDER_LINE,
       currentRegionLine,
+      ' ',
       COMPASS_COORDS_LINE,
       SCOREBOARD_DIVIDER_LINE,
       EXPLORATION_HINT_LINE,

@@ -111,6 +111,7 @@ describe('location scoreboards', () => {
     expect(lines).toEqual([
       '%animation:MyAnimation1%',
       '&eRegion&7:||%condition:region-name%',
+      ' ',
       '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
       '%animation:MyAnimation1%',
       '&7   /exploration',
