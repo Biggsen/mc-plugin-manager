@@ -163,9 +163,7 @@ export function buildPluginContent(
       const ownedTABSections = generateOwnedTABSections(
         profile.regions,
         configServerName,
-        profile.regionsMeta?.levelledMobs?.regionBands,
-        discordInvite,
-        profile.regionsMeta?.structureFamilies
+        discordInvite
       )
       const content = mergeTABConfig(configPath, ownedTABSections)
       return { content, configPath, isDefault }

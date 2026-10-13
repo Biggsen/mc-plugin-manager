@@ -79,9 +79,9 @@ Events:
       - '%world_to% == world_nether execute nether'
     actions:
       overworld:
-        - 'console_command: tab scoreboard show main-overworld %player%'
+        - 'console_command: tab scoreboard show main %player%'
       nether:
-        - 'console_command: tab scoreboard show main-nether %player%'
+        - 'console_command: tab scoreboard show main %player%'
   store_reminder_on_join:
     type: player_join
     conditions:

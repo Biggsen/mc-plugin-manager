@@ -19,13 +19,13 @@ function region(
 
 describe('generateOwnedTABSections footer discord line', () => {
   it('omits Discord footer line when invite is empty', () => {
-    const owned = generateOwnedTABSections([], 'Srv', undefined, '')
+    const owned = generateOwnedTABSections([], 'Srv', '')
     const footer = owned.headerFooter.footer.join('\n')
     expect(footer).not.toContain('Discord')
   })
 
   it('includes Discord footer line when invite is set', () => {
-    const owned = generateOwnedTABSections([], 'Srv', undefined, 'https://discord.gg/x')
+    const owned = generateOwnedTABSections([], 'Srv', 'https://discord.gg/x')
     expect(owned.headerFooter.footer.some((l) => l.includes('Discord'))).toBe(true)
   })
 })
@@ -76,12 +76,24 @@ describe('computeRegionCounts', () => {
   })
 })
 
-describe('location scoreboards', () => {
-  it('keeps overworld to region, village, compass, and the exploration hint', () => {
+describe('location scoreboard', () => {
+  const lines = [
+    '%animation:MyAnimation1%',
+    '&eRegion&7:||%exploration_current_region%',
+    '%condition:village-label%||%condition:village-line%',
+    '%condition:structure-label%||%condition:structure-line%',
+    ' ',
+    '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
+    '%animation:MyAnimation1%',
+    '&7   /exploration',
+  ]
+
+  it('uses one board for the overworld and the nether', () => {
     const regions = [
       region('region'),
       region('village'),
       region('heart'),
+      region('region', 'nether'),
       {
         world: 'overworld' as const,
         id: 'nerve_of_a',
@@ -90,42 +102,48 @@ describe('location scoreboards', () => {
       },
     ]
     const owned = generateOwnedTABSections(regions, 'Srv')
-    const lines = owned.scoreboards['main-overworld'].lines as string[]
-    expect(lines).toEqual([
-      '%animation:MyAnimation1%',
-      '&eRegion&7:||%condition:region-name%',
-      '&eVillage&7:||%condition:village-name%',
-      ' ',
-      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
-      '%animation:MyAnimation1%',
-      '&7   /exploration',
-    ])
-    expect(lines.some((l) => l.includes('aach_custom_'))).toBe(false)
-    expect(owned.scoreboards['structures-overworld']).toBeUndefined()
-  })
-
-  it('keeps nether to region, compass, and the exploration hint', () => {
-    const regions = [region('region', 'nether'), region('heart', 'nether')]
-    const owned = generateOwnedTABSections(regions, 'Srv')
-    const lines = owned.scoreboards['main-nether'].lines as string[]
-    expect(lines).toEqual([
-      '%animation:MyAnimation1%',
-      '&eRegion&7:||%condition:region-name%',
-      ' ',
-      '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
-      '%animation:MyAnimation1%',
-      '&7   /exploration',
-    ])
+    expect(Object.keys(owned.scoreboards)).toEqual(['main'])
+    const board = owned.scoreboards.main
+    expect(board['display-condition']).toBe(
+      '%player-version-id%>=765;%bedrock%=false;%condition:location-worlds%=true'
+    )
+    expect(board['display-condition']).not.toContain('|')
+    expect(owned.topExplorersConditions['location-worlds']).toEqual({
+      conditions: ['%world%=world', '%world%=world_nether'],
+      type: 'OR',
+      true: 'true',
+      false: 'false',
+    })
+    expect(board.lines).toEqual(lines)
     expect(lines.some((l) => l.includes('aach_custom_') || l.includes('Nether Total'))).toBe(false)
+    expect(owned.scoreboards['main-overworld']).toBeUndefined()
+    expect(owned.scoreboards['main-nether']).toBeUndefined()
+    expect(owned.scoreboards['structures-overworld']).toBeUndefined()
+    expect(owned.topExplorersConditions['village-label']).toEqual({
+      conditions: ['%world%=world'],
+      true: '&eVillage&7:',
+      false: '',
+    })
+    expect(owned.topExplorersConditions['village-line']).toEqual({
+      conditions: ['%world%=world'],
+      true: '&f%exploration_current_village%',
+      false: '',
+    })
+    expect(owned.topExplorersConditions['structure-label']).toEqual({
+      conditions: ['%world%=world'],
+      true: '&eStructure&7:',
+      false: '',
+    })
+    expect(owned.topExplorersConditions['structure-line']).toEqual({
+      conditions: ['%world%=world'],
+      true: '&f%exploration_current_structure%',
+      false: '',
+    })
   })
 })
 
 describe('structures TAB section', () => {
-  const families = {
-    ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' },
-  }
-
-  it('keeps the village structure guard and does not emit a structures board', () => {
+  it('shows the current structure placeholder and does not emit a structures board', () => {
     const regions = [
       {
         world: 'overworld' as const,
@@ -135,16 +153,17 @@ describe('structures TAB section', () => {
         discover: { method: 'on_enter' as const, recipeId: 'none' as const },
       },
     ]
-    const owned = generateOwnedTABSections(regions, 'Srv', undefined, '', families)
+    const owned = generateOwnedTABSections(regions, 'Srv')
     expect(owned.scoreboards['structures-overworld']).toBeUndefined()
-    const mainLines = owned.scoreboards['main-overworld'].lines as string[]
+    const mainLines = owned.scoreboards.main.lines as string[]
+    expect(mainLines).toContain('%condition:structure-label%||%condition:structure-line%')
+    expect(owned.topExplorersConditions['structure-line'].true).toBe(
+      '&f%exploration_current_structure%'
+    )
     expect(mainLines.some((l) => l.includes('Structures') || l.includes('aach_custom_'))).toBe(false)
+    expect(mainLines.some((l) => l.includes('region-name') || l.includes('structure-name'))).toBe(false)
     expect(mainLines[mainLines.length - 1]).toBe('&7   /exploration')
-    const sn = owned.structureConditions?.['structure-name'] as Record<string, unknown>
-    expect(sn?.type).toBe('OR')
-    expect(sn?.conditions).toEqual(['%worldguard_region_name_1%=inner_core'])
-    const vn = owned.structureConditions?.['village-name'] as Record<string, unknown>
-    expect((vn?.conditions as string[]).includes('%condition:structure-name%=-')).toBe(true)
-    expect(vn?.true).toBe('%condition:nerve-region%')
+    expect(owned).not.toHaveProperty('structureConditions')
+    expect(owned).not.toHaveProperty('regionNameDifficultyConditions')
   })
 })

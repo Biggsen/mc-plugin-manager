@@ -117,8 +117,7 @@ function removeOwnedTABSections(config: Record<string, unknown>): Record<string,
     for (const [key, value] of Object.entries(cleaned.conditions as Record<string, unknown>)) {
       // Owned conditions:
       // - top-explorers-title, top-explorer-1 through top-explorer-5
-      // - region-name-easy, region-name-normal, region-name-hard, region-name-severe, region-name-deadly
-      // - structure-name, village-name (mergeTABConfig regenerates from profile; normalize via static block below)
+      // - retired location conditions, now served by ExplorationLocations placeholders
       const isOwned =
         key === 'top-explorers-title' ||
         key === 'top-explorer-1' ||
@@ -126,14 +125,22 @@ function removeOwnedTABSections(config: Record<string, unknown>): Record<string,
         key === 'top-explorer-3' ||
         key === 'top-explorer-4' ||
         key === 'top-explorer-5' ||
+        key === 'location-worlds' ||
+        key === 'village-label' ||
+        key === 'village-line' ||
+        key === 'structure-label' ||
+        key === 'structure-line' ||
+        key === 'region-name' ||
+        key === 'village-name' ||
+        key === 'nerve-region' ||
+        key === 'heart-region' ||
+        key === 'structure-name' ||
         key === 'region-name-easy' ||
         key === 'region-name-normal' ||
         key === 'region-name-hard' ||
         key === 'region-name-severe' ||
-        key === 'region-name-deadly' ||
-        key === 'structure-name' ||
-        key === 'village-name'
-      
+        key === 'region-name-deadly'
+
       if (!isOwned) {
         cleanedConditions[key] = value
       }
@@ -143,42 +150,6 @@ function removeOwnedTABSections(config: Record<string, unknown>): Record<string,
     cleaned.conditions = {}
   }
 
-  // Normalize static conditions (add if missing, same as in mergeTABConfig)
-  // This ensures both original and generated configs have the same static conditions
-  const staticConditions = {
-    'region-name': {
-      conditions: ['%worldguard_region_name_2%!='],
-      type: 'AND',
-      true: '%capitalize_pascal-case-forced_{worldguard_region_name_2}%',
-      false: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%',
-    },
-    'village-name': {
-      conditions: [
-        '%worldguard_region_name_2%!=',
-        '%worldguard_region_name_1%!=%worldguard_region_name_2%',
-        '%worldguard_region_name_1%!=spawn',
-      ],
-      type: 'AND',
-      true: '%condition:nerve-region%',
-      false: '-',
-    },
-    'nerve-region': {
-      conditions: ['%worldguard_region_name_1%|-nerve'],
-      true: '-',
-      false: '%condition:heart-region%',
-    },
-    'heart-region': {
-      conditions: ['%worldguard_region_name_1%|-heart'],
-      true: '-',
-      false: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%',
-    },
-  }
-
-  const conditions = cleaned.conditions as Record<string, unknown>
-  for (const [key, value] of Object.entries(staticConditions)) {
-    if (!conditions[key]) conditions[key] = value
-  }
-  
   return cleaned
 }
 

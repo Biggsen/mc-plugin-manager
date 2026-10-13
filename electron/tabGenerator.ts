@@ -5,142 +5,6 @@ import { computeRegionCounts } from './utils/regionStats'
 
 export { computeRegionCounts }
 
-const DIFFICULTIES = ['easy', 'normal', 'hard', 'severe', 'deadly'] as const
-type Difficulty = (typeof DIFFICULTIES)[number]
-
-const DIFFICULTY_COLOURS: Record<Difficulty, string> = {
-  easy: '&a',
-  normal: '&e',
-  hard: '&6',
-  severe: '&c',
-  deadly: '&4',
-}
-
-export type StructureFamiliesMap = Record<string, { label: string; counter: string }>
-
-function isActiveStructurePoi(r: RegionRecord, structureFamilies?: StructureFamiliesMap): boolean {
-  return (
-    r.kind === 'structure' &&
-    r.discover.method !== 'disabled' &&
-    Boolean(r.structureType && structureFamilies?.[r.structureType]?.counter)
-  )
-}
-
-function overworldStructureRegionIds(
-  regions: RegionRecord[],
-  structureFamilies?: StructureFamiliesMap
-): string[] {
-  return regions
-    .filter((r) => r.world === 'overworld' && isActiveStructurePoi(r, structureFamilies))
-    .map((r) => r.id)
-    .sort((a, b) => a.localeCompare(b))
-}
-
-function generateStructureNameCondition(sortedIds: string[]): Record<string, unknown> {
-  return {
-    conditions: sortedIds.map((id) => `%worldguard_region_name_1%=${id}`),
-    type: 'OR',
-    true: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%',
-    false: '-',
-  }
-}
-
-const HEART_REGION_CONDITION: Record<string, unknown> = {
-  conditions: ["%worldguard_region_name_1%|-heart"],
-  true: '-',
-  false: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%',
-}
-
-/** Hide nerve POIs from the village scoreboard line (parallel to heart-region). */
-const NERVE_REGION_CONDITION: Record<string, unknown> = {
-  conditions: ["%worldguard_region_name_1%|-nerve"],
-  true: '-',
-  false: '%condition:heart-region%',
-}
-
-const VILLAGE_NAME_WITH_STRUCTURE_GUARD: Record<string, unknown> = {
-  conditions: [
-    '%worldguard_region_name_2%!=',
-    '%worldguard_region_name_1%!=%worldguard_region_name_2%',
-    '%worldguard_region_name_1%!=spawn',
-    '%condition:structure-name%=-',
-  ],
-  type: 'AND',
-  true: '%condition:nerve-region%',
-  false: '-',
-}
-
-/**
- * Build map of difficulty -> list of main region IDs (overworld + nether only).
- * Only includes regions with kind === 'region' or kind === 'water' that appear in regionBands.
- */
-function buildDifficultyRegionIds(
-  regions: RegionRecord[],
-  regionBands: Record<string, string> | undefined
-): Record<Difficulty, string[]> {
-  const result: Record<Difficulty, string[]> = {
-    easy: [],
-    normal: [],
-    hard: [],
-    severe: [],
-    deadly: [],
-  }
-  if (!regionBands || Object.keys(regionBands).length === 0) {
-    return result
-  }
-  const mainRegionIds = new Set(
-    regions
-      .filter(
-        (r) =>
-          (r.kind === 'region' || r.kind === 'water') &&
-          (r.world === 'overworld' || r.world === 'nether')
-      )
-      .map((r) => r.id)
-  )
-  for (const [regionId, difficulty] of Object.entries(regionBands)) {
-    const d = difficulty.toLowerCase() as Difficulty
-    if (DIFFICULTIES.includes(d) && mainRegionIds.has(regionId)) {
-      result[d].push(regionId)
-    }
-  }
-  return result
-}
-
-/**
- * Generate TAB conditions for region name by difficulty (colour-coded).
- * Only main regions (no villages/hearts) from regionBands.
- */
-function generateRegionNameDifficultyConditions(
-  regions: RegionRecord[],
-  regionBands: Record<string, string> | undefined
-): Record<string, any> {
-  const byDifficulty = buildDifficultyRegionIds(regions, regionBands)
-  const conditions: Record<string, any> = {}
-  for (const difficulty of DIFFICULTIES) {
-    const ids = byDifficulty[difficulty]
-    const condList: string[] = []
-    for (const id of ids) {
-      condList.push(`%worldguard_region_name_2%=${id}`)
-      condList.push(`%worldguard_region_name_1%=${id}`)
-    }
-    conditions[`region-name-${difficulty}`] = {
-      conditions: condList.length > 0 ? condList : ['%worldguard_region_name_1%=__none__'],
-      type: 'OR',
-      true: `${DIFFICULTY_COLOURS[difficulty]}%condition:region-name%`,
-      false: '',
-    }
-  }
-  return conditions
-}
-
-/**
- * Placeholder line for "Current" region when difficulty conditions are used (concatenation).
- */
-const REGION_CURRENT_LINE_WITH_DIFFICULTY =
-  '&eRegion&7:||%condition:region-name-easy%%condition:region-name-normal%%condition:region-name-hard%%condition:region-name-severe%%condition:region-name-deadly%'
-
-const VILLAGE_CURRENT_LINE = '&eVillage&7:||%condition:village-name%'
-
 /**
  * Generate header section with server name
  */
@@ -178,42 +42,40 @@ const COMPASS_COORDS_LINE = '&2🧭 %player_direction%||&7%player_x% %player_y% 
 const SCOREBOARD_DIVIDER_LINE = '%animation:MyAnimation1%'
 /** Scoreboard lines are left-aligned; the spaces sit this under the divider. */
 const EXPLORATION_HINT_LINE = '&7   /exploration'
+const REGION_CURRENT_LINE = '&eRegion&7:||%exploration_current_region%'
+const VILLAGE_LABEL = '&eVillage&7:'
+const STRUCTURE_LABEL = '&eStructure&7:'
+const VILLAGE_VALUE = '&f%exploration_current_village%'
+const STRUCTURE_VALUE = '&f%exploration_current_structure%'
+const LOCATION_SCOREBOARD_DISPLAY_CONDITION =
+  '%player-version-id%>=765;%bedrock%=false;%condition:location-worlds%=true'
 
-/**
- * Generate overworld scoreboard section
- */
-function generateOverworldScoreboard(serverName: string, useDifficultyColour: boolean): any {
-  const currentRegionLine = useDifficultyColour
-    ? REGION_CURRENT_LINE_WITH_DIFFICULTY
-    : '&eRegion&7:||%condition:region-name%'
+/** Worlds that show the location scoreboard. OR lives here so the display condition stays AND-only. */
+const LOCATION_WORLDS_CONDITION: Record<string, unknown> = {
+  conditions: ['%world%=world', '%world%=world_nether'],
+  type: 'OR',
+  true: 'true',
+  false: 'false',
+}
+
+/** Shown in the overworld. Empty elsewhere, so a label||value line collapses. */
+function overworldOnlyLine(line: string): Record<string, unknown> {
   return {
-    title: `<#E0B11E>${serverName}</#FF0000>`,
-    'display-condition': '%player-version-id%>=765;%bedrock%=false;%world%=world',
-    lines: [
-      SCOREBOARD_DIVIDER_LINE,
-      currentRegionLine,
-      VILLAGE_CURRENT_LINE,
-      ' ',
-      COMPASS_COORDS_LINE,
-      SCOREBOARD_DIVIDER_LINE,
-      EXPLORATION_HINT_LINE,
-    ],
+    conditions: ['%world%=world'],
+    true: line,
+    false: '',
   }
 }
 
-/**
- * Generate nether scoreboard section
- */
-function generateNetherScoreboard(serverName: string, useDifficultyColour: boolean): any {
-  const currentRegionLine = useDifficultyColour
-    ? REGION_CURRENT_LINE_WITH_DIFFICULTY
-    : '&eRegion&7:||%condition:region-name%'
+function generateLocationScoreboard(serverName: string): Record<string, unknown> {
   return {
     title: `<#E0B11E>${serverName}</#FF0000>`,
-    'display-condition': '%player-version-id%>=765;%bedrock%=false;%world%=world_nether',
+    'display-condition': LOCATION_SCOREBOARD_DISPLAY_CONDITION,
     lines: [
       SCOREBOARD_DIVIDER_LINE,
-      currentRegionLine,
+      REGION_CURRENT_LINE,
+      '%condition:village-label%||%condition:village-line%',
+      '%condition:structure-label%||%condition:structure-line%',
       ' ',
       COMPASS_COORDS_LINE,
       SCOREBOARD_DIVIDER_LINE,
@@ -268,68 +130,50 @@ function generateTopExplorersConditions(totalCount: number): Record<string, any>
 export function generateOwnedTABSections(
   regions: RegionRecord[],
   serverName: string,
-  regionBands?: Record<string, string>,
-  discordInvite: string = '',
-  structureFamilies?: StructureFamiliesMap
+  discordInvite: string = ''
 ): {
   headerFooter: { header: string[]; footer: string[] }
   scoreboards: Record<string, any>
   topExplorersConditions: Record<string, any>
-  regionNameDifficultyConditions: Record<string, any>
-  structureConditions?: Record<string, unknown>
 } {
   const counts = computeRegionCounts(regions)
-  const byDifficulty = buildDifficultyRegionIds(regions, regionBands)
-  const hasAnyDifficultyRegions =
-    DIFFICULTIES.some((d) => byDifficulty[d].length > 0)
-  const useDifficultyColour = Boolean(regionBands && hasAnyDifficultyRegions)
-
-  const structurePoiIds = overworldStructureRegionIds(regions, structureFamilies)
-  const structureConditions: Record<string, unknown> | undefined =
-    structurePoiIds.length > 0
-      ? {
-          'structure-name': generateStructureNameCondition(structurePoiIds),
-          'village-name': VILLAGE_NAME_WITH_STRUCTURE_GUARD,
-        }
-      : undefined
-
-  const hasOverworldStructures = structurePoiIds.length > 0
-
-  // Generate header/footer
-  const headerFooter = {
-    header: generateHeader(serverName),
-    footer: generateFooter(discordInvite),
-  }
-
-  // Generate scoreboards (conditional by world)
-  const scoreboards: Record<string, any> = {}
-  if (
-    counts.overworldRegions > 0 ||
-    counts.overworldHearts > 0 ||
-    counts.villages > 0 ||
-    hasOverworldStructures
-  ) {
-    scoreboards['main-overworld'] = generateOverworldScoreboard(serverName, useDifficultyColour)
-  }
-  if (counts.netherRegions > 0 || counts.netherHearts > 0) {
-    scoreboards['main-nether'] = generateNetherScoreboard(serverName, useDifficultyColour)
-  }
-
-  // Generate top explorers conditions
-  const topExplorersConditions = generateTopExplorersConditions(counts.total)
-
-  // Generate region-name difficulty conditions (only when we have regionBands with main regions)
-  const regionNameDifficultyConditions = useDifficultyColour
-    ? generateRegionNameDifficultyConditions(regions, regionBands)
-    : {}
 
   return {
-    headerFooter,
-    scoreboards,
-    topExplorersConditions,
-    regionNameDifficultyConditions,
-    ...(structureConditions ? { structureConditions } : {}),
+    headerFooter: {
+      header: generateHeader(serverName),
+      footer: generateFooter(discordInvite),
+    },
+    scoreboards: {
+      main: generateLocationScoreboard(serverName),
+    },
+    topExplorersConditions: {
+      ...generateTopExplorersConditions(counts.total),
+      'location-worlds': LOCATION_WORLDS_CONDITION,
+      'village-label': overworldOnlyLine(VILLAGE_LABEL),
+      'village-line': overworldOnlyLine(VILLAGE_VALUE),
+      'structure-label': overworldOnlyLine(STRUCTURE_LABEL),
+      'structure-line': overworldOnlyLine(STRUCTURE_VALUE),
+    },
   }
+}
+
+/**
+ * Location conditions replaced by Expansion-ExplorationLocations placeholders.
+ * Strip them from a previous TAB config so they are not preserved.
+ */
+function isRetiredLocationConditionKey(key: string): boolean {
+  return (
+    key === 'region-name' ||
+    key === 'village-name' ||
+    key === 'nerve-region' ||
+    key === 'heart-region' ||
+    key === 'structure-name' ||
+    key === 'region-name-easy' ||
+    key === 'region-name-normal' ||
+    key === 'region-name-hard' ||
+    key === 'region-name-severe' ||
+    key === 'region-name-deadly'
+  )
 }
 
 /**
@@ -343,22 +187,12 @@ function isOwnedConditionKey(key: string): boolean {
     key === 'top-explorer-3' ||
     key === 'top-explorer-4' ||
     key === 'top-explorer-5' ||
-    key === 'region-name-easy' ||
-    key === 'region-name-normal' ||
-    key === 'region-name-hard' ||
-    key === 'region-name-severe' ||
-    key === 'region-name-deadly'
-  )
-}
-
-/**
- * Check if a scoreboard key is owned (generated)
- */
-function isOwnedScoreboardKey(key: string): boolean {
-  return (
-    key === 'main-overworld' ||
-    key === 'main-nether' ||
-    key === 'scoreboard-end'
+    key === 'location-worlds' ||
+    key === 'village-label' ||
+    key === 'village-line' ||
+    key === 'structure-label' ||
+    key === 'structure-line' ||
+    isRetiredLocationConditionKey(key)
   )
 }
 
@@ -371,8 +205,6 @@ export function mergeTABConfig(
     headerFooter: { header: string[]; footer: string[] }
     scoreboards: Record<string, any>
     topExplorersConditions: Record<string, any>
-    regionNameDifficultyConditions: Record<string, any>
-    structureConditions?: Record<string, unknown>
   }
 ): string {
   const fs = require('fs')
@@ -444,55 +276,10 @@ export function mergeTABConfig(
     }
   }
 
-  if (ownedSections.structureConditions) {
-    delete preservedConditions['structure-name']
-    delete preservedConditions['village-name']
-  }
-
-  // Ensure static conditions are present (add from reference if missing)
-  const staticConditions = {
-    'region-name': {
-      conditions: ["%worldguard_region_name_2%!="],
-      type: 'AND',
-      true: '%capitalize_pascal-case-forced_{worldguard_region_name_2}%',
-      false: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%',
-    },
-    'village-name': {
-      conditions: [
-        '%worldguard_region_name_2%!=',
-        '%worldguard_region_name_1%!=%worldguard_region_name_2%',
-        '%worldguard_region_name_1%!=spawn',
-      ],
-      type: 'AND',
-      true: '%condition:nerve-region%',
-      false: '-',
-    },
-    'nerve-region': NERVE_REGION_CONDITION,
-    'heart-region': HEART_REGION_CONDITION,
-  }
-
-  // Add static conditions if missing
-  for (const [key, value] of Object.entries(staticConditions)) {
-    if (!preservedConditions[key]) {
-      preservedConditions[key] = value
-    }
-  }
-
-  // Merge: preserved conditions first, then owned conditions (sorted)
   const mergedConditions: Record<string, any> = { ...preservedConditions }
   const ownedConditionKeys = Object.keys(ownedSections.topExplorersConditions).sort()
   for (const key of ownedConditionKeys) {
     mergedConditions[key] = ownedSections.topExplorersConditions[key]
-  }
-  const difficultyConditionKeys = Object.keys(ownedSections.regionNameDifficultyConditions).sort()
-  for (const key of difficultyConditionKeys) {
-    mergedConditions[key] = ownedSections.regionNameDifficultyConditions[key]
-  }
-
-  if (ownedSections.structureConditions) {
-    for (const key of Object.keys(ownedSections.structureConditions).sort()) {
-      mergedConditions[key] = ownedSections.structureConditions[key]
-    }
   }
 
   config.conditions = mergedConditions
