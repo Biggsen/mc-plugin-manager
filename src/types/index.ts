@@ -199,10 +199,34 @@ export interface ServerSummaryWithStats {
   lastImportIso: string | null
 }
 
+export interface RegionsMetaRegionChange {
+  id: string
+  fields: string[]
+}
+
+export interface RegionsMetaProfileChange {
+  label: string
+  detail: string
+}
+
+/** Before/after summary for a regions-meta import. */
+export interface RegionsMetaImportReport {
+  added: string[]
+  removed: string[]
+  changed: RegionsMetaRegionChange[]
+  unchanged: number
+  /** Regions that kept their lore-book page-break anchors. */
+  loreBookAnchorsKept: string[]
+  /** Regions that stayed, but lost a lore-book description override. */
+  loreBookDescriptionsCleared: string[]
+  profile: RegionsMetaProfileChange[]
+}
+
 export interface ImportResult {
   success: boolean
   regionCount?: number
   error?: string
+  report?: RegionsMetaImportReport
 }
 
 export interface BuildResult {

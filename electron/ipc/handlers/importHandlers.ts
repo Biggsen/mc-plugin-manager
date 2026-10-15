@@ -2,6 +2,7 @@ const { ipcMain } = require('electron')
 const { existsSync } = require('fs')
 const { loadServerProfile, saveServerProfile } = require('../../storage')
 const { importRegions, importRegionsMeta } = require('../../regionParser')
+const { buildRegionsMetaImportReport } = require('../../shared/regionsMetaDiff')
 
 import type { ImportResult, RegionRecord } from '../../types'
 
@@ -70,13 +71,22 @@ export function registerImportHandlers(): void {
         }
 
         const result = importRegionsMeta(filePath, world)
+        const existingWorldRegions = profile.regions.filter((r: RegionRecord) => r.world === result.world)
+        const report = buildRegionsMetaImportReport({
+          existingRegions: existingWorldRegions,
+          incomingRegions: result.regions,
+          existingSpawnCenter: result.world === 'overworld' ? profile.spawnCenter : undefined,
+          incomingSpawnCenter: result.world === 'overworld' ? result.spawnCenter : undefined,
+          existingOnboarding: result.world === 'overworld' ? profile.onboarding : undefined,
+          incomingOnboarding: result.world === 'overworld' ? result.onboarding : undefined,
+          existingLevelledMobs: profile.regionsMeta?.levelledMobs,
+          incomingLevelledMobs: result.levelledMobs,
+          existingStructureFamilies: profile.regionsMeta?.structureFamilies,
+          incomingStructureFamilies: result.structureFamilies,
+        })
 
-        const existingByKey = new Map<string, { loreBookAnchors?: string[] }>()
-        for (const r of profile.regions) {
-          if (r.world === result.world) {
-            existingByKey.set(r.id, r)
-          }
-        }
+        const existingByKey = new Map<string, RegionRecord>()
+        for (const r of existingWorldRegions) existingByKey.set(r.id, r)
 
         profile.regions = profile.regions.filter((r: RegionRecord) => r.world !== result.world)
         const mergedRegions = result.regions.map((r: RegionRecord) => {
@@ -133,7 +143,7 @@ export function registerImportHandlers(): void {
         }
 
         saveServerProfile(profile)
-        return { success: true, regionCount: result.regions.length }
+        return { success: true, regionCount: result.regions.length, report }
       } catch (error: unknown) {
         const err = error as Error
         return {

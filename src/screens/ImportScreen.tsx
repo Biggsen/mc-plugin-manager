@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Title, Text, Button, Group, Stack, Paper, Alert } from '@mantine/core'
+import { regionsMetaReportHasDetails, summarizeRegionsMetaImport } from '@shared/regionsMetaDiff'
 import type { ServerProfile, ImportResult } from '../types'
+import { RegionsMetaImportReportView } from './RegionsMetaImportReport'
 
 interface ImportScreenProps {
   server: ServerProfile
@@ -140,18 +142,32 @@ export function ImportScreen({ server, onServerUpdate }: ImportScreenProps) {
       </Stack>
 
       {importResult && (
-        <Alert
-          color={importResult.success ? 'green' : 'red'}
-          title={importResult.success ? '✓ Import successful!' : '✗ Import failed'}
-        >
-          {importResult.success ? (
-            importResult.regionCount !== undefined && (
-              <Text size="sm">Imported {importResult.regionCount} region(s).</Text>
-            )
-          ) : (
-            importResult.error && <Text size="sm">{importResult.error}</Text>
+        <Stack gap="sm">
+          <Alert
+            color={importResult.success ? 'green' : 'red'}
+            title={importResult.success ? 'Import successful' : 'Import failed'}
+          >
+            {importResult.success ? (
+              <Text size="sm">
+                {importResult.report
+                  ? summarizeRegionsMetaImport(importResult.report)
+                  : importResult.regionCount !== undefined
+                    ? `Imported ${importResult.regionCount} region(s).`
+                    : 'Import finished.'}
+              </Text>
+            ) : (
+              importResult.error && <Text size="sm">{importResult.error}</Text>
+            )}
+          </Alert>
+          {importResult.success && importResult.report && regionsMetaReportHasDetails(importResult.report) && (
+            <Paper p="md" withBorder>
+              <Title order={4} mb="sm">
+                What changed
+              </Title>
+              <RegionsMetaImportReportView report={importResult.report} />
+            </Paper>
           )}
-        </Alert>
+        </Stack>
       )}
     </Stack>
   )
