@@ -120,22 +120,34 @@ describe('location scoreboard', () => {
     expect(owned.scoreboards['main-nether']).toBeUndefined()
     expect(owned.scoreboards['structures-overworld']).toBeUndefined()
     expect(owned.topExplorersConditions['village-label']).toEqual({
-      conditions: ['%world%=world'],
+      conditions: ['%world%=world', '%exploration_current_village%!=-', '%exploration_current_village%!='],
+      type: 'AND',
       true: '&eVillage&7:',
       false: '',
     })
     expect(owned.topExplorersConditions['village-line']).toEqual({
-      conditions: ['%world%=world'],
+      conditions: ['%world%=world', '%exploration_current_village%!=-', '%exploration_current_village%!='],
+      type: 'AND',
       true: '&f%exploration_current_village%',
       false: '',
     })
     expect(owned.topExplorersConditions['structure-label']).toEqual({
-      conditions: ['%world%=world'],
+      conditions: [
+        '%world%=world',
+        '%exploration_current_structure%!=-',
+        '%exploration_current_structure%!=',
+      ],
+      type: 'AND',
       true: '&eStructure&7:',
       false: '',
     })
     expect(owned.topExplorersConditions['structure-line']).toEqual({
-      conditions: ['%world%=world'],
+      conditions: [
+        '%world%=world',
+        '%exploration_current_structure%!=-',
+        '%exploration_current_structure%!=',
+      ],
+      type: 'AND',
       true: '&f%exploration_current_structure%',
       false: '',
     })

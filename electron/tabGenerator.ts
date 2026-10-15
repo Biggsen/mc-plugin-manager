@@ -58,10 +58,11 @@ const LOCATION_WORLDS_CONDITION: Record<string, unknown> = {
   false: 'false',
 }
 
-/** Shown in the overworld. Empty elsewhere, so a label||value line collapses. */
-function overworldOnlyLine(line: string): Record<string, unknown> {
+/** Empty unless the player is in the overworld and the placeholder is a real name. */
+function presentPlaceLine(placeholder: string, line: string): Record<string, unknown> {
   return {
-    conditions: ['%world%=world'],
+    conditions: ['%world%=world', `${placeholder}!=-`, `${placeholder}!=`],
+    type: 'AND',
     true: line,
     false: '',
   }
@@ -149,10 +150,10 @@ export function generateOwnedTABSections(
     topExplorersConditions: {
       ...generateTopExplorersConditions(counts.total),
       'location-worlds': LOCATION_WORLDS_CONDITION,
-      'village-label': overworldOnlyLine(VILLAGE_LABEL),
-      'village-line': overworldOnlyLine(VILLAGE_VALUE),
-      'structure-label': overworldOnlyLine(STRUCTURE_LABEL),
-      'structure-line': overworldOnlyLine(STRUCTURE_VALUE),
+      'village-label': presentPlaceLine('%exploration_current_village%', VILLAGE_LABEL),
+      'village-line': presentPlaceLine('%exploration_current_village%', VILLAGE_VALUE),
+      'structure-label': presentPlaceLine('%exploration_current_structure%', STRUCTURE_LABEL),
+      'structure-line': presentPlaceLine('%exploration_current_structure%', STRUCTURE_VALUE),
     },
   }
 }
