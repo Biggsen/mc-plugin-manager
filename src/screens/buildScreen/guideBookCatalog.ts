@@ -13,8 +13,8 @@ export const GUIDE_BOOKS = [
 
 export type GuideBookFilename = (typeof GUIDE_BOOKS)[number]['filename']
 
-/** Own serial, otherwise the old shared BookGUI number from before books were split. */
-export function guideBookVersionLabel(own: number | undefined, shared: number | undefined): string {
+/** Own serial, otherwise the old shared plugin number from before files were split. */
+export function artifactVersionLabel(own: number | undefined, shared: number | undefined): string {
   const version =
     Number.isInteger(own) && (own as number) > 0
       ? own
@@ -22,6 +22,11 @@ export function guideBookVersionLabel(own: number | undefined, shared: number | 
         ? shared
         : undefined
   return version ? `v${version}` : 'not generated yet'
+}
+
+/** Own serial, otherwise the old shared BookGUI number from before books were split. */
+export function guideBookVersionLabel(own: number | undefined, shared: number | undefined): string {
+  return artifactVersionLabel(own, shared)
 }
 
 export function initialGuideBookSelection(): Record<GuideBookFilename, boolean> {

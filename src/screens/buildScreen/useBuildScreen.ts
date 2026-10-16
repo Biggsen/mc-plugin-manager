@@ -19,6 +19,12 @@ import {
 } from './buildScreenConstants'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import {
+  CE_FILES,
+  ceFileVersionLabel,
+  initialCeFileSelection,
+  type CeFileId,
+} from './ceFileCatalog'
+import {
   GUIDE_BOOKS,
   guideBookVersionLabel,
   initialGuideBookSelection,
@@ -72,6 +78,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     () => Boolean(server.build?.recordExplorationDiscoveries)
   )
   const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
+  const [ceFileSelection, setCeFileSelection] = useState(initialCeFileSelection)
 
   async function handleSelectOutputDir() {
     const path = await window.electronAPI.showOutputDialog()
@@ -137,6 +144,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       setValidationError('BookGUI requires at least one guide book')
       return
     }
+    if (pluginOptions.ce.generate && !CE_FILES.some((file) => ceFileSelection[file.id])) {
+      setValidationError('ConditionalEvents requires at least one file')
+      return
+    }
 
     if (!testBuild && !buildNote.trim()) {
       setValidationError('Enter a build note (or enable Test build for optional note and no version bump).')
@@ -172,6 +183,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
       if (pluginOptions.ce.generate) {
         payload.recordExplorationDiscoveries = recordExplorationDiscoveries
+        payload.ceFiles = CE_FILES.filter((file) => ceFileSelection[file.id]).map((file) => file.id)
       }
       if (pluginOptions.bookgui.generate) {
         payload.guideBooks = GUIDE_BOOKS.filter((book) => guideBookSelection[book.filename]).map(
@@ -327,6 +339,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     )
   }
 
+  function getCeFileVersionLabel(id: CeFileId): string {
+    return ceFileVersionLabel(server.ceFileVersions?.[id], server.generatorVersions?.ce)
+  }
+
   function getLastGeneratedVersionLabel(id: BuildPluginId): string {
     const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
     const version = server.generatorVersions?.[versionKey]
@@ -370,6 +386,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     guideBookSelection,
     setGuideBookSelection,
     getGuideBookVersionLabel,
+    ceFileSelection,
+    setCeFileSelection,
+    getCeFileVersionLabel,
     handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,

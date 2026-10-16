@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BUILD_PLUGINS } from './buildScreenConstants'
 import { BuildPluginRow, type BuildPluginRowProps } from './BuildPluginRow'
+import { CE_FILES, initialCeFileSelection } from './ceFileCatalog'
 import { GUIDE_BOOKS, initialGuideBookSelection } from './guideBookCatalog'
 
 const ce = BUILD_PLUGINS.find((plugin) => plugin.id === 'ce')!
@@ -30,6 +31,11 @@ const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> 
   guideBookVersionLabels: Object.fromEntries(
     GUIDE_BOOKS.map((book) => [book.filename, book.filename === 'guide_structures.yml' ? 'v4' : 'not generated yet'])
   ) as BuildPluginRowProps['guideBookVersionLabels'],
+  ceFileSelection: initialCeFileSelection(),
+  onCeFileSelectionChange: () => {},
+  ceFileVersionLabels: Object.fromEntries(
+    CE_FILES.map((file) => [file.id, file.id === 'overworld-regions' ? 'v31' : 'not generated yet'])
+  ) as BuildPluginRowProps['ceFileVersionLabels'],
 }
 
 function markup(plugin: BuildPluginRowProps['plugin'], checked: boolean): string {
@@ -51,6 +57,18 @@ describe('BuildPluginRow ExplorationCore checkbox', () => {
   it('shows the record-command checkbox only when ConditionalEvents is selected', () => {
     expect(markup(ce, false)).not.toContain('ExplorationCore record commands')
     expect(markup(aa, true)).not.toContain('ExplorationCore record commands')
+    expect(markup(ce, true)).toContain('ExplorationCore record commands')
+  })
+})
+
+describe('BuildPluginRow ConditionalEvents files', () => {
+  it('lists file versions only when ConditionalEvents is selected', () => {
+    expect(markup(ce, false)).not.toContain('Overworld regions')
+    expect(markup(ce, false)).not.toContain('Last generated: v6')
+    expect(markup(ce, true)).toContain('Overworld regions')
+    expect(markup(ce, true)).toContain('Last generated: v31')
+    expect(markup(ce, true)).not.toContain('Last generated: v6')
+    expect(markup(ce, true)).toContain('Only checked files are written')
     expect(markup(ce, true)).toContain('ExplorationCore record commands')
   })
 })

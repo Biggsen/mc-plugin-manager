@@ -8,6 +8,7 @@ import {
   type BuildDependencySection,
   type BuildPluginId,
 } from './buildScreenConstants'
+import { CE_FILES, type CeFileId } from './ceFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 
 type BuildPluginEntry = (typeof import('./buildScreenConstants').BUILD_PLUGINS)[number]
@@ -34,6 +35,9 @@ export interface BuildPluginRowProps {
   guideBookSelection: Record<GuideBookFilename, boolean>
   onGuideBookSelectionChange: (filename: GuideBookFilename, checked: boolean) => void
   guideBookVersionLabels: Record<GuideBookFilename, string>
+  ceFileSelection: Record<CeFileId, boolean>
+  onCeFileSelectionChange: (id: CeFileId, checked: boolean) => void
+  ceFileVersionLabels: Record<CeFileId, string>
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -188,6 +192,9 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     guideBookSelection,
     onGuideBookSelectionChange,
     guideBookVersionLabels,
+    ceFileSelection,
+    onCeFileSelectionChange,
+    ceFileVersionLabels,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
@@ -207,7 +214,7 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
         <Stack gap={2} flex={1} miw={0}>
           <Group gap={8} wrap="wrap">
             <Text size="sm">{plugin.label}</Text>
-            {plugin.id !== 'bookgui' && (
+            {plugin.id !== 'bookgui' && plugin.id !== 'ce' && (
               <Text size="xs" c="dimmed">
                 Last generated: {lastGeneratedLabel}
               </Text>
@@ -288,13 +295,31 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
           )}
 
           {checked && plugin.id === 'ce' && (
-            <Checkbox
-              mt={4}
-              size="xs"
-              label="ExplorationCore record commands"
-              checked={recordExplorationDiscoveries}
-              onChange={(e) => onRecordExplorationDiscoveriesChange(e.currentTarget.checked)}
-            />
+            <Stack gap={4} mt={4}>
+              <Text fz="xs" c="dimmed">
+                Only checked files are written. The others keep their current version.
+              </Text>
+              {CE_FILES.map((file) => (
+                <Group key={file.id} gap={8} wrap="nowrap">
+                  <Checkbox
+                    size="xs"
+                    label={file.label}
+                    checked={ceFileSelection[file.id]}
+                    onChange={(e) => onCeFileSelectionChange(file.id, e.currentTarget.checked)}
+                  />
+                  <Text size="xs" c="dimmed">
+                    Last generated: {ceFileVersionLabels[file.id]}
+                  </Text>
+                </Group>
+              ))}
+              <Checkbox
+                mt={4}
+                size="xs"
+                label="ExplorationCore record commands"
+                checked={recordExplorationDiscoveries}
+                onChange={(e) => onRecordExplorationDiscoveriesChange(e.currentTarget.checked)}
+              />
+            </Stack>
           )}
 
           {hasBuildConfig && checked && (

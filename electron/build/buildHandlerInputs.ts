@@ -8,6 +8,8 @@ export interface BuildHandlerInputs extends BuildInputs {
   /** When set, only these bundled guide yml filenames are written. */
   guideBooks?: string[]
   generateCE?: boolean
+  /** When set, only these ConditionalEvents file ids are written (`config` and event fragment basenames). */
+  ceFiles?: string[]
   generateTAB?: boolean
   generateLM?: boolean
   generateLMCustomDrops?: boolean

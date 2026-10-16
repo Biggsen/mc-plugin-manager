@@ -135,6 +135,7 @@ export function BuildOutputPanel(props: OutputSlice) {
             const query = search.trim().toLowerCase()
             if (!query) return options
             return options.filter((option) => {
+              if (!('value' in option)) return false
               const preset = savedOutputPaths.find((item) => item.path === option.value)
               const haystack = [
                 option.label,

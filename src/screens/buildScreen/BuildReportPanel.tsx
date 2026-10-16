@@ -10,6 +10,7 @@ import {
   Title,
 } from '@mantine/core'
 import { BUILD_PLUGINS, PLUGIN_VERSION_KEY_BY_ID } from './buildScreenConstants'
+import { CE_FILES } from './ceFileCatalog'
 import { GUIDE_BOOKS } from './guideBookCatalog'
 import type { BuildScreenModel } from './useBuildScreen'
 
@@ -101,6 +102,15 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                         .map((book) => `${book.label} v${written[book.filename]}`)
                         .join(', ')
                       return `✓ ${p.label} (${books})`
+                    }
+                  }
+                  if (p.id === 'ce') {
+                    const written = buildReport.ceFileVersionsSnapshot
+                    if (written && Object.keys(written).length > 0) {
+                      const files = CE_FILES.filter((file) => written[file.id] != null)
+                        .map((file) => `${file.label} v${written[file.id]}`)
+                        .join(', ')
+                      return `✓ ${p.label} (${files})`
                     }
                   }
                   const versionKey = PLUGIN_VERSION_KEY_BY_ID[p.id]

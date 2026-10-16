@@ -9,8 +9,6 @@ const {
   resolveConfigPath,
   CONFIG_FILENAMES,
   PLUGIN_OUTPUT_RELATIVE,
-  getCEEventFragmentPropagatedRelativePath,
-  getCEEventFragmentFlatName,
 } = require('../utils/configPathResolver')
 const { writeTextDual } = require('./dualWrite')
 const { ensureBuildDirectory } = require('../storage')
@@ -43,6 +41,7 @@ const { prependGeneratorVersionHeader } = require('../utils/generatorVersionHead
 import type { PluginType, ServerProfile, BuildTarget } from '../types'
 import type { BuildSession } from './buildSession'
 import { resolveConfigServerName } from '../shared/resolveConfigServerName'
+import { planCeFileEmit, writePlannedCeFiles } from './ceFileVersions'
 
 export interface BuildInputs {
   generateAA?: boolean
@@ -54,6 +53,8 @@ export interface BuildInputs {
   generateCW?: boolean
   mcTebexSubdomain?: string
   recordExplorationDiscoveries?: boolean
+  /** When set, only these ConditionalEvents file ids are written. Omitted means every file. */
+  ceFiles?: string[]
   buildTarget?: BuildTarget
   outDir: string
   propagateToPluginFolders?: boolean
@@ -253,7 +254,9 @@ export function runPluginBuild(
   inputs: BuildInputs,
   context: BuildPluginContext,
   session: BuildSession
-): { success: true; configSource: ConfigSource; warnings: string[] } | { success: false; error: string } {
+):
+  | { success: true; configSource: ConfigSource; warnings: string[]; ceFileVersions?: Record<string, number> }
+  | { success: false; error: string } {
   try {
     const { content, configPath, isDefault, ceEventFragments, warnings, ownedDropTables } = buildPluginContent(
       type,
@@ -265,20 +268,53 @@ export function runPluginBuild(
     if (!validation.valid) {
       return { success: false, error: validation.error || `${type.toUpperCase()} diff validation failed` }
     }
+    const buildDir = ensureBuildDirectory(context.serverId, context.buildId)
+    const generatedAt = context.generatedAt ?? new Date().toISOString()
+    const profileId = context.profileId ?? context.serverId
+
+    if (type === 'ce') {
+      if (!ceEventFragments) {
+        return { success: false, error: 'ConditionalEvents event fragments were not generated' }
+      }
+      const plan = planCeFileEmit(profile, inputs.ceFiles, Boolean(context.testEmit))
+      if ('error' in plan) {
+        return { success: false, error: plan.error }
+      }
+      writePlannedCeFiles({
+        versions: plan.versions,
+        mainYaml: content,
+        fragments: ceEventFragments,
+        serverNameSanitized: context.serverNameSanitized,
+        buildDir,
+        outDir: inputs.outDir,
+        propagate: context.propagate,
+        profileId,
+        buildId: context.buildId,
+        generatedAt,
+        buildNote: context.buildNote,
+        testEmit: context.testEmit,
+      })
+      return {
+        success: true,
+        configSource: { path: configPath, isDefault },
+        warnings: warnings ?? [],
+        ceFileVersions: plan.versions,
+      }
+    }
+
     const nextRaw = context.nextGeneratorVersion
     const nextVersion =
       typeof nextRaw === 'number' && Number.isInteger(nextRaw) && nextRaw >= 1 ? nextRaw : 1
     const headerArgs = {
       plugin: type,
-      profileId: context.profileId ?? context.serverId,
+      profileId,
       buildId: context.buildId,
       nextVersion,
-      generatedAt: context.generatedAt ?? new Date().toISOString(),
+      generatedAt,
       buildNote: context.buildNote,
       testEmit: context.testEmit,
     }
     const contentToWrite = prependGeneratorVersionHeader(content, headerArgs)
-    const buildDir = ensureBuildDirectory(context.serverId, context.buildId)
     const flatName = `${context.serverNameSanitized}-${CONFIG_FILENAMES[type]}`
     writeTextDual({
       content: contentToWrite,
@@ -288,22 +324,6 @@ export function runPluginBuild(
       propagate: context.propagate,
       propagatedRelativePath: PLUGIN_OUTPUT_RELATIVE[type],
     })
-
-    if (type === 'ce' && ceEventFragments) {
-      const sn = context.serverNameSanitized
-      for (const basename of CE_EVENT_FRAGMENT_BASENAMES) {
-        const fragBody = ceEventFragments[basename]
-        const fragToWrite = prependGeneratorVersionHeader(fragBody, headerArgs)
-        writeTextDual({
-          content: fragToWrite,
-          flatName: getCEEventFragmentFlatName(sn, basename),
-          buildDir,
-          outDir: inputs.outDir,
-          propagate: context.propagate,
-          propagatedRelativePath: getCEEventFragmentPropagatedRelativePath(basename),
-        })
-      }
-    }
 
     return {
       success: true,

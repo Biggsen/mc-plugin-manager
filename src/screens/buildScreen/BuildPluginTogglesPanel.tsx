@@ -2,6 +2,7 @@ import { Checkbox, Stack, Text } from '@mantine/core'
 import type { VotingPluginVoteSite } from '../../types'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
+import { CE_FILES, type CeFileId } from './ceFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
@@ -28,6 +29,9 @@ type PluginTogglesSlice = Pick<
   | 'guideBookSelection'
   | 'setGuideBookSelection'
   | 'getGuideBookVersionLabel'
+  | 'ceFileSelection'
+  | 'setCeFileSelection'
+  | 'getCeFileVersionLabel'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
@@ -82,6 +86,9 @@ export function BuildPluginTogglesPanel({
     guideBookSelection,
     setGuideBookSelection,
     getGuideBookVersionLabel,
+    ceFileSelection,
+    setCeFileSelection,
+    getCeFileVersionLabel,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -153,6 +160,13 @@ export function BuildPluginTogglesPanel({
             guideBookVersionLabels={Object.fromEntries(
               GUIDE_BOOKS.map((book) => [book.filename, getGuideBookVersionLabel(book.filename)])
             ) as Record<GuideBookFilename, string>}
+            ceFileSelection={ceFileSelection}
+            onCeFileSelectionChange={(id: CeFileId, checked: boolean) =>
+              setCeFileSelection((prev) => ({ ...prev, [id]: checked }))
+            }
+            ceFileVersionLabels={Object.fromEntries(
+              CE_FILES.map((file) => [file.id, getCeFileVersionLabel(file.id)])
+            ) as Record<CeFileId, string>}
           />
         ))}
       </Stack>

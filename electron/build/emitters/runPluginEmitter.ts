@@ -5,7 +5,7 @@ import type { EmitterResult } from './types'
 import type { PluginType } from '../../types'
 
 export function emitRunPluginBuild(type: PluginType, ctx: BuildEmitContext): EmitterResult {
-  const nextGeneratorVersion = ctx.versionForEmit(type)
+  const nextGeneratorVersion = type === 'ce' ? undefined : ctx.versionForEmit(type)
   const result = runPluginBuild(
     type,
     ctx.profile,
@@ -19,11 +19,14 @@ export function emitRunPluginBuild(type: PluginType, ctx: BuildEmitContext): Emi
   if (!result.success) {
     return { success: false, error: result.error }
   }
-  ctx.persistGeneratorVersion(type, nextGeneratorVersion)
+  if (type !== 'ce' && nextGeneratorVersion !== undefined) {
+    ctx.persistGeneratorVersion(type, nextGeneratorVersion)
+  }
   return {
     success: true,
     configSource: result.configSource,
     warnings: result.warnings,
+    ...(result.ceFileVersions ? { ceFileVersions: result.ceFileVersions } : {}),
   }
 }
 

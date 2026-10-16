@@ -123,6 +123,7 @@ interface ElectronAPI {
       generateBookGUI?: boolean
       guideBooks?: string[]
       generateCE?: boolean
+      ceFiles?: string[]
       generateTAB?: boolean
       generateLM?: boolean
       generateLMCustomDrops?: boolean

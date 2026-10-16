@@ -153,9 +153,16 @@ export function registerBuildHandlers(): void {
         }
 
         let guideBookVersionsWritten: Record<string, number> | undefined
+        let ceFileVersionsWritten: Record<string, number> | undefined
         let fail =
           run(inputs.generateAA, 'aa', () => emitRunPluginBuild('aa', ctx)) ??
-          run(inputs.generateCE, 'ce', () => emitRunPluginBuild('ce', ctx)) ??
+          run(inputs.generateCE, 'ce', () => {
+            const result = emitRunPluginBuild('ce', ctx)
+            if (result.success && result.ceFileVersions) {
+              ceFileVersionsWritten = result.ceFileVersions
+            }
+            return result
+          }) ??
           run(inputs.generateExplorationCore, 'explorationcore', () => emitExplorationTotals(ctx)) ??
           run(inputs.generateDiscordSRV, 'discordsrv', () => emitDiscordSrv(ctx)) ??
           run(inputs.generateTAB, 'tab', () => emitRunPluginBuild('tab', ctx)) ??
@@ -197,6 +204,9 @@ export function registerBuildHandlers(): void {
             : {}),
           ...(guideBookVersionsWritten && Object.keys(guideBookVersionsWritten).length > 0
             ? { guideBookVersionsSnapshot: { ...guideBookVersionsWritten } }
+            : {}),
+          ...(ceFileVersionsWritten && Object.keys(ceFileVersionsWritten).length > 0
+            ? { ceFileVersionsSnapshot: { ...ceFileVersionsWritten } }
             : {}),
         }
         saveBuildReport(serverId, buildId, report)
