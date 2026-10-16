@@ -231,6 +231,47 @@ export interface ImportResult {
   report?: RegionsMetaImportReport
 }
 
+export type PreviewFileKind = 'new' | 'changed'
+
+/** One output file whose body differs from what a build would write. */
+export interface PreviewFileChange {
+  /** Path relative to the output directory, using the layout the next build would write. */
+  relativePath: string
+  /**
+   * ConditionalEvents file id or BookGUI filename, when the build screen can select that file.
+   */
+  fileId?: string
+  kind: PreviewFileKind
+  /** Unified diff of the header-stripped text. Absent for binaries. */
+  unifiedDiff?: string
+  /** Copied binary whose bytes differ. No line diff is available. */
+  binary?: boolean
+}
+
+export interface PreviewPluginResult {
+  id: string
+  status: 'unchanged' | 'changed' | 'error'
+  error?: string
+  files: PreviewFileChange[]
+}
+
+export interface PreviewBuildInputs {
+  outDir: string
+  propagateToPluginFolders?: boolean
+  buildTarget?: BuildTarget
+  discordSrv?: DiscordSrvSettings
+  mcTebexSubdomain?: string
+  recordExplorationDiscoveries?: boolean
+  voteSites?: VotingPluginVoteSite[]
+  includeTestSite?: boolean
+}
+
+export interface PreviewChangesResult {
+  success: boolean
+  error?: string
+  plugins?: PreviewPluginResult[]
+}
+
 export interface BuildResult {
   success: boolean
   buildId?: string

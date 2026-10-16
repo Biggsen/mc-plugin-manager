@@ -217,7 +217,7 @@ export function buildPluginContent(
   }
 }
 
-function validatePluginDiff(
+export function validatePluginDiff(
   type: PluginType,
   configPath: string,
   content: string,

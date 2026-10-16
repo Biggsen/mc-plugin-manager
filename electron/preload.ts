@@ -5,6 +5,8 @@ import type {
   ImportResult,
   BuildResult,
   BuildReport,
+  PreviewBuildInputs,
+  PreviewChangesResult,
   BuildListItem,
   OnboardingConfig,
   RegionRecord,
@@ -172,6 +174,7 @@ export interface ElectronAPI {
       buildNote?: string
     }
   ) => Promise<BuildResult>
+  previewBuildChanges: (serverId: string, inputs: PreviewBuildInputs) => Promise<PreviewChangesResult>
   showOutputDialog: () => Promise<string | null>
   showFolderDialog: (title: string, defaultPath?: string) => Promise<string | null>
   openPathInExplorer: (path: string) => Promise<{ success: boolean; error?: string }>
@@ -316,6 +319,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       buildNote?: string
     }
   ) => ipcRenderer.invoke('build-configs', serverId, inputs),
+  previewBuildChanges: (serverId: string, inputs: PreviewBuildInputs) =>
+    ipcRenderer.invoke('preview-build-changes', serverId, inputs),
   showOutputDialog: () => ipcRenderer.invoke('show-output-dialog'),
   showFolderDialog: (title: string, defaultPath?: string) =>
     ipcRenderer.invoke('show-folder-dialog', title, defaultPath),

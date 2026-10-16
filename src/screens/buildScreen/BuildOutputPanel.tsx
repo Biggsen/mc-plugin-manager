@@ -11,9 +11,11 @@ import {
 } from '@mantine/core'
 import { IconFolderOpen } from '@tabler/icons-react'
 import {
+  BUILD_PLUGINS,
   derivePresetNameFromPath,
   getOutputPathPresetLabel,
 } from './buildScreenConstants'
+import { PreviewChangesResultView } from './PreviewChangesResult'
 import type { BuildScreenModel } from './useBuildScreen'
 
 type OutputSlice = Pick<
@@ -36,6 +38,11 @@ type OutputSlice = Pick<
   | 'validationError'
   | 'setValidationError'
   | 'isBuilding'
+  | 'isPreviewing'
+  | 'previewResult'
+  | 'previewError'
+  | 'handlePreview'
+  | 'selectPreviewChanges'
   | 'handleBuild'
   | 'buildResult'
 >
@@ -60,6 +67,11 @@ export function BuildOutputPanel(props: OutputSlice) {
     validationError,
     setValidationError,
     isBuilding,
+    isPreviewing,
+    previewResult,
+    previewError,
+    handlePreview,
+    selectPreviewChanges,
     handleBuild,
     buildResult,
   } = props
@@ -234,9 +246,37 @@ export function BuildOutputPanel(props: OutputSlice) {
         </Alert>
       )}
 
-      <Button onClick={() => void handleBuild()} loading={isBuilding} disabled={!testBuild && !buildNote.trim()}>
-        Build Configs
-      </Button>
+      <Group>
+        <Button
+          variant="default"
+          onClick={() => void handlePreview()}
+          loading={isPreviewing}
+          disabled={!outDir.trim() || isBuilding}
+        >
+          Preview changes
+        </Button>
+        <Button
+          onClick={() => void handleBuild()}
+          loading={isBuilding}
+          disabled={isPreviewing || (!testBuild && !buildNote.trim())}
+        >
+          Build Configs
+        </Button>
+      </Group>
+
+      {previewError && (
+        <Alert color="red" title="Preview failed">
+          <Text size="sm">{previewError}</Text>
+        </Alert>
+      )}
+
+      {previewResult?.success && previewResult.plugins && (
+        <PreviewChangesResultView
+          plugins={previewResult.plugins}
+          pluginLabels={Object.fromEntries(BUILD_PLUGINS.map((plugin) => [plugin.id, plugin.label]))}
+          onSelectChanged={selectPreviewChanges}
+        />
+      )}
 
       {buildResult && (
         <Alert

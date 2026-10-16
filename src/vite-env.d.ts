@@ -146,6 +146,10 @@ interface ElectronAPI {
       buildNote?: string
     }
   ) => Promise<BuildResult>
+  previewBuildChanges: (
+    serverId: string,
+    inputs: import('./types').PreviewBuildInputs
+  ) => Promise<import('./types').PreviewChangesResult>
   showOutputDialog: () => Promise<string | null>
   showFolderDialog: (title: string, defaultPath?: string) => Promise<string | null>
   openPathInExplorer: (path: string) => Promise<{ success: boolean; error?: string }>

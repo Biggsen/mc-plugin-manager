@@ -26,7 +26,8 @@ const {
   emptyGeneratedFlags,
 } = require('../../build/emitters')
 
-import type { BuildResult, BuildReport, BuildTarget } from '../../types'
+import { previewBuildChanges } from '../../build/previewChanges'
+import type { BuildResult, BuildReport, BuildTarget, PreviewBuildInputs, PreviewChangesResult } from '../../types'
 import type { BuildHandlerInputs } from '../../build/buildHandlerInputs'
 import type { EmitterResult } from '../../build/emitters/types'
 import type { GeneratedFlags } from '../../build/emitters/generatedFlags'
@@ -239,6 +240,21 @@ export function registerBuildHandlers(): void {
           error: err.message || 'Unknown error during build',
         }
       }
+    }
+  )
+
+  ipcMain.handle(
+    'preview-build-changes',
+    async (
+      _event: unknown,
+      serverId: string,
+      inputs: PreviewBuildInputs
+    ): Promise<PreviewChangesResult> => {
+      const profile = loadServerProfile(serverId)
+      if (!profile) {
+        return { success: false, error: `Server profile not found: ${serverId}` }
+      }
+      return previewBuildChanges(profile, inputs)
     }
   )
 
