@@ -311,6 +311,28 @@ describe('buildCEConfigBundle', () => {
     expect(bundle.eventFragmentYamls['server-core']).toContain('store_reminder_on_join')
     expect(bundle.eventFragmentYamls['server-core']).toContain('first_join')
   })
+
+  it('keeps the template quote style and list layout in the main file', () => {
+    const bundled = path.join(
+      __dirname,
+      '..',
+      'reference',
+      'plugin config files',
+      'to be bundled',
+      'conditionalevents-config.yml'
+    )
+    const bundle = buildCEConfigBundle(bundled, {}, [])
+    expect(bundle.mainYaml).toContain(
+      "commandNoPermissions: '&cYou don''t have permissions to use this command.'"
+    )
+    expect(bundle.mainYaml).toContain('register_commands:\n  - hello\n')
+    expect(bundle.mainYaml).toContain('placeholderAPICooldownReady: Ready!\n')
+    expect(bundle.mainYaml).toContain(
+      "playerHasNotPlayedRecentlyOrNoData: '&cThat player has not played recently or doesn''t\n    have any data.'"
+    )
+    expect(bundle.mainYaml.endsWith('Events: {}\n')).toBe(true)
+    expect(bundle.mainYaml).not.toContain("\"don't")
+  })
 })
 
 function generateWithRecording(

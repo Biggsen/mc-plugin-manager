@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Collapse, Group, List, ScrollArea, Stack, Text } from '@mantine/core'
+import { Alert, Button, Checkbox, Collapse, Group, List, ScrollArea, Stack, Text } from '@mantine/core'
 import { SplitDiffView } from '../../components/SplitDiffView'
 import type { PreviewFileChange, PreviewPluginResult } from '../../types'
 
@@ -54,12 +54,18 @@ interface PreviewChangesResultProps {
   plugins: PreviewPluginResult[]
   pluginLabels: Record<string, string>
   onSelectChanged: () => void
+  ignoreTrailingWhitespace: boolean
+  ignoreTrailingWhitespaceDisabled?: boolean
+  onIgnoreTrailingWhitespaceChange: (checked: boolean) => void
 }
 
 export function PreviewChangesResultView({
   plugins,
   pluginLabels,
   onSelectChanged,
+  ignoreTrailingWhitespace,
+  ignoreTrailingWhitespaceDisabled,
+  onIgnoreTrailingWhitespaceChange,
 }: PreviewChangesResultProps) {
   const changed = plugins.filter((plugin) => plugin.status === 'changed')
   const errors = plugins.filter((plugin) => plugin.status === 'error')
@@ -76,8 +82,17 @@ export function PreviewChangesResultView({
     <Alert color={changed.length > 0 ? 'yellow' : errors.length > 0 ? 'blue' : 'green'} title="Preview">
       <Stack gap="sm">
         <Text size="sm">{summary}</Text>
+        <Checkbox
+          label="Ignore trailing whitespace"
+          checked={ignoreTrailingWhitespace}
+          disabled={ignoreTrailingWhitespaceDisabled}
+          onChange={(event) => onIgnoreTrailingWhitespaceChange(event.currentTarget.checked)}
+        />
         <Text size="xs" c="dimmed">
-          Build numbers in the file header are ignored.
+          Build numbers in the file header are ignored.{' '}
+          {ignoreTrailingWhitespace
+            ? 'Trailing spaces and a missing final newline are ignored too.'
+            : 'Trailing spaces and a missing final newline count as changes.'}
         </Text>
         {changed.map((plugin) => (
           <Stack key={plugin.id} gap={4}>

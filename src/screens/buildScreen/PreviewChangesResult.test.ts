@@ -7,12 +7,14 @@ import { PreviewChangesResultView } from './PreviewChangesResult'
 
 const labels = { aa: 'AdvancedAchievements', ce: 'ConditionalEvents', mc: 'MyCommand' }
 
-function render(plugins: PreviewPluginResult[]): string {
+function render(plugins: PreviewPluginResult[], ignoreTrailingWhitespace = true): string {
   return renderToStaticMarkup(
     createElement(MantineProvider, null, createElement(PreviewChangesResultView, {
       plugins,
       pluginLabels: labels,
       onSelectChanged: () => {},
+      ignoreTrailingWhitespace,
+      onIgnoreTrailingWhitespaceChange: () => {},
     }))
   )
 }
@@ -57,6 +59,8 @@ describe('PreviewChangesResultView', () => {
     ])
 
     expect(html).toContain('These files differ from what a full build would write.')
+    expect(html).toContain('Ignore trailing whitespace')
+    expect(html).toContain('Trailing spaces and a missing final newline are ignored too.')
     expect(html).toContain('ConditionalEvents')
     expect(html).toContain('ConditionalEvents/events/overworld-regions.yml')
     expect(html).toContain('ConditionalEvents/events/nether-regions.yml')
@@ -73,5 +77,10 @@ describe('PreviewChangesResultView', () => {
     const html = render([{ id: 'aa', status: 'unchanged', files: [] }])
     expect(html).toContain('The output folder already matches what a full build would write.')
     expect(html).not.toContain('Select changed')
+  })
+
+  it('says trailing whitespace counts when the ignore setting is off', () => {
+    const html = render([{ id: 'aa', status: 'unchanged', files: [] }], false)
+    expect(html).toContain('Trailing spaces and a missing final newline count as changes.')
   })
 })

@@ -458,7 +458,9 @@ export function previewBuildChanges(profile: ServerProfile, inputs: PreviewBuild
   const plugins: PreviewPluginResult[] = []
   for (const id of PREVIEW_PLUGIN_IDS) {
     try {
-      const files = diffPlannedFiles(outDir, planPlugin(id, ctx))
+      const files = diffPlannedFiles(outDir, planPlugin(id, ctx), {
+        ignoreTrailingWhitespace: inputs.ignoreTrailingWhitespace !== false,
+      })
       plugins.push({
         id,
         status: files.length > 0 ? 'changed' : 'unchanged',

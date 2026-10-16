@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type {
   ServerProfile,
   BuildResult,
@@ -62,7 +62,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   })
   const [isBuilding, setIsBuilding] = useState(false)
   const [isPreviewing, setIsPreviewing] = useState(false)
+  const [ignoreTrailingWhitespace, setIgnoreTrailingWhitespace] = useState(true)
   const [previewResult, setPreviewResult] = useState<PreviewChangesResult | null>(null)
+  const previewRequest = useRef(0)
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [buildResult, setBuildResult] = useState<BuildResult | null>(null)
   const [buildReport, setBuildReport] = useState<BuildReport | null>(null)
@@ -103,13 +105,15 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     }
   }
 
-  async function handlePreview() {
+  async function handlePreview(options?: { ignoreTrailingWhitespace?: boolean; keepPrevious?: boolean }) {
+    const ignore = options?.ignoreTrailingWhitespace ?? ignoreTrailingWhitespace
     setPreviewError(null)
-    setPreviewResult(null)
+    if (!options?.keepPrevious) setPreviewResult(null)
     if (!outDir || outDir.trim().length === 0) {
       setValidationError('Please select an output directory')
       return
     }
+    const requestId = ++previewRequest.current
     setValidationError(null)
     setIsPreviewing(true)
     try {
@@ -128,18 +132,26 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         recordExplorationDiscoveries,
         voteSites,
         includeTestSite,
+        ignoreTrailingWhitespace: ignore,
       })
+      if (requestId !== previewRequest.current) return
       if (!result.success) {
         setPreviewError(result.error || 'Preview failed')
         return
       }
       setPreviewResult(result)
     } catch (error: unknown) {
+      if (requestId !== previewRequest.current) return
       const message = error instanceof Error ? error.message : 'Preview failed'
       setPreviewError(message)
     } finally {
-      setIsPreviewing(false)
+      if (requestId === previewRequest.current) setIsPreviewing(false)
     }
+  }
+
+  function handleIgnoreTrailingWhitespaceChange(checked: boolean) {
+    setIgnoreTrailingWhitespace(checked)
+    void handlePreview({ ignoreTrailingWhitespace: checked, keepPrevious: true })
   }
 
   function selectPreviewChanges() {
@@ -436,6 +448,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setDiscordSrv,
     isBuilding,
     isPreviewing,
+    ignoreTrailingWhitespace,
+    handleIgnoreTrailingWhitespaceChange,
     previewResult,
     previewError,
     buildResult,

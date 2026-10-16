@@ -648,8 +648,8 @@ export function buildCEConfigBundle(
     preservedMain[key] = existingEvents[key]
   }
 
-  config.Events = preservedMain
-  const mainYaml = yaml.stringify(config, YAML_STRINGIFY_OPTIONS)
+  const mainYaml =
+    templateBeforeEvents(content) + yaml.stringify({ Events: preservedMain }, YAML_STRINGIFY_OPTIONS)
 
   const eventFragmentYamls = {} as Record<CEEventFragmentBasename, string>
   for (const basename of CE_OWNED_FRAGMENT_BASENAMES) {
@@ -668,6 +668,16 @@ export function buildCEConfigBundle(
   )
 
   return { mainYaml, eventFragmentYamls }
+}
+
+/** Config and Messages stay as written. Stringifying them rewrites quotes and list layout. */
+function templateBeforeEvents(content: string): string {
+  const match = /^Events:[^\n]*\n?/m.exec(content)
+  if (!match || match.index === undefined) {
+    throw new Error('ConditionalEvents template is missing an Events section')
+  }
+  const head = content.slice(0, match.index)
+  return head.endsWith('\n') ? head : `${head}\n`
 }
 
 module.exports = {

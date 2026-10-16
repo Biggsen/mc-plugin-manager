@@ -2,7 +2,7 @@ import { Box, Text } from '@mantine/core'
 
 type SplitDiffRow =
   | {
-      kind: 'hunk'
+      kind: 'hunk' | 'note'
       text: string
     }
   | {
@@ -14,6 +14,10 @@ type SplitDiffRow =
       rightText: string
       rightType: 'context' | 'add' | 'empty'
     }
+
+function showTrailingWhitespace(text: string): string {
+  return text.replace(/[ \t]+$/g, (tail) => tail.replace(/ /g, '·').replace(/\t/g, '→'))
+}
 
 function parseUnifiedPatchToSplitRows(patch: string): SplitDiffRow[] {
   const rows: SplitDiffRow[] = []
@@ -40,7 +44,10 @@ function parseUnifiedPatchToSplitRows(patch: string): SplitDiffRow[] {
     if (!line || line.startsWith('Index:') || line.startsWith('diff ') || line.startsWith('---') || line.startsWith('+++')) {
       continue
     }
-    if (line.startsWith('\\')) continue
+    if (line.startsWith('\\')) {
+      rows.push({ kind: 'note', text: line.slice(1).trim() })
+      continue
+    }
 
     if (line.startsWith(' ')) {
       const text = line.slice(1)
@@ -107,16 +114,17 @@ export function SplitDiffView({ patch }: { patch: string }) {
     >
       {rows.map((row, i) => {
         const key = `diff-${i}`
-        if (row.kind === 'hunk') {
+        if (row.kind === 'hunk' || row.kind === 'note') {
+          const note = row.kind === 'note'
           return (
             <Box
               key={key}
               py={2}
               px={8}
               style={{
-                backgroundColor: 'rgba(137, 180, 250, 0.22)',
-                color: '#89b4fa',
-                borderLeft: '3px solid #89b4fa',
+                backgroundColor: note ? 'rgba(250, 179, 135, 0.16)' : 'rgba(137, 180, 250, 0.22)',
+                color: note ? '#fab387' : '#89b4fa',
+                borderLeft: note ? '3px solid #fab387' : '3px solid #89b4fa',
               }}
             >
               {row.text}
@@ -154,7 +162,7 @@ export function SplitDiffView({ patch }: { patch: string }) {
                 {row.leftLine ?? ''}
               </Text>
               <Text size="xs" ff="monospace" style={{ whiteSpace: 'pre-wrap' }}>
-                {row.leftText || ' '}
+                {showTrailingWhitespace(row.leftText) || ' '}
               </Text>
             </Box>
             <Box
@@ -172,7 +180,7 @@ export function SplitDiffView({ patch }: { patch: string }) {
                 {row.rightLine ?? ''}
               </Text>
               <Text size="xs" ff="monospace" style={{ whiteSpace: 'pre-wrap' }}>
-                {row.rightText || ' '}
+                {showTrailingWhitespace(row.rightText) || ' '}
               </Text>
             </Box>
           </Box>

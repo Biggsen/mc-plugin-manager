@@ -7,10 +7,11 @@ Config:
   item_meta_variable_enabled: false
   use_minimessage: false
   register_commands:
-    - "hello"
+  - hello
   to_condition_groups:
     group1:
-      - "%player_has_permission_conditionalevents.somepermission% == yes"
+    - '%player_has_permission_conditionalevents.somepermission% == yes'
+  retain_player_data_until_restart: true
 Messages:
   prefix: '&4[&bConditionalEvents&4] '
   commandReload: '&aConfig Reloaded.'
@@ -31,29 +32,34 @@ Messages:
   debugDisabled: '&aDebug disabled for event &7%event%&a!'
   debugEnabledPlayer: '&aDebug now enabled for event &7%event% &aand player &7%player%&a!'
   debugDisabledPlayer: '&aDebug disabled for event &7%event% &aand player &7%player%&a!'
-  onlyPlayerCommand: "&cThis command can be only used by a player."
+  onlyPlayerCommand: '&cThis command can be only used by a player.'
   playerDoesNotExists: '&cThat player doesn''t have any data.'
   seconds: s
   minutes: m
   hours: h
   days: d
-  placeholderAPICooldownReady: "Ready!"
-  placeholderAPICooldownNameError: "No event with that name!"
-  commandCallError: '&cUse &7/ce call <event> (optional)%variable1%=<value1>;%variableN%=<valueN> (optional)player:<player>'
+  placeholderAPICooldownReady: Ready!
+  placeholderAPICooldownNameError: No event with that name!
+  commandCallError: '&cUse &7/ce call <event> (optional)%variable1%=<value1>;%variableN%=<valueN>
+    (optional)player:<player>'
   commandCallInvalidEvent: '&cYou can only execute a CALL event.'
   commandCallCorrect: '&aEvent &7%event% &asuccessfully executed.'
-  commandCallCorrectPlayer: '&aEvent &7%event% &asuccessfully executed for player &7%player%&a.'
+  commandCallCorrectPlayer: '&aEvent &7%event% &asuccessfully executed for player
+    &7%player%&a.'
   commandCallFailed: '&cEvent &7%event% &ccould not be executed. Maybe a format error?'
   playerNotOnline: '&cThat player is not online.'
-  commandItemError: "&cUse &7/ce item <save/remove> <name>"
-  savedItemDoesNotExists: "&cThat saved item doesn't exists."
-  savedItemRemoved: "&aItem &7%name% &aremoved."
-  mustHaveItemInHand: "&cYou must have an item on your hand."
-  savedItemAlreadyExists: "&cA saved item with that name already exists."
-  savedItemAdded: "&aItem &7%name% &asaved."
+  commandItemError: '&cUse &7/ce item <save/remove> <name>'
+  savedItemDoesNotExists: '&cThat saved item doesn''t exists.'
+  savedItemRemoved: '&aItem &7%name% &aremoved.'
+  mustHaveItemInHand: '&cYou must have an item on your hand.'
+  savedItemAlreadyExists: '&cA saved item with that name already exists.'
+  savedItemAdded: '&aItem &7%name% &asaved.'
   commandInterruptError: '&cUse &7/ce interrupt <event> (optional)<player>'
   commandInterruptCorrect: '&aActions of event &7%event% &ainterrupted.'
-  commandInterruptCorrectPlayer: '&aActions of event &7%event% &ainterrupted for player &7%player%&a.'
+  commandInterruptCorrectPlayer: '&aActions of event &7%event% &ainterrupted for player
+    &7%player%&a.'
+  playerHasNotPlayedRecentlyOrNoData: '&cThat player has not played recently or doesn''t
+    have any data.'
 Events:
   first_join:
     type: player_join

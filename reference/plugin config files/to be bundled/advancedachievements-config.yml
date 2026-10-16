@@ -172,6 +172,12 @@ RegisterAdvancementDescriptions: true
 # Hide advancements from the advancement GUI. Advancement notifications will still appear when receiving achievements.
 HideAdvancements: false
 
+# Show advancement toast notifications when an achievement is received.
+ShowAdvancementToasts: true
+
+# How many advancements to generate per server tick. Lower this if generation causes lag.
+AdvancementGenerationPerTick: 10
+
 # Title shown on the root advancement.
 RootAdvancementTitle: Advanced Achievements
 

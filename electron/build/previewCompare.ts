@@ -22,8 +22,15 @@ export function previewOutputRelative(
   return rel.replace(/\\/g, '/')
 }
 
-function comparableText(raw: string): string {
-  return stripGeneratorVersionCommentLines(raw.replace(/\r\n/g, '\n')).replace(/\r\n/g, '\n')
+function comparableText(raw: string, ignoreTrailingWhitespace: boolean): string {
+  const normalized = stripGeneratorVersionCommentLines(raw.replace(/\r\n/g, '\n')).replace(/\r\n/g, '\n')
+  if (!ignoreTrailingWhitespace) return normalized
+  const trimmed = normalized
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/g, ''))
+    .join('\n')
+  if (trimmed.length > 0 && !trimmed.endsWith('\n')) return `${trimmed}\n`
+  return trimmed
 }
 
 function readExisting(outDir: string, relativePath: string): Buffer | null {
@@ -32,17 +39,35 @@ function readExisting(outDir: string, relativePath: string): Buffer | null {
   return fs.readFileSync(full)
 }
 
+export interface PreviewCompareOptions {
+  /**
+   * Drop trailing spaces and tabs on each line, and treat a missing final newline as a match.
+   * Defaults to true.
+   */
+  ignoreTrailingWhitespace?: boolean
+}
+
 /**
  * Files whose output-directory contents differ from `planned`.
  * Text comparison drops the generator version header, so a new build number alone is not a change.
+ * Trailing whitespace and a missing final newline are ignored unless `ignoreTrailingWhitespace` is false.
  */
-export function diffPlannedFiles(outDir: string, planned: PlannedPreviewFile[]): PreviewFileChange[] {
+export function diffPlannedFiles(
+  outDir: string,
+  planned: PlannedPreviewFile[],
+  options?: PreviewCompareOptions
+): PreviewFileChange[] {
+  const ignoreTrailingWhitespace = options?.ignoreTrailingWhitespace !== false
   const changes: PreviewFileChange[] = []
   for (const file of planned) {
     const existing = readExisting(outDir, file.relativePath)
-    const kind = existing == null ? 'new' : bodiesDiffer(file.body, existing) ? 'changed' : null
+    const kind =
+      existing == null ? 'new' : bodiesDiffer(file.body, existing, ignoreTrailingWhitespace) ? 'changed' : null
     if (!kind) continue
-    const textDiff = typeof file.body === 'string' ? textPatch(file.relativePath, file.body, existing) : undefined
+    const textDiff =
+      typeof file.body === 'string'
+        ? textPatch(file.relativePath, file.body, existing, ignoreTrailingWhitespace)
+        : undefined
     changes.push({
       relativePath: file.relativePath,
       ...(file.fileId ? { fileId: file.fileId } : {}),
@@ -53,21 +78,29 @@ export function diffPlannedFiles(outDir: string, planned: PlannedPreviewFile[]):
   return changes
 }
 
-function textPatch(relativePath: string, planned: string, existing: Buffer | null): string {
-  const before = existing == null ? '' : comparableText(existing.toString('utf-8'))
+function textPatch(
+  relativePath: string,
+  planned: string,
+  existing: Buffer | null,
+  ignoreTrailingWhitespace: boolean
+): string {
+  const before = existing == null ? '' : comparableText(existing.toString('utf-8'), ignoreTrailingWhitespace)
   return createTwoFilesPatch(
     relativePath,
     relativePath,
     before,
-    comparableText(planned),
+    comparableText(planned, ignoreTrailingWhitespace),
     'Output folder',
     'Build would write'
   )
 }
 
-function bodiesDiffer(planned: string | Buffer, existing: Buffer): boolean {
+function bodiesDiffer(planned: string | Buffer, existing: Buffer, ignoreTrailingWhitespace: boolean): boolean {
   if (typeof planned === 'string') {
-    return comparableText(planned) !== comparableText(existing.toString('utf-8'))
+    return (
+      comparableText(planned, ignoreTrailingWhitespace) !==
+      comparableText(existing.toString('utf-8'), ignoreTrailingWhitespace)
+    )
   }
   return !planned.equals(existing)
 }

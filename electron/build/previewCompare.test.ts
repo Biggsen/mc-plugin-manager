@@ -87,4 +87,36 @@ describe('diffPlannedFiles', () => {
 
     expect(changes).toEqual([{ relativePath: 'perms.gz', kind: 'changed', binary: true }])
   })
+
+  it('ignores trailing whitespace and a missing final newline unless asked to count them', () => {
+    const outDir = tempDir()
+    fs.writeFileSync(path.join(outDir, 'messages.yml'), 'MinecraftPlayerJoinMessage: \nDebug: []', 'utf-8')
+    const planned = [
+      { relativePath: 'messages.yml', body: 'MinecraftPlayerJoinMessage:\nDebug: []\n' },
+    ]
+
+    expect(diffPlannedFiles(outDir, planned)).toEqual([])
+    expect(diffPlannedFiles(outDir, planned, { ignoreTrailingWhitespace: true })).toEqual([])
+
+    const strict = diffPlannedFiles(outDir, planned, { ignoreTrailingWhitespace: false })
+    expect(strict).toHaveLength(1)
+    expect(strict[0].unifiedDiff).toContain('MinecraftPlayerJoinMessage: ')
+    expect(strict[0].unifiedDiff).toContain('\\ No newline at end of file')
+  })
+
+  it('still reports a real line change when trailing whitespace is ignored', () => {
+    const outDir = tempDir()
+    fs.writeFileSync(path.join(outDir, 'messages.yml'), 'enabled: true \nname: old\n', 'utf-8')
+
+    const changes = diffPlannedFiles(
+      outDir,
+      [{ relativePath: 'messages.yml', body: 'enabled: true\nname: new\n' }],
+      { ignoreTrailingWhitespace: true }
+    )
+
+    expect(changes).toHaveLength(1)
+    expect(changes[0].unifiedDiff).toContain('-name: old')
+    expect(changes[0].unifiedDiff).toContain('+name: new')
+    expect(changes[0].unifiedDiff).not.toContain('enabled: true ')
+  })
 })

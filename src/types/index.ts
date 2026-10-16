@@ -264,6 +264,11 @@ export interface PreviewBuildInputs {
   recordExplorationDiscoveries?: boolean
   voteSites?: VotingPluginVoteSite[]
   includeTestSite?: boolean
+  /**
+   * When false, trailing spaces and a missing final newline count as preview changes.
+   * Omitted means they are ignored.
+   */
+  ignoreTrailingWhitespace?: boolean
 }
 
 export interface PreviewChangesResult {

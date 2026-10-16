@@ -39,6 +39,8 @@ type OutputSlice = Pick<
   | 'setValidationError'
   | 'isBuilding'
   | 'isPreviewing'
+  | 'ignoreTrailingWhitespace'
+  | 'handleIgnoreTrailingWhitespaceChange'
   | 'previewResult'
   | 'previewError'
   | 'handlePreview'
@@ -68,6 +70,8 @@ export function BuildOutputPanel(props: OutputSlice) {
     setValidationError,
     isBuilding,
     isPreviewing,
+    ignoreTrailingWhitespace,
+    handleIgnoreTrailingWhitespaceChange,
     previewResult,
     previewError,
     handlePreview,
@@ -275,6 +279,9 @@ export function BuildOutputPanel(props: OutputSlice) {
           plugins={previewResult.plugins}
           pluginLabels={Object.fromEntries(BUILD_PLUGINS.map((plugin) => [plugin.id, plugin.label]))}
           onSelectChanged={selectPreviewChanges}
+          ignoreTrailingWhitespace={ignoreTrailingWhitespace}
+          ignoreTrailingWhitespaceDisabled={isPreviewing}
+          onIgnoreTrailingWhitespaceChange={handleIgnoreTrailingWhitespaceChange}
         />
       )}
 
