@@ -52,7 +52,6 @@ export interface BuildInputs {
   generateMC?: boolean
   generateCW?: boolean
   mcTebexSubdomain?: string
-  recordExplorationDiscoveries?: boolean
   /** When set, only these ConditionalEvents file ids are written. Omitted means every file. */
   ceFiles?: string[]
   buildTarget?: BuildTarget
@@ -142,8 +141,7 @@ export function buildPluginContent(
         profile.onboarding,
         profile.regionsMeta?.levelledMobs?.regionBands,
         profile.regionsMeta?.structureFamilies,
-        profile.spawnCenter,
-        Boolean(inputs.recordExplorationDiscoveries)
+        profile.spawnCenter
       )
       const bundle = buildCEConfigBundle(configPath, ownedEvents, profile.regions || [])
       let content = bundle.mainYaml

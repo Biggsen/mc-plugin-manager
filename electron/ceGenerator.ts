@@ -94,13 +94,11 @@ function explorationCoreRecordCommand(
 
 function prependRecordCommand(
   actions: string[],
-  enabled: boolean,
   region: RegionRecord,
   entityType: string,
   displayName: string,
   difficulty: number
 ): string[] {
-  if (!enabled) return actions
   if (!isRecordableWorld(region.world)) return actions
   if (region.kind === 'system' || region.kind === 'water') return actions
   if (!RECORDABLE_KINDS.has(region.kind)) return actions
@@ -151,8 +149,7 @@ function recipeForRegion(region: RegionRecord): { counters: string[]; crate?: st
 
 function generateDiscoverOnceEvent(
   region: RegionRecord,
-  regionBands: Record<string, string> | undefined,
-  recordDiscoveries: boolean
+  regionBands: Record<string, string> | undefined
 ): CEEvent {
   const cmd = getAACommandId(region)
   const recipe = recipeForRegion(region)
@@ -172,7 +169,7 @@ function generateDiscoverOnceEvent(
       'console_command: aach add 1 Custom.total_discovered %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=village player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% villages=%aach_custom_villages_discovered%',
     ]
-    actions = prependRecordCommand(actions, recordDiscoveries, region, 'village', displayName, 0)
+    actions = prependRecordCommand(actions, region, 'village', displayName, 0)
   } else if (region.kind === 'region') {
     const diff = difficultyToDiff(regionBands?.[region.id])
     const displayName = formatRegionDisplayName(region)
@@ -192,7 +189,7 @@ function generateDiscoverOnceEvent(
       `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
     )
-    actions = prependRecordCommand(actions, recordDiscoveries, region, 'region', displayName, diff)
+    actions = prependRecordCommand(actions, region, 'region', displayName, diff)
   } else if (region.kind === 'nerve') {
     const parentRegionId = region.id.startsWith('nerve_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
@@ -206,7 +203,7 @@ function generateDiscoverOnceEvent(
       `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% nerves=%aach_custom_nerves_discovered%',
     ]
-    actions = prependRecordCommand(actions, recordDiscoveries, region, 'nerve', parentDisplayName, 0)
+    actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
   } else {
     const parentRegionId = region.id.startsWith('heart_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
@@ -221,7 +218,7 @@ function generateDiscoverOnceEvent(
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% hearts=%aach_custom_hearts_discovered%',
     ]
     if (region.kind === 'heart') {
-      actions = prependRecordCommand(actions, recordDiscoveries, region, 'heart', parentDisplayName, 0)
+      actions = prependRecordCommand(actions, region, 'heart', parentDisplayName, 0)
     }
   }
 
@@ -233,11 +230,7 @@ function generateDiscoverOnceEvent(
   }
 }
 
-function generateStructureDiscoverOnceEvent(
-  region: RegionRecord,
-  customCounter: string,
-  recordDiscoveries: boolean
-): CEEvent {
+function generateStructureDiscoverOnceEvent(region: RegionRecord, customCounter: string): CEEvent {
   const cmd = getAACommandId(region)
   const displayName = formatRegionDisplayName(region)
   const actions = prependRecordCommand(
@@ -251,7 +244,6 @@ function generateStructureDiscoverOnceEvent(
       'console_command: aach add 1 Custom.structures_found %player%',
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%aach_custom_${customCounter}% structures_found=%aach_custom_structures_found%`,
     ],
-    recordDiscoveries,
     region,
     'structure',
     displayName,
@@ -320,26 +312,25 @@ function generateFirstJoinEvent(
   onboarding: OnboardingConfig,
   regions: RegionRecord[],
   regionBands: Record<string, string> | undefined,
-  includeStarterCompass: boolean,
-  recordDiscoveries: boolean
+  includeStarterCompass: boolean
 ): CEEvent {
   const tp = tpCommand(onboarding.teleport)
   const startRegion =
     regions.find((r) => r.id === onboarding.startRegionId && r.world === 'overworld') ||
     regions.find((r) => r.id === onboarding.startRegionId)
-  if (recordDiscoveries && !startRegion) {
+  if (!startRegion) {
     throw new Error(
       `ExplorationCore record command rejected: start region "${onboarding.startRegionId}" was not found`
     )
   }
   const hasStartRegionWithDescription =
-    startRegion?.description?.trim() &&
+    Boolean(startRegion.description?.trim()) &&
     startRegion.kind !== 'village' &&
     startRegion.kind !== 'heart' &&
     startRegion.kind !== 'nerve'
 
-  const startRegionId = startRegion?.id ?? onboarding.startRegionId
-  const startDisplayName = startRegion ? formatRegionDisplayName(startRegion) : startRegionId
+  const startRegionId = startRegion.id
+  const startDisplayName = formatRegionDisplayName(startRegion)
   const startDiff = difficultyToDiff(regionBands?.[startRegionId])
   const actions: string[] = [
     tp,
@@ -353,7 +344,7 @@ function generateFirstJoinEvent(
 
   if (hasStartRegionWithDescription) {
     actions.push(
-      `console_command: lp user %player% permission set bookgui.book.${startRegion!.id} true`
+      `console_command: lp user %player% permission set bookgui.book.${startRegion.id} true`
     )
   }
 
@@ -375,29 +366,20 @@ function generateFirstJoinEvent(
   actions.push('wait: 30', 'message: &bFor help on how to play use &e/guides')
 
   if (hasStartRegionWithDescription) {
-    const displayName = formatRegionDisplayName(startRegion!)
-    actions.push('wait: 30', `message: &bCurious about ${displayName}? &e/lore ${startRegion!.id}`)
+    const displayName = formatRegionDisplayName(startRegion)
+    actions.push('wait: 30', `message: &bCurious about ${displayName}? &e/lore ${startRegion.id}`)
   }
 
   actions.push(
     'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
   )
 
-  const recordedActions = startRegion
-    ? prependRecordCommand(
-        actions,
-        recordDiscoveries,
-        startRegion,
-        'region',
-        startDisplayName,
-        startDiff
-      )
-    : actions
-
   return {
     type: 'player_join',
     one_time: true,
-    actions: { default: recordedActions },
+    actions: {
+      default: prependRecordCommand(actions, startRegion, 'region', startDisplayName, startDiff),
+    },
   }
 }
 
@@ -522,8 +504,7 @@ export function generateOwnedCEEvents(
   onboarding: OnboardingConfig,
   regionBands?: Record<string, string>,
   structureFamilies?: StructureFamiliesMap,
-  spawnCenter?: { x: number; z: number },
-  recordExplorationDiscoveries = false
+  spawnCenter?: { x: number; z: number }
 ): CEEventsSection {
   const owned: CEEventsSection = {}
 
@@ -532,8 +513,7 @@ export function generateOwnedCEEvents(
     onboarding,
     regions,
     regionBands,
-    includeStarterCompass,
-    recordExplorationDiscoveries
+    includeStarterCompass
   )
   owned.join_log = generateJoinLogEvent()
   owned.leave_log = generateLeaveLogEvent()
@@ -574,17 +554,9 @@ export function generateOwnedCEEvents(
 
   for (const entry of discoverEntries) {
     if (entry.variant === 'structure') {
-      owned[entry.key] = generateStructureDiscoverOnceEvent(
-        entry.region,
-        entry.counter,
-        recordExplorationDiscoveries
-      )
+      owned[entry.key] = generateStructureDiscoverOnceEvent(entry.region, entry.counter)
     } else {
-      owned[entry.key] = generateDiscoverOnceEvent(
-        entry.region,
-        regionBands,
-        recordExplorationDiscoveries
-      )
+      owned[entry.key] = generateDiscoverOnceEvent(entry.region, regionBands)
     }
   }
 

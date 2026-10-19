@@ -24,8 +24,6 @@ type PluginTogglesSlice = Pick<
   | 'voteSites'
   | 'includeTestSite'
   | 'persistVotingPlugin'
-  | 'recordExplorationDiscoveries'
-  | 'persistRecordExplorationDiscoveries'
   | 'guideBookSelection'
   | 'setGuideBookSelection'
   | 'getGuideBookVersionLabel'
@@ -81,8 +79,6 @@ export function BuildPluginTogglesPanel({
     voteSites,
     includeTestSite,
     persistVotingPlugin,
-    recordExplorationDiscoveries,
-    persistRecordExplorationDiscoveries,
     guideBookSelection,
     setGuideBookSelection,
     getGuideBookVersionLabel,
@@ -149,10 +145,6 @@ export function BuildPluginTogglesPanel({
             voteSites={voteSites}
             includeTestSite={includeTestSite}
             onPersistVotingPlugin={persistVotingPlugin}
-            recordExplorationDiscoveries={recordExplorationDiscoveries}
-            onRecordExplorationDiscoveriesChange={(enabled) =>
-              void persistRecordExplorationDiscoveries(enabled)
-            }
             guideBookSelection={guideBookSelection}
             onGuideBookSelectionChange={(filename: GuideBookFilename, checked: boolean) =>
               setGuideBookSelection((prev) => ({ ...prev, [filename]: checked }))

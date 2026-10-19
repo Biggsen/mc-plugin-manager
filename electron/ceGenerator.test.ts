@@ -95,7 +95,10 @@ describe('generateOwnedCEEvents', () => {
   })
 
   it('discover_once for nerve uses NerveCrate and nerves_discovered counter', () => {
-    const regions: RegionRecord[] = [region('nerve_of_aurpeak', 'nerve', 'overworld', 'on_enter')]
+    const regions: RegionRecord[] = [
+      region('cherrybrook', 'region', 'overworld', 'first_join'),
+      region('nerve_of_aurpeak', 'nerve', 'overworld', 'on_enter'),
+    ]
     const events = generateOwnedCEEvents(regions, onboarding)
     const actions = events['nerve_of_aurpeak_discover_once']!.actions!.default as string[]
     expect(actions.some((a) => a.includes('NerveCrate'))).toBe(true)
@@ -116,7 +119,10 @@ describe('generateOwnedCEEvents', () => {
   })
 
   it('discover_once event has correct structure for region', () => {
-    const regions: RegionRecord[] = [region('test_region', 'region', 'overworld', 'on_enter')]
+    const regions: RegionRecord[] = [
+      region('cherrybrook', 'region', 'overworld', 'first_join'),
+      region('test_region', 'region', 'overworld', 'on_enter'),
+    ]
     const events = generateOwnedCEEvents(regions, onboarding)
     const ev = events['test_region_discover_once']
     expect(ev).toBeDefined()
@@ -127,7 +133,10 @@ describe('generateOwnedCEEvents', () => {
   })
 
   it('discover_once keeps hyphenated WorldGuard id in condition and uses hyphen-aware aach id', () => {
-    const regions: RegionRecord[] = [region('east-wing', 'region', 'overworld', 'on_enter')]
+    const regions: RegionRecord[] = [
+      region('cherrybrook', 'region', 'overworld', 'first_join'),
+      region('east-wing', 'region', 'overworld', 'on_enter'),
+    ]
     const events = generateOwnedCEEvents(regions, onboarding)
     const ev = events['east-wing_discover_once']
     expect(ev?.conditions).toEqual(['%region% == east-wing'])
@@ -136,7 +145,10 @@ describe('generateOwnedCEEvents', () => {
   })
 
   it('discover_once event for village includes village-specific actions', () => {
-    const regions: RegionRecord[] = [region('oak_village', 'village', 'overworld', 'on_enter')]
+    const regions: RegionRecord[] = [
+      region('cherrybrook', 'region', 'overworld', 'first_join'),
+      region('oak_village', 'village', 'overworld', 'on_enter'),
+    ]
     const events = generateOwnedCEEvents(regions, onboarding)
     const ev = events['oak_village_discover_once']
     expect(ev).toBeDefined()
@@ -213,6 +225,7 @@ describe('generateOwnedCEEvents', () => {
     expect(ev?.conditions).toEqual(['%region% == inner_core'])
     const actions = ev!.actions!.default as string[]
     expect(actions).toEqual([
+      'console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ancient_city',
       'wait: 3',
       'console_command: aach give discoverInnerCore %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
@@ -341,7 +354,7 @@ function generateWithRecording(
   structureFamilies?: Record<string, { label: string; counter: string }>,
   start: OnboardingConfig = onboarding
 ) {
-  return generateOwnedCEEvents(regions, start, regionBands, structureFamilies, undefined, true)
+  return generateOwnedCEEvents(regions, start, regionBands, structureFamilies)
 }
 
 describe('ExplorationCore record commands', () => {
@@ -444,9 +457,6 @@ describe('ExplorationCore record commands', () => {
       'ocean ruin': { label: 'Ocean Ruins', counter: 'ocean_ruins_found' },
     }
     expect(() => generateWithRecording([start, spaced], undefined, families)).toThrow(/ocean_ruin_37/)
-    expect(() =>
-      generateOwnedCEEvents([start, spaced], onboarding, undefined, families)
-    ).not.toThrow()
   })
 
   it('uses the nether world on the command and leaves the state line alone', () => {
@@ -525,25 +535,5 @@ describe('ExplorationCore record commands', () => {
       ])
     ).toThrow(/sakonotur/)
     expect(() => generateWithRecording([region('other_place', 'region')])).toThrow(/cherrybrook/)
-  })
-
-  it('does not fail those identity cases when recording is off', () => {
-    expect(() =>
-      generateOwnedCEEvents([start, region('bad id', 'region')], onboarding)
-    ).not.toThrow()
-    expect(() =>
-      generateOwnedCEEvents(
-        [
-          start,
-          region('sakonotur', 'region', 'overworld', 'on_enter', {
-            discover: { method: 'on_enter', recipeId: 'region', displayNameOverride: '   ' },
-          }),
-        ],
-        onboarding
-      )
-    ).not.toThrow()
-    const events = generateOwnedCEEvents([region('other_place', 'region')], onboarding)
-    expect(events.first_join).toBeDefined()
-    expect((events.first_join!.actions.default as string[]).join(' ')).not.toContain('explorationcore')
   })
 })

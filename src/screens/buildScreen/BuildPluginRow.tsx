@@ -30,8 +30,6 @@ export interface BuildPluginRowProps {
   voteSites: VotingPluginVoteSite[]
   includeTestSite: boolean
   onPersistVotingPlugin: (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => Promise<void>
-  recordExplorationDiscoveries: boolean
-  onRecordExplorationDiscoveriesChange: (enabled: boolean) => void
   guideBookSelection: Record<GuideBookFilename, boolean>
   onGuideBookSelectionChange: (filename: GuideBookFilename, checked: boolean) => void
   guideBookVersionLabels: Record<GuideBookFilename, string>
@@ -187,8 +185,6 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     voteSites,
     includeTestSite,
     onPersistVotingPlugin,
-    recordExplorationDiscoveries,
-    onRecordExplorationDiscoveriesChange,
     guideBookSelection,
     onGuideBookSelectionChange,
     guideBookVersionLabels,
@@ -312,13 +308,6 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                   </Text>
                 </Group>
               ))}
-              <Checkbox
-                mt={4}
-                size="xs"
-                label="ExplorationCore record commands"
-                checked={recordExplorationDiscoveries}
-                onChange={(e) => onRecordExplorationDiscoveriesChange(e.currentTarget.checked)}
-              />
             </Stack>
           )}
 

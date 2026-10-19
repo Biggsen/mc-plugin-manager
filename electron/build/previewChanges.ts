@@ -387,9 +387,6 @@ function prepareProfile(profile: ServerProfile, inputs: PreviewBuildInputs): Ser
     ...(clone.build ?? { outputDirectory: inputs.outDir }),
     buildTarget,
     ...(inputs.mcTebexSubdomain !== undefined ? { mcTebexSubdomain: inputs.mcTebexSubdomain.trim() } : {}),
-    ...(inputs.recordExplorationDiscoveries !== undefined
-      ? { recordExplorationDiscoveries: Boolean(inputs.recordExplorationDiscoveries) }
-      : {}),
   }
   if (inputs.voteSites || inputs.includeTestSite !== undefined) {
     clone.votingPlugin = {
@@ -445,7 +442,6 @@ export function previewBuildChanges(profile: ServerProfile, inputs: PreviewBuild
       outDir,
       propagateToPluginFolders: Boolean(inputs.propagateToPluginFolders),
       mcTebexSubdomain: prepared.build.mcTebexSubdomain,
-      recordExplorationDiscoveries: Boolean(prepared.build.recordExplorationDiscoveries),
       buildTarget,
     },
     propagate: Boolean(inputs.propagateToPluginFolders),

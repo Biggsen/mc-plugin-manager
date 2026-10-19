@@ -88,11 +88,6 @@ export interface ServerProfile {
     propagateToPluginFolders?: boolean
     /** MyCommand Tebex store subdomain (left side of `.tebex.io`). */
     mcTebexSubdomain?: string
-    /**
-     * When true, ConditionalEvents discovery events start with an ExplorationCore record command.
-     * Absent or false leaves those events unchanged.
-     */
-    recordExplorationDiscoveries?: boolean
   }
   /** Which global drop-table library entries apply to this server (by library entry id). */
   dropTables?: DropTablesServerAssignment
@@ -261,7 +256,6 @@ export interface PreviewBuildInputs {
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings
   mcTebexSubdomain?: string
-  recordExplorationDiscoveries?: boolean
   voteSites?: VotingPluginVoteSite[]
   includeTestSite?: boolean
   /**

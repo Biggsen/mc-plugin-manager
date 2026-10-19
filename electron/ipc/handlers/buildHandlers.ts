@@ -218,9 +218,6 @@ export function registerBuildHandlers(): void {
         if (typeof inputs.propagateToPluginFolders === 'boolean') {
           profile.build.propagateToPluginFolders = inputs.propagateToPluginFolders
         }
-        if (inputs.generateCE) {
-          profile.build.recordExplorationDiscoveries = Boolean(inputs.recordExplorationDiscoveries)
-        }
         if (inputs.discordSrv !== undefined) {
           profile.discordSrvByTarget = {
             ...(profile.discordSrvByTarget ?? {}),

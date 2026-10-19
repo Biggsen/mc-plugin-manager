@@ -8,7 +8,6 @@ import { CE_FILES, initialCeFileSelection } from './ceFileCatalog'
 import { GUIDE_BOOKS, initialGuideBookSelection } from './guideBookCatalog'
 
 const ce = BUILD_PLUGINS.find((plugin) => plugin.id === 'ce')!
-const aa = BUILD_PLUGINS.find((plugin) => plugin.id === 'aa')!
 const bookgui = BUILD_PLUGINS.find((plugin) => plugin.id === 'bookgui')!
 
 const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> = {
@@ -24,8 +23,6 @@ const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> 
   voteSites: [],
   includeTestSite: false,
   onPersistVotingPlugin: async () => {},
-  recordExplorationDiscoveries: false,
-  onRecordExplorationDiscoveriesChange: () => {},
   guideBookSelection: initialGuideBookSelection(),
   onGuideBookSelectionChange: () => {},
   guideBookVersionLabels: Object.fromEntries(
@@ -53,14 +50,6 @@ function markup(plugin: BuildPluginRowProps['plugin'], checked: boolean): string
   )
 }
 
-describe('BuildPluginRow ExplorationCore checkbox', () => {
-  it('shows the record-command checkbox only when ConditionalEvents is selected', () => {
-    expect(markup(ce, false)).not.toContain('ExplorationCore record commands')
-    expect(markup(aa, true)).not.toContain('ExplorationCore record commands')
-    expect(markup(ce, true)).toContain('ExplorationCore record commands')
-  })
-})
-
 describe('BuildPluginRow ConditionalEvents files', () => {
   it('lists file versions only when ConditionalEvents is selected', () => {
     expect(markup(ce, false)).not.toContain('Overworld regions')
@@ -69,7 +58,7 @@ describe('BuildPluginRow ConditionalEvents files', () => {
     expect(markup(ce, true)).toContain('Last generated: v31')
     expect(markup(ce, true)).not.toContain('Last generated: v6')
     expect(markup(ce, true)).toContain('Only checked files are written')
-    expect(markup(ce, true)).toContain('ExplorationCore record commands')
+    expect(markup(ce, true)).not.toContain('ExplorationCore record commands')
   })
 })
 

@@ -257,22 +257,6 @@ export function registerServerHandlers(): void {
   )
 
   ipcMain.handle(
-    'set-record-exploration-discoveries',
-    async (
-      _event: unknown,
-      serverId: string,
-      enabled: boolean
-    ): Promise<ServerProfile | null> => {
-      const profile = loadServerProfile(serverId)
-      if (!profile) return null
-      profile.build = profile.build || {}
-      profile.build.recordExplorationDiscoveries = Boolean(enabled)
-      saveServerProfile(profile)
-      return profile
-    }
-  )
-
-  ipcMain.handle(
     'update-onboarding',
     async (
       _event: unknown,
