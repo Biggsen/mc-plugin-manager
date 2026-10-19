@@ -392,6 +392,56 @@ describe('structure AA generation', () => {
       },
     })
   })
+
+  it('rewards a ruined portal like a common structure and completes the family at one site', () => {
+    const regions: RegionRecord[] = [
+      {
+        world: 'overworld',
+        id: 'crying_arch',
+        kind: 'structure',
+        structureType: 'ruined_portal',
+        discover: { method: 'on_enter', recipeId: 'none' },
+      },
+    ]
+    const cmds = generateAACommands(regions)
+    expect(cmds.discoverCryingArch).toEqual({
+      Goal: 'Discover Crying Arch',
+      Message: 'You found Crying Arch',
+      Name: 'discover_crying_arch',
+      DisplayName: 'Ruined Portal Found',
+      Type: 'normal',
+      Reward: {
+        Experience: 80,
+        Command: {
+          Execute: ['acb PLAYER +10'],
+          Display: '10 claimblocks',
+        },
+      },
+    })
+
+    const families = {
+      ruined_portal: { label: 'Ruined Portals', counter: 'ruined_portals_found' },
+    }
+    const custom = generateAACustom(regions, { Custom: {} }, families)
+    expect(custom.ruined_portals_found).toEqual({
+      1: {
+        Message: 'All Ruined Portals Found!',
+        Name: 'ruined_portals_found_1',
+        DisplayName: 'Ruined Portal Legend',
+        Type: 'normal',
+        Reward: {
+          Experience: 250,
+          Command: {
+            Execute: [
+              'acb PLAYER +20',
+              'say §6PLAYER§7 has become a §6RUINED PORTAL LEGEND§7!',
+            ],
+            Display: '20 claimblocks',
+          },
+        },
+      },
+    })
+  })
 })
 
 describe('structuresFoundTierSpecs', () => {

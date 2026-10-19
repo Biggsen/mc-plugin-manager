@@ -35,6 +35,7 @@ const STRUCTURE_DISCOVERY_XP: Record<string, number> = {
   swamp_hut: 130,
   woodland_mansion: 350,
   ancient_city: 500,
+  ruined_portal: 80,
 }
 
 /** Per-structure claimblocks (AdvancedAchievements Reward.Command); PLAYER is substituted by AA */
@@ -51,6 +52,7 @@ const STRUCTURE_DISCOVERY_CLAIM_BLOCKS: Record<string, number> = {
   swamp_hut: 15,
   woodland_mansion: 35,
   ancient_city: 50,
+  ruined_portal: 10,
 }
 
 function regionIdToSnakeCaseName(regionId: string): string {

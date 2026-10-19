@@ -19,6 +19,7 @@ const STRUCTURE_SET_DIFFICULTY: Record<string, number> = {
   swamp_hut: 1.35,
   woodland_mansion: 2.75,
   ancient_city: 3.5,
+  ruined_portal: 1.0,
 }
 
 const STRUCTURE_SET_XP_BASE = 250
