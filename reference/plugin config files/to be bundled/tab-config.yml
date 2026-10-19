@@ -63,6 +63,7 @@ belowname-objective:
   fancy-value: '&c%health%'
   fancy-value-default: NPC
   disable-condition: '%world%=disabledworld'
+  view-distance: 10
 prevent-spectator-effect:
   enabled: false
 bossbar:
@@ -156,6 +157,7 @@ placeholders:
   time-format: '[HH:mm:ss / h:mm a]'
   time-offset: 0
   register-tab-expansion: false
+  locale: en-GB
 placeholder-output-replacements:
   '%essentials_vanished%':
     true: '&7| Vanished'
@@ -390,7 +392,7 @@ global-playerlist:
     - server2
 use-bukkit-permissions-manager: false
 use-online-uuid-in-tablist: true
-config-version: 5
+config-version: 7
 components:
   minimessage-support: true
   disable-shadow-for-heads: true

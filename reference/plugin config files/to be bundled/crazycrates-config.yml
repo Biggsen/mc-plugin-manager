@@ -17,18 +17,6 @@ root:
   use-different-items-layout: false
   # Sends anonymous statistics to https://bstats.org/plugin/bukkit/CrazyCrates/4514
   toggle-metrics: true
-  # A recent change to permissions related to opening crates was made
-  # The way I assumed wildcard permissions worked isn't how they worked
-  # The superperms system for wildcards is stupid... but I digress
-  # 
-  # It feels right to make a toggle for it regardless.
-  # 
-  # false -> crazycrates.open.<crate-name>
-  # true -> crazycrates.deny.open.<crate_name>
-  # 
-  # This option is being removed, crazycrates.open.<crate-name> will be the permission going forward.
-  # Changing this option requires you to restart your server!
-  use-new-permission-system: false
   # This option will tell the plugin to send all messages as action bars or messages in chat.
   # 
   # send_message -> sends messages in chat.
@@ -85,10 +73,20 @@ gui:
         # The lore of the item.
         lore:
         - <gray>Return to the menu.
+        # The placement of the menu button. -1 defaults to an internal row.
+        placement:
+          # The row for the item. You cannot use a number greater than the available rows of the inventory, -1 uses a fallback value.
+          row: -1
+          # The slot for the item. -1 uses a fallback value.
+          column: 5
       # The next button.
       next:
         # The item the button should be.
         item: feather
+        # The placement of the next button. -1 defaults to an internal row.
+        placement:
+          row: -1
+          column: 6
         # The custom model data for the item, -1 or blank is disabled.
         custom-model-data: '-1'
         # The item model, Mojang introduced this in 1.21.4... this replaces custom model data!
@@ -107,6 +105,10 @@ gui:
         item: feather
         # The custom model data for the item, -1 or blank is disabled.
         custom-model-data: ''
+        # The placement of the back button. -1 defaults to an internal row.
+        placement:
+          row: -1
+          column: 4
         # The item model, Mojang introduced this in 1.21.4... this replaces custom model data!
         # Set this to blank for it to do nothing.
         model:
@@ -192,7 +194,8 @@ crate:
     # How long should the quad crate be active?
     timer: 300
   # What worlds do you want Crates to be disabled in?
-  disabled-worlds: []
+  disabled-worlds: [
+    ]
   # This option if set to true will force the crate to take the required keys set in the crate file
   use-required-keys: false
   # This section contains settings related to different crate types.
