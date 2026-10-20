@@ -231,7 +231,7 @@ export function MilestoneRewardCommandsEditor({
 
       <Textarea
         label="Other commands (one per line; use PLAYER)"
-        description="Claimblocks, LuckPerms, or other CE calls not in the lists above"
+        description="LuckPerms, or other commands not in the lists above. Use the Claimblocks field for claimblocks."
         minRows={3}
         autosize
         size="xs"

@@ -27,17 +27,13 @@ import {
   SLOTS_BY_CATEGORY,
 } from './milestoneRewardsEditorConstants'
 import { MilestoneValueHighlight } from './MilestoneValueHighlight'
+import { milestoneRewardIsEmpty } from '@shared/claimblocksReward'
 import { formatMilestoneValue, sumMilestoneRewardValue } from './milestoneRewardValue'
 
 interface MilestoneRewardsEditorScreenProps {
   profileId?: string
   onBack: () => void
   onSaved: () => void
-}
-
-function rewardIsEmpty(r: AAMilestoneReward | undefined): boolean {
-  if (!r) return true
-  return r.experience === undefined && r.items === undefined && !r.command?.execute?.length
 }
 
 function SlotEditor({
@@ -65,7 +61,7 @@ function SlotEditor({
 
   function patch(partial: Partial<AAMilestoneReward>) {
     const merged = { ...r, ...partial }
-    if (rewardIsEmpty(merged)) onChange(undefined)
+    if (milestoneRewardIsEmpty(merged)) onChange(undefined)
     else onChange(merged)
   }
 
@@ -81,15 +77,29 @@ function SlotEditor({
         />
       </Group>
       <Stack gap="xs">
-        <NumberInput
-          label="Experience"
-          min={0}
-          value={r.experience ?? ''}
-          onChange={(v) => {
-            const n = typeof v === 'number' ? v : v === '' ? undefined : Number(v)
-            patch({ experience: n !== undefined && Number.isFinite(n) ? n : undefined })
-          }}
-        />
+        <Group grow align="flex-start">
+          <NumberInput
+            label="Experience"
+            min={0}
+            value={r.experience ?? ''}
+            onChange={(v) => {
+              const n = typeof v === 'number' ? v : v === '' ? undefined : Number(v)
+              patch({ experience: n !== undefined && Number.isFinite(n) ? n : undefined })
+            }}
+          />
+          <NumberInput
+            label="Claimblocks"
+            min={0}
+            allowDecimal={false}
+            value={r.claimblocks ?? ''}
+            onChange={(v) => {
+              const n = typeof v === 'number' ? v : v === '' ? undefined : Number(v)
+              patch({
+                claimblocks: n !== undefined && Number.isInteger(n) && n >= 0 ? n : undefined,
+              })
+            }}
+          />
+        </Group>
         <MilestoneRewardItemsEditor
           items={r.items}
           itemsIndex={itemsIndex}
@@ -108,7 +118,7 @@ function SlotEditor({
           color="red"
           size="xs"
           onClick={() => onChange(undefined)}
-          disabled={rewardIsEmpty(r)}
+          disabled={milestoneRewardIsEmpty(r)}
         >
           Clear slot
         </Button>

@@ -6,6 +6,7 @@ import type {
   ItemIndexEntry,
 } from '../types'
 import { parseAaItemsToRows } from './MilestoneRewardItemsEditor'
+import { milestoneRewardIsEmpty } from '@shared/claimblocksReward'
 import { formatMilestoneValue, sumMilestoneRewardValue } from './milestoneRewardValue'
 import {
   MILESTONE_CATEGORY_ORDER,
@@ -19,6 +20,7 @@ export interface MilestoneSlotSummary {
   slotLabel: string
   value: number | null
   experience: number | undefined
+  claimblocks: number | undefined
   items: string[]
   enchantments: string[]
   potions: string[]
@@ -31,11 +33,6 @@ export interface MilestoneCategorySummary {
   categoryLabel: string
   totalValue: number | null
   slots: MilestoneSlotSummary[]
-}
-
-function rewardIsEmpty(r: AAMilestoneReward | undefined): boolean {
-  if (!r) return true
-  return r.experience === undefined && r.items === undefined && !r.command?.execute?.length
 }
 
 function formatItemLines(
@@ -94,11 +91,12 @@ export function summarizeMilestoneSlot(
     slotLabel: MILESTONE_SLOT_LABELS[slotKey],
     value: sumMilestoneRewardValue(reward, itemsIndex),
     experience: reward?.experience,
+    claimblocks: reward?.claimblocks,
     items: formatItemLines(reward, itemById),
     enchantments,
     potions,
     otherCommands,
-    isEmpty: rewardIsEmpty(reward),
+    isEmpty: milestoneRewardIsEmpty(reward),
   }
 }
 

@@ -550,10 +550,14 @@ describe('generateAACustom structures_found', () => {
       { ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' } }
     )
     expect(custom.structures_found?.[1].Reward.Command.Execute[0]).toBe('acb PLAYER +200')
+    expect(custom.structures_found?.[1].Reward.Command.Display).toBe('200 claimblocks')
     expect(custom.structures_found?.[2].Reward.Command.Execute[0]).toBe('acb PLAYER +200')
+    expect(custom.structures_found?.[2].Reward.Command.Display).toBe('200 claimblocks')
     expect(custom.structures_found?.[3].DisplayName).toBe('Structure Vanguard')
     expect(custom.structures_found?.[3].Reward.Command.Execute[0]).toBe('acb PLAYER +200')
+    expect(custom.structures_found?.[3].Reward.Command.Display).toBe('200 claimblocks')
     expect(custom.structures_found?.[4].Reward.Command.Execute[0]).toBe('acb PLAYER +500')
+    expect(custom.structures_found?.[4].Reward.Command.Display).toBe('500 claimblocks')
     const allExecute = custom.structures_found?.[4].Reward.Command.Execute as string[]
     expect(allExecute.some((l) => l.includes('LEGEND'))).toBe(true)
   })
@@ -579,6 +583,56 @@ describe('generateAACustom structures_found', () => {
     )
     expect(custom.structures_found?.[1].Reward.Command.Execute[0]).toBe('give PLAYER diamond 1')
     expect(custom.structures_found?.[2].Reward.Command.Execute[0]).toBe('acb PLAYER +200')
+    expect(custom.structures_found?.[2].Reward.Command.Display).toBe('200 claimblocks')
+  })
+
+  it('writes claimblocks from the reward number, including a saved acb line that had no display', () => {
+    const regions: RegionRecord[] = Array.from({ length: 4 }, (_, i) => ({
+      world: 'overworld' as const,
+      id: `st_${i}`,
+      kind: 'structure' as const,
+      structureType: 'ancient_city',
+      discover: { method: 'on_enter' as const, recipeId: 'none' as const },
+    }))
+    const custom = generateAACustom(
+      regions,
+      { Custom: { structures_found: sfTemplate } },
+      { ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' } },
+      'Test',
+      {
+        structures_found: {
+          quarter: { claimblocks: 1000 },
+          half: {
+            command: {
+              execute: ['acb PLAYER +200', 'ce call get_book_mending player:PLAYER'],
+              display: 'Mending',
+            },
+          },
+          all: {
+            command: {
+              execute: [
+                'acb PLAYER +500',
+                'say §6PLAYER§7 has become a §6STRUCTURE LEGEND§7!',
+              ],
+            },
+          },
+        },
+      }
+    )
+    expect(custom.structures_found?.[1].Reward.Command).toEqual({
+      Execute: ['acb PLAYER +1000'],
+      Display: '1000 claimblocks',
+    })
+    expect(custom.structures_found?.[2].Reward.Command).toEqual({
+      Execute: ['ce call get_book_mending player:PLAYER', 'acb PLAYER +200'],
+      Display: 'Mending and 200 claimblocks',
+    })
+    const allCommand = custom.structures_found?.[4].Reward.Command
+    expect(allCommand.Execute).toEqual([
+      'acb PLAYER +500',
+      'say §6PLAYER§7 has become a §6STRUCTURE LEGEND§7!',
+    ])
+    expect(allCommand.Display).toBe('500 claimblocks')
   })
 })
 

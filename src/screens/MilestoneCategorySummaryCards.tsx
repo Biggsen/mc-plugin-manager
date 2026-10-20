@@ -59,6 +59,7 @@ export function MilestoneCategorySummaryCards({ summaries }: MilestoneCategorySu
                   </Group>
                   <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs">
                     <SummaryField label="XP" value={formatExperience(slot.experience)} />
+                    <SummaryField label="Claimblocks" value={formatExperience(slot.claimblocks)} />
                     <SummaryField label="Items" value={formatSummaryList(slot.items)} />
                     <SummaryField label="Enchantments" value={formatSummaryList(slot.enchantments)} />
                     <SummaryField label="Potions" value={formatSummaryList(slot.potions)} />

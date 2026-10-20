@@ -1,6 +1,7 @@
 const yaml = require('yaml')
 
 import type { AAMilestoneCategorySlots, AAMilestoneReward } from './types'
+import { claimblocksFromAcbLine, displayWithClaimblocks, liftClaimblocks } from './shared/claimblocksReward'
 import { rewardDisplayFromCeExecuteLine } from './shared/ceRewardTokens'
 
 export function normalizeExecuteToLines(execute: unknown): string[] {
@@ -52,9 +53,14 @@ export function appendLegendAlertsInCustom(customSection: any): void {
   }
 }
 
+function isSayExecuteLine(line: string): boolean {
+  return /^\s*say\s+/i.test(line)
+}
+
 /**
  * When template Reward.Command has Execute but no Display, derive Display from CE call lines.
- * Skips if Display is already set, or if any Execute line is not a recognized ce call pattern.
+ * Skips if Display is already set. Say lines and acb lines are ignored. Any other unrecognized
+ * Execute line leaves Display unset.
  */
 export function aaRewardFromSlot(slot: AAMilestoneReward): Record<string, unknown> {
   const reward: Record<string, unknown> = {}
@@ -68,9 +74,31 @@ export function aaRewardFromSlot(slot: AAMilestoneReward): Record<string, unknow
   return reward
 }
 
+export function appendClaimblocksReward(entry: any, claimblocks: number | undefined): void {
+  if (typeof claimblocks !== 'number' || !Number.isInteger(claimblocks) || claimblocks <= 0) return
+  if (!entry.Reward || typeof entry.Reward !== 'object') entry.Reward = {}
+  const lines = normalizeExecuteToLines(entry.Reward.Command?.Execute)
+  const commands: string[] = []
+  const says: string[] = []
+  for (const line of lines) {
+    if (claimblocksFromAcbLine(line) != null) continue
+    if (isSayExecuteLine(line)) says.push(line)
+    else commands.push(line)
+  }
+  commands.push(`acb PLAYER +${claimblocks}`)
+  if (!entry.Reward.Command || typeof entry.Reward.Command !== 'object') {
+    entry.Reward.Command = {}
+  }
+  entry.Reward.Command.Execute = [...commands, ...says]
+  const existing = entry.Reward.Command.Display != null ? String(entry.Reward.Command.Display) : ''
+  entry.Reward.Command.Display = displayWithClaimblocks(existing, claimblocks)
+}
+
 export function applyMilestoneRewardToEntry(entry: Record<string, unknown>, slot: AAMilestoneReward): void {
-  entry.Reward = aaRewardFromSlot(slot)
+  const lifted = liftClaimblocks(slot)
+  entry.Reward = aaRewardFromSlot(lifted)
   ensureRewardCommandDisplayFromCeCalls(entry)
+  appendClaimblocksReward(entry, lifted.claimblocks)
   appendLegendAlertExecute(entry)
 }
 
@@ -92,10 +120,12 @@ export function ensureRewardCommandDisplayFromCeCalls(entry: any): void {
   if (lines.length === 0) return
   const parts: string[] = []
   for (const line of lines) {
+    if (isSayExecuteLine(line) || claimblocksFromAcbLine(line) != null) continue
     const d = rewardDisplayFromCeExecuteLine(line)
     if (d == null) return
     parts.push(d)
   }
+  if (parts.length === 0) return
   cmd.Display = parts.join(' and ')
 }
 

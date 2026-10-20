@@ -22,10 +22,19 @@ describe('summarizeMilestoneSlot', () => {
     )
 
     expect(summary.experience).toBe(200)
+    expect(summary.claimblocks).toBeUndefined()
     expect(summary.items).toEqual(['netherite ingot ×2'])
     expect(summary.enchantments).toEqual(['Mending'])
     expect(summary.potions).toEqual([])
     expect(summary.otherCommands).toEqual(['acb PLAYER +500'])
     expect(summary.value).toBe(1680 + 1400)
+  })
+
+  it('keeps a claimblocks-only slot and does not price the blocks', () => {
+    const summary = summarizeMilestoneSlot('quarter', { claimblocks: 1000 }, itemsIndex)
+    expect(summary.isEmpty).toBe(false)
+    expect(summary.claimblocks).toBe(1000)
+    expect(summary.otherCommands).toEqual([])
+    expect(summary.value).toBeNull()
   })
 })

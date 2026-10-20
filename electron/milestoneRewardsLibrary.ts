@@ -8,6 +8,7 @@ import type {
   AAMilestoneReward,
   MilestoneRewardsLibraryEntry,
 } from './types'
+import { liftClaimblocks, milestoneRewardIsEmpty } from './shared/claimblocksReward'
 import { getDataDirectory } from './storage'
 import { resolveConfigPath } from './utils/configPathResolver'
 
@@ -91,19 +92,13 @@ function rewardFromBundledReward(reward: unknown): AAMilestoneReward | undefined
       }
     }
   }
-  if (out.experience === undefined && out.items === undefined && !out.command) {
-    return undefined
-  }
-  return out
+  const lifted = liftClaimblocks(out)
+  if (milestoneRewardIsEmpty(lifted)) return undefined
+  return lifted
 }
 
 function claimblocksReward(amount: number): AAMilestoneReward {
-  return {
-    command: {
-      execute: [`acb PLAYER +${amount}`],
-      display: `${amount} claimblocks`,
-    },
-  }
+  return { claimblocks: amount }
 }
 
 function entryAtKey(cat: Record<string, unknown>, key: string): unknown {
@@ -163,6 +158,12 @@ function isValidReward(row: unknown): row is AAMilestoneReward {
   if (r.experience !== undefined && (typeof r.experience !== 'number' || !Number.isFinite(r.experience))) {
     return false
   }
+  if (
+    r.claimblocks !== undefined &&
+    (typeof r.claimblocks !== 'number' || !Number.isInteger(r.claimblocks) || r.claimblocks < 0)
+  ) {
+    return false
+  }
   if (r.items !== undefined) {
     if (typeof r.items === 'string') {
       if (!r.items.trim()) return false
@@ -183,6 +184,7 @@ function sanitizeReward(raw: unknown): AAMilestoneReward | undefined {
   if (!isValidReward(raw)) return undefined
   const out: AAMilestoneReward = {}
   if (raw.experience !== undefined) out.experience = raw.experience
+  if (raw.claimblocks !== undefined) out.claimblocks = raw.claimblocks
   if (raw.items !== undefined) {
     if (typeof raw.items === 'string') {
       const s = raw.items.trim()
@@ -200,10 +202,9 @@ function sanitizeReward(raw: unknown): AAMilestoneReward | undefined {
       if (d) out.command.display = d
     }
   }
-  if (out.experience === undefined && out.items === undefined && !out.command) {
-    return undefined
-  }
-  return out
+  const lifted = liftClaimblocks(out)
+  if (milestoneRewardIsEmpty(lifted)) return undefined
+  return lifted
 }
 
 function sanitizeCategorySlots(raw: unknown): AAMilestoneCategorySlots {

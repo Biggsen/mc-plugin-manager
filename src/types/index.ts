@@ -536,6 +536,8 @@ export interface CrateLibraryDeleteResult {
 /** Reward payload for one AA milestone slot (maps to AdvancedAchievements `Reward`). */
 export interface AAMilestoneReward {
   experience?: number
+  /** Written at build time as `acb PLAYER +N` and `Display: N claimblocks`. */
+  claimblocks?: number
   /** AA format: `"diamond 8"` or `["diamond 8", "emerald 16"]`. */
   items?: string | string[]
   command?: { execute: string[]; display?: string }
