@@ -1,6 +1,18 @@
 const packager = require('electron-packager')
 const path = require('path')
 
+function formatBuildTime(date = new Date()) {
+  return date.toLocaleString('en-GB', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  })
+}
+
 async function packageApp() {
   const options = {
     dir: '.',
@@ -49,8 +61,10 @@ async function packageApp() {
   }
 
   try {
+    console.log(`Packaging started ${formatBuildTime()}`)
     const appPaths = await packager(options)
     console.log(`Electron app packaged to: ${appPaths.join(', ')}`)
+    console.log(`Packaging finished ${formatBuildTime()}`)
   } catch (error) {
     console.error('Error packaging Electron app:', error)
     process.exit(1)
