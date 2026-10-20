@@ -1,12 +1,9 @@
-import type { GeneratorVersionKey } from '../../types'
+import { sanitizeServerName } from '@shared/stringFormatters'
+import type { GeneratorVersionKey, OutputPathPreset } from '../../types'
+
+export type { OutputPathPreset }
 
 export const OUTPUT_PATH_PRESETS_KEY = 'mcpm.outputPathPresets.v1'
-
-export interface OutputPathPreset {
-  path: string
-  lastUsedAt: string
-  name?: string
-}
 
 /** Short label from the path when no custom preset name is set. */
 export function derivePresetNameFromPath(path: string): string {
@@ -42,7 +39,9 @@ export function loadOutputPathPresets(): OutputPathPreset[] {
           typeof item.path === 'string' &&
           item.path.trim().length > 0 &&
           typeof item.lastUsedAt === 'string' &&
-          (typeof item.name === 'undefined' || typeof item.name === 'string')
+          (typeof item.name === 'undefined' || typeof item.name === 'string') &&
+          (typeof item.propagateToPluginFolders === 'undefined' ||
+            typeof item.propagateToPluginFolders === 'boolean')
       )
       .sort((a, b) => Date.parse(b.lastUsedAt) - Date.parse(a.lastUsedAt))
   } catch {
@@ -52,6 +51,55 @@ export function loadOutputPathPresets(): OutputPathPreset[] {
 
 export function saveOutputPathPresets(presets: OutputPathPreset[]): void {
   window.localStorage.setItem(OUTPUT_PATH_PRESETS_KEY, JSON.stringify(presets))
+}
+
+function presetMatchesServer(preset: OutputPathPreset, serverName: string): boolean {
+  const haystack = `${preset.name ?? ''} ${preset.path}`.toLowerCase()
+  const name = serverName.trim().toLowerCase()
+  if (name.length >= 3 && haystack.includes(name)) return true
+  const slug = sanitizeServerName(serverName)
+  if (slug.length >= 3 && haystack.includes(slug)) return true
+  const token = name.split(/\s+/)[0] ?? ''
+  if (token.length >= 4 && haystack.includes(token)) return true
+  return false
+}
+
+/** Pull this server's folders out of the old global preset list. */
+export function claimOutputPathPresets(
+  serverName: string,
+  currentOutputDirectory: string | undefined,
+  globalPresets: OutputPathPreset[]
+): { claimed: OutputPathPreset[]; remaining: OutputPathPreset[] } {
+  const current = currentOutputDirectory?.trim() ?? ''
+  const claimed: OutputPathPreset[] = []
+  const remaining: OutputPathPreset[] = []
+  for (const preset of globalPresets) {
+    if (preset.path === current || presetMatchesServer(preset, serverName)) {
+      claimed.push(preset)
+    } else {
+      remaining.push(preset)
+    }
+  }
+  if (current && !claimed.some((preset) => preset.path === current)) {
+    claimed.push({ path: current, lastUsedAt: new Date().toISOString() })
+  }
+  claimed.sort((a, b) => Date.parse(b.lastUsedAt) - Date.parse(a.lastUsedAt))
+  return { claimed, remaining }
+}
+
+/** Claim matching presets and drop them from the global localStorage list. */
+export function takeClaimedOutputPathPresets(
+  serverName: string,
+  currentOutputDirectory: string | undefined
+): { claimed: OutputPathPreset[]; previousGlobal: OutputPathPreset[] } {
+  const previousGlobal = loadOutputPathPresets()
+  const { claimed, remaining } = claimOutputPathPresets(
+    serverName,
+    currentOutputDirectory,
+    previousGlobal
+  )
+  saveOutputPathPresets(remaining)
+  return { claimed, previousGlobal }
 }
 
 /** Server detail nav sections linked from build plugin dependency hints. */

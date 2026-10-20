@@ -12,11 +12,9 @@ import {
   BUILD_PLUGINS,
   PLUGIN_VERSION_KEY_BY_ID,
   getInitialPluginOptions,
-  loadOutputPathPresets,
-  saveOutputPathPresets,
   type BuildPluginId,
-  type OutputPathPreset,
 } from './buildScreenConstants'
+import { useServerBuildOutput } from './useServerBuildOutput'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import {
   CE_FILES,
@@ -41,13 +39,19 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     () => (server.build?.buildTarget === 'live' ? 'live' : 'next')
   )
   const [pluginOptions, setPluginOptions] = useState(getInitialPluginOptions)
-  const [outDir, setOutDir] = useState(server.build.outputDirectory || '')
-  const [propagateToPluginFolders, setPropagateToPluginFolders] = useState(
-    Boolean(server.build?.propagateToPluginFolders)
-  )
+  const output = useServerBuildOutput({ server, onServerUpdate })
+  const {
+    outDir,
+    propagateToPluginFolders,
+    savedOutputPaths,
+    selectOutputDirectory,
+    handleOpenOutputFolder,
+    openFolderError,
+    setOpenFolderError,
+    outputPresetsReady,
+  } = output
   const [buildNote, setBuildNote] = useState('')
   const [testBuild, setTestBuild] = useState(false)
-  const [savedOutputPaths, setSavedOutputPaths] = useState<OutputPathPreset[]>([])
   const [discordSrv, setDiscordSrv] = useState<DiscordSrvSettings>(() => {
     const fromTarget = server.discordSrvByTarget?.[buildTarget]
     return {
@@ -64,7 +68,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [pastBuilds, setPastBuilds] = useState<BuildListItem[]>([])
   const [validationError, setValidationError] = useState<string | null>(null)
   const [expandedPluginId, setExpandedPluginId] = useState<BuildPluginId | null>(null)
-  const [openFolderError, setOpenFolderError] = useState<string | null>(null)
   const [mcTebexSubdomain, setMcTebexSubdomain] = useState(
     () => server.build?.mcTebexSubdomain?.trim() || ''
   )
@@ -76,24 +79,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   )
   const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
   const [ceFileSelection, setCeFileSelection] = useState(initialCeFileSelection)
-
-  async function handleSelectOutputDir() {
-    const path = await window.electronAPI.showOutputDialog()
-    if (path) {
-      setOutDir(path)
-      upsertSavedOutputPath(path)
-    }
-  }
-
-  async function handleOpenOutputFolder() {
-    const path = outDir.trim()
-    if (!path) return
-    setOpenFolderError(null)
-    const res = await window.electronAPI.openPathInExplorer(path)
-    if (!res.success && res.error) {
-      setOpenFolderError(res.error)
-    }
-  }
 
   async function handleBuild() {
     setValidationError(null)
@@ -192,9 +177,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       )
 
       setBuildResult(result)
-      if (result.success) {
-        upsertSavedOutputPath(outDir)
-      }
 
       if (result.success && onServerUpdate) {
         const updated = await window.electronAPI.getServer(server.id)
@@ -218,10 +200,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   }
 
   useEffect(() => {
-    setOutDir(server.build?.outputDirectory || '')
-    setPropagateToPluginFolders(Boolean(server.build?.propagateToPluginFolders))
     setBuildTarget(server.build?.buildTarget === 'live' ? 'live' : 'next')
-  }, [server.id, server.build?.outputDirectory, server.build?.propagateToPluginFolders, server.build?.buildTarget])
+  }, [server.id, server.build?.buildTarget])
 
   useEffect(() => {
     const fromTarget = server.discordSrvByTarget?.[buildTarget]
@@ -242,14 +222,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setVoteSites(server.votingPlugin?.voteSites ?? [])
     setIncludeTestSite(Boolean(server.votingPlugin?.includeTestSite))
   }, [server.id, server.votingPlugin?.voteSites, server.votingPlugin?.includeTestSite])
-
-  useEffect(() => {
-    setOpenFolderError(null)
-  }, [outDir])
-
-  useEffect(() => {
-    setSavedOutputPaths(loadOutputPathPresets())
-  }, [])
 
   useEffect(() => {
     loadPastBuilds()
@@ -283,31 +255,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     },
     [server.id, onServerUpdate]
   )
-
-  function updateSavedOutputPaths(next: OutputPathPreset[]) {
-    setSavedOutputPaths(next)
-    saveOutputPathPresets(next)
-  }
-
-  function upsertSavedOutputPath(path: string, name?: string) {
-    const normalizedPath = path.trim()
-    if (!normalizedPath) return
-    const now = new Date().toISOString()
-    const existing = savedOutputPaths.find((preset) => preset.path === normalizedPath)
-    const trimmedName = name?.trim()
-    const resolvedName = trimmedName || existing?.name?.trim()
-    const deduped = savedOutputPaths.filter((preset) => preset.path !== normalizedPath)
-    const entry: OutputPathPreset = {
-      path: normalizedPath,
-      lastUsedAt: now,
-      ...(resolvedName ? { name: resolvedName } : {}),
-    }
-    updateSavedOutputPaths([entry, ...deduped])
-  }
-
-  function removeSavedOutputPath(path: string) {
-    updateSavedOutputPaths(savedOutputPaths.filter((preset) => preset.path !== path))
-  }
 
   const persistVotingPlugin = useCallback(
     async (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => {
@@ -354,9 +301,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     pluginOptions,
     setPluginOptions,
     outDir,
-    setOutDir,
     propagateToPluginFolders,
-    setPropagateToPluginFolders,
     buildNote,
     setBuildNote,
     testBuild,
@@ -374,6 +319,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setExpandedPluginId,
     openFolderError,
     setOpenFolderError,
+    outputPresetsReady,
     mcTebexSubdomain,
     setMcTebexSubdomain,
     voteSites,
@@ -385,12 +331,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     ceFileSelection,
     setCeFileSelection,
     getCeFileVersionLabel,
-    handleSelectOutputDir,
     handleOpenOutputFolder,
     handleBuild,
     persistDiscordSrv,
-    upsertSavedOutputPath,
-    removeSavedOutputPath,
+    selectOutputDirectory,
     getLastGeneratedVersionLabel,
     loadBuildReport,
   }

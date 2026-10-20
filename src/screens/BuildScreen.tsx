@@ -12,9 +12,11 @@ interface BuildScreenProps {
   onServerUpdate?: (server: ServerProfile) => void
   /** Jump to a server data section (Regions, Onboarding, etc.) from plugin dependency links. */
   onOpenSection?: (section: BuildDependencySection) => void
+  /** Open the Build settings page to add or rename output folders. */
+  onOpenBuildSettings?: () => void
 }
 
-export function BuildScreen({ server, onServerUpdate, onOpenSection }: BuildScreenProps) {
+export function BuildScreen({ server, onServerUpdate, onOpenSection, onOpenBuildSettings }: BuildScreenProps) {
   const build = useBuildScreen({ server, onServerUpdate })
 
   return (
@@ -48,7 +50,7 @@ export function BuildScreen({ server, onServerUpdate, onOpenSection }: BuildScre
         setCeFileSelection={build.setCeFileSelection}
         getCeFileVersionLabel={build.getCeFileVersionLabel}
       />
-      <BuildOutputPanel {...build} />
+      <BuildOutputPanel {...build} onOpenBuildSettings={onOpenBuildSettings} />
       <BuildReportPanel {...build} />
     </Stack>
   )

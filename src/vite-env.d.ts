@@ -115,6 +115,14 @@ interface ElectronAPI {
     serverId: string,
     payload: { libraryProfileId: string | null }
   ) => Promise<ServerProfile | null>
+  updateServerBuildOutput: (
+    serverId: string,
+    payload: {
+      outputDirectory?: string
+      propagateToPluginFolders?: boolean
+      outputPathPresets?: import('./types').OutputPathPreset[]
+    }
+  ) => Promise<ServerProfile | null>
   buildConfigs: (
     serverId: string,
     inputs: {

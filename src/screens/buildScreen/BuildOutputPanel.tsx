@@ -1,20 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
 import {
   Alert,
   Button,
   Checkbox,
   Group,
-  Select,
   Stack,
   Text,
   TextInput,
 } from '@mantine/core'
 import { IconFolderOpen } from '@tabler/icons-react'
-import {
-  BUILD_PLUGINS,
-  derivePresetNameFromPath,
-  getOutputPathPresetLabel,
-} from './buildScreenConstants'
+import { BUILD_PLUGINS } from './buildScreenConstants'
+import { OutputPathPresetSelect } from './OutputPathPresetSelect'
 import { PreviewChangesModal, previewPageSummary } from './PreviewChangesResult'
 import { usePreviewChanges } from './usePreviewChanges'
 import type { BuildScreenModel } from './useBuildScreen'
@@ -36,16 +31,13 @@ type OutputSlice = Pick<
   | 'guideBookSelection'
   | 'setGuideBookSelection'
   | 'outDir'
-  | 'setOutDir'
-  | 'handleSelectOutputDir'
   | 'handleOpenOutputFolder'
   | 'openFolderError'
   | 'setOpenFolderError'
   | 'savedOutputPaths'
-  | 'upsertSavedOutputPath'
-  | 'removeSavedOutputPath'
+  | 'selectOutputDirectory'
   | 'propagateToPluginFolders'
-  | 'setPropagateToPluginFolders'
+  | 'outputPresetsReady'
   | 'buildNote'
   | 'setBuildNote'
   | 'testBuild'
@@ -57,19 +49,19 @@ type OutputSlice = Pick<
   | 'buildResult'
 >
 
-export function BuildOutputPanel(props: OutputSlice) {
+export function BuildOutputPanel({
+  onOpenBuildSettings,
+  ...props
+}: OutputSlice & { onOpenBuildSettings?: () => void }) {
   const {
     outDir,
-    setOutDir,
-    handleSelectOutputDir,
     handleOpenOutputFolder,
     openFolderError,
     setOpenFolderError,
     savedOutputPaths,
-    upsertSavedOutputPath,
-    removeSavedOutputPath,
+    selectOutputDirectory,
     propagateToPluginFolders,
-    setPropagateToPluginFolders,
+    outputPresetsReady,
     buildNote,
     setBuildNote,
     testBuild,
@@ -116,136 +108,58 @@ export function BuildOutputPanel(props: OutputSlice) {
       ? previewPageSummary(preview.previewResult.plugins)
       : null
 
-  const [presetName, setPresetName] = useState('')
-
-  const savedPathOptions = useMemo(
-    () =>
-      savedOutputPaths.map((preset) => ({
-        value: preset.path,
-        label: getOutputPathPresetLabel(preset),
-      })),
-    [savedOutputPaths]
-  )
-
-  useEffect(() => {
-    const match = savedOutputPaths.find((preset) => preset.path === outDir)
-    if (match) {
-      setPresetName(match.name?.trim() || derivePresetNameFromPath(match.path))
-      return
-    }
-    if (outDir.trim()) {
-      setPresetName(derivePresetNameFromPath(outDir))
-      return
-    }
-    setPresetName('')
-  }, [outDir, savedOutputPaths])
-
   return (
     <>
       <Stack gap="xs">
         <Text size="sm" fw={600}>
-          Output Directory <Text component="span" c="red">*</Text>
+          Output directory <Text component="span" c="red">*</Text>
         </Text>
-        <Group gap="sm">
-          <TextInput
-            value={outDir}
-            onChange={(e) => setOutDir(e.currentTarget.value)}
-            placeholder="Select output directory..."
-            readOnly
-            flex={1}
-          />
-          <Button variant="default" onClick={() => void handleSelectOutputDir()}>
-            Browse...
-          </Button>
-          <Button
-            variant="default"
-            leftSection={<IconFolderOpen size={16} />}
-            onClick={() => void handleOpenOutputFolder()}
-            disabled={!outDir.trim()}
-          >
-            Open folder
-          </Button>
-        </Group>
+        {!outputPresetsReady && savedOutputPaths.length === 0 ? (
+          <Text size="sm" c="dimmed">
+            Loading output folders...
+          </Text>
+        ) : savedOutputPaths.length === 0 ? (
+          <Group gap="sm">
+            <Text size="sm" c="dimmed">
+              No output folders are saved for this server.
+            </Text>
+            {onOpenBuildSettings && (
+              <Button variant="default" onClick={onOpenBuildSettings}>
+                Open Build settings
+              </Button>
+            )}
+          </Group>
+        ) : (
+          <Group gap="sm" align="flex-end">
+            <OutputPathPresetSelect
+              showLabel={false}
+              presets={savedOutputPaths}
+              value={outDir}
+              onChange={(path) => void selectOutputDirectory(path)}
+              placeholder="Select an output folder..."
+              flex={1}
+              disabled={!outputPresetsReady}
+            />
+            <Button
+              variant="default"
+              leftSection={<IconFolderOpen size={16} />}
+              onClick={() => void handleOpenOutputFolder()}
+              disabled={!outDir.trim()}
+            >
+              Open folder
+            </Button>
+          </Group>
+        )}
+        {outDir.trim() && savedOutputPaths.length > 0 && (
+          <Text size="xs" c="dimmed" lineClamp={1}>
+            {outDir}
+          </Text>
+        )}
         {openFolderError && (
           <Alert color="red" title="Could not open folder" onClose={() => setOpenFolderError(null)} withCloseButton>
             {openFolderError}
           </Alert>
         )}
-        <Select
-          label="Saved paths"
-          placeholder="Select a saved output path..."
-          value={savedOutputPaths.some((preset) => preset.path === outDir) ? outDir : null}
-          data={savedPathOptions}
-          onChange={(value) => {
-            if (!value) return
-            setOutDir(value)
-            upsertSavedOutputPath(value)
-          }}
-          clearable
-          searchable
-          filter={({ options, search }) => {
-            const query = search.trim().toLowerCase()
-            if (!query) return options
-            return options.filter((option) => {
-              if (!('value' in option)) return false
-              const preset = savedOutputPaths.find((item) => item.path === option.value)
-              const haystack = [
-                option.label,
-                preset?.path,
-                preset?.name,
-              ]
-                .filter(Boolean)
-                .join(' ')
-                .toLowerCase()
-              return haystack.includes(query)
-            })
-          }}
-          renderOption={({ option }) => {
-            const preset = savedOutputPaths.find((item) => item.path === option.value)
-            return (
-              <Stack gap={0} py={2}>
-                <Text size="sm" fw={500} lineClamp={1}>
-                  {option.label}
-                </Text>
-                {preset && (
-                  <Text size="xs" c="dimmed" lineClamp={1}>
-                    {preset.path}
-                  </Text>
-                )}
-              </Stack>
-            )
-          }}
-        />
-        <Group gap="sm" align="end">
-          <TextInput
-            label="Preset name"
-            description="Shown in the saved paths list instead of the full path."
-            placeholder="e.g. Teledosi · live workspace"
-            value={presetName}
-            onChange={(e) => setPresetName(e.currentTarget.value)}
-            flex={1}
-          />
-          <Button
-            variant="default"
-            onClick={() => upsertSavedOutputPath(outDir, presetName)}
-            disabled={!outDir.trim()}
-          >
-            Save current
-          </Button>
-          <Button
-            variant="subtle"
-            color="red"
-            onClick={() => removeSavedOutputPath(outDir)}
-            disabled={!savedOutputPaths.some((preset) => preset.path === outDir)}
-          >
-            Remove
-          </Button>
-        </Group>
-        <Checkbox
-          label="Propagate to plugin folders"
-          checked={propagateToPluginFolders}
-          onChange={(e) => setPropagateToPluginFolders(e.currentTarget.checked)}
-        />
         <Text size="xs" c="dimmed">
           {propagateToPluginFolders
             ? 'Files will be written to plugin subfolders under the output directory (e.g. output/AdvancedAchievements/config.yml).'

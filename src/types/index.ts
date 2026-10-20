@@ -36,6 +36,16 @@ export type GeneratorVersionKey =
 
 export type BuildTarget = 'next' | 'live'
 
+/** Named output folder saved for one server. */
+export interface OutputPathPreset {
+  path: string
+  /** Shown in the saved paths list instead of the full path. */
+  name?: string
+  lastUsedAt: string
+  /** When omitted, the server's current propagate setting is used. */
+  propagateToPluginFolders?: boolean
+}
+
 export interface VotingPluginVoteSite {
   /** VoteSites.yml key (internal identifier; no spaces or dots). */
   siteId: string
@@ -84,6 +94,8 @@ export interface ServerProfile {
     lastBuildId?: string
     buildTarget?: BuildTarget
     outputDirectory?: string
+    /** Folders this server can build into. Absent means the old global list has not been claimed yet. */
+    outputPathPresets?: OutputPathPreset[]
     loreBooksOutputDirectory?: string
     propagateToPluginFolders?: boolean
     /** MyCommand Tebex store subdomain (left side of `.tebex.io`). */

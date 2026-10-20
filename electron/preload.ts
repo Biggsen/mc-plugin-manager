@@ -30,6 +30,7 @@ import type {
   AAMilestoneCategoryKey,
   AAMilestoneCategorySlots,
   CeRewardCatalogEntry,
+  OutputPathPreset,
 } from './types'
 
 // Define the IPC API interface
@@ -141,6 +142,14 @@ export interface ElectronAPI {
   updateServerMilestoneRewards: (
     serverId: string,
     payload: { libraryProfileId: string | null }
+  ) => Promise<ServerProfile | null>
+  updateServerBuildOutput: (
+    serverId: string,
+    payload: {
+      outputDirectory?: string
+      propagateToPluginFolders?: boolean
+      outputPathPresets?: OutputPathPreset[]
+    }
   ) => Promise<ServerProfile | null>
 
   // Build
@@ -291,6 +300,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('delete-milestone-rewards-profile', id),
   updateServerMilestoneRewards: (serverId: string, payload: { libraryProfileId: string | null }) =>
     ipcRenderer.invoke('update-server-milestone-rewards', serverId, payload),
+  updateServerBuildOutput: (
+    serverId: string,
+    payload: {
+      outputDirectory?: string
+      propagateToPluginFolders?: boolean
+      outputPathPresets?: OutputPathPreset[]
+    }
+  ) => ipcRenderer.invoke('update-server-build-output', serverId, payload),
   buildConfigs: (
     serverId: string,
     inputs: {

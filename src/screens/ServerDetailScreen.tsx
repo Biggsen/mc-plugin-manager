@@ -23,6 +23,7 @@ import {
   IconListCheck,
   IconPackage,
   IconTrophy,
+  IconAdjustments,
 } from '@tabler/icons-react'
 import type { ServerProfile } from '../types'
 import { computeRegionDisplayStats } from '../utils/regionStats'
@@ -30,6 +31,7 @@ import { formatStructureTypeLabel } from '@shared/stringFormatters'
 import { ImportScreen } from './ImportScreen'
 import { OnboardingScreen } from './OnboardingScreen'
 import { BuildScreen } from './BuildScreen'
+import { BuildSettingsScreen } from './buildScreen/BuildSettingsScreen'
 import { RegionsScreen } from './RegionsScreen'
 import { LoreBooksScreen } from './LoreBooksScreen'
 import { DropTablesScreen } from './DropTablesScreen'
@@ -44,6 +46,7 @@ type SectionValue =
   | 'crates'
   | 'milestoneRewards'
   | 'onboarding'
+  | 'buildSettings'
   | 'build'
   | 'loreBooks'
 
@@ -83,7 +86,7 @@ export function ServerDetailScreen({
 
   // Reload profile when opening Build so fields (e.g. DiscordSRV) match disk after tab unmount.
   useEffect(() => {
-    if (activeSection !== 'build') return
+    if (activeSection !== 'build' && activeSection !== 'buildSettings') return
     let cancelled = false
     ;(async () => {
       try {
@@ -209,6 +212,7 @@ export function ServerDetailScreen({
     { value: 'crates', label: 'Crates', icon: <IconPackage size={18} /> },
     { value: 'milestoneRewards', label: 'Milestone rewards', icon: <IconTrophy size={18} /> },
     { value: 'onboarding', label: 'Onboarding', icon: <IconUser size={18} /> },
+    { value: 'buildSettings', label: 'Build settings', icon: <IconAdjustments size={18} /> },
     { value: 'build', label: 'Build', icon: <IconHammer size={18} /> },
     { value: 'loreBooks', label: 'Lore Books', icon: <IconBook size={18} /> },
   ]
@@ -272,6 +276,7 @@ export function ServerDetailScreen({
             {activeSection === 'crates' && 'Crates'}
             {activeSection === 'milestoneRewards' && 'Milestone rewards'}
             {activeSection === 'onboarding' && 'Onboarding Config'}
+            {activeSection === 'buildSettings' && 'Build settings'}
             {activeSection === 'build' && 'Build Config'}
             {activeSection === 'loreBooks' && 'Export Lore Books'}
           </Title>
@@ -357,11 +362,15 @@ export function ServerDetailScreen({
         {activeSection === 'onboarding' && (
           <OnboardingScreen server={server} onServerUpdate={handleServerUpdate} />
         )}
+        {activeSection === 'buildSettings' && (
+          <BuildSettingsScreen server={server} onServerUpdate={handleServerUpdate} />
+        )}
         {activeSection === 'build' && (
           <BuildScreen
             server={server}
             onServerUpdate={handleServerUpdate}
             onOpenSection={setActiveSection}
+            onOpenBuildSettings={() => setActiveSection('buildSettings')}
           />
         )}
         {activeSection === 'loreBooks' && (

@@ -13,8 +13,35 @@ import type {
   DiscordSrvSettings,
   BuildTarget,
   VotingPluginVoteSite,
+  OutputPathPreset,
 } from '../../types'
 const { voteSiteKeyFromServiceSite } = require('../../voteSitesGenerator')
+
+function normalizeOutputPathPresets(raw: OutputPathPreset[]): OutputPathPreset[] {
+  const seen = new Set<string>()
+  const presets: OutputPathPreset[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const path = typeof item.path === 'string' ? item.path.trim() : ''
+    if (!path || seen.has(path)) continue
+    seen.add(path)
+    const name = typeof item.name === 'string' ? item.name.trim() : ''
+    const lastUsedAt =
+      typeof item.lastUsedAt === 'string' && item.lastUsedAt.trim()
+        ? item.lastUsedAt
+        : new Date().toISOString()
+    const propagateToPluginFolders =
+      typeof item.propagateToPluginFolders === 'boolean' ? item.propagateToPluginFolders : undefined
+    presets.push({
+      path,
+      lastUsedAt,
+      ...(name ? { name } : {}),
+      ...(propagateToPluginFolders !== undefined ? { propagateToPluginFolders } : {}),
+    })
+  }
+  presets.sort((a, b) => Date.parse(b.lastUsedAt) - Date.parse(a.lastUsedAt))
+  return presets
+}
 
 export function registerServerHandlers(): void {
   ipcMain.handle('list-servers', async (_event: unknown) => {
@@ -250,6 +277,34 @@ export function registerServerHandlers(): void {
       const id = payload?.libraryProfileId
       profile.milestoneRewards = {
         libraryProfileId: typeof id === 'string' && id.trim().length > 0 ? id.trim() : null,
+      }
+      saveServerProfile(profile)
+      return profile
+    }
+  )
+
+  ipcMain.handle(
+    'update-server-build-output',
+    async (
+      _event: unknown,
+      serverId: string,
+      payload: {
+        outputDirectory?: string
+        propagateToPluginFolders?: boolean
+        outputPathPresets?: OutputPathPreset[]
+      }
+    ): Promise<ServerProfile | null> => {
+      const profile = loadServerProfile(serverId)
+      if (!profile) return null
+      if (!profile.build) profile.build = {}
+      if (typeof payload?.outputDirectory === 'string') {
+        profile.build.outputDirectory = payload.outputDirectory.trim()
+      }
+      if (typeof payload?.propagateToPluginFolders === 'boolean') {
+        profile.build.propagateToPluginFolders = payload.propagateToPluginFolders
+      }
+      if (Array.isArray(payload?.outputPathPresets)) {
+        profile.build.outputPathPresets = normalizeOutputPathPresets(payload.outputPathPresets)
       }
       saveServerProfile(profile)
       return profile
