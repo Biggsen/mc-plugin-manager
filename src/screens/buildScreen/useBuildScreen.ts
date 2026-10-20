@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import type {
   ServerProfile,
   BuildResult,
@@ -30,8 +30,6 @@ import {
   initialGuideBookSelection,
   type GuideBookFilename,
 } from './guideBookCatalog'
-import { applyPreviewToSelection } from './previewSelection'
-import type { PreviewChangesResult } from '../../types'
 
 export interface UseBuildScreenOptions {
   server: ServerProfile
@@ -61,11 +59,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     }
   })
   const [isBuilding, setIsBuilding] = useState(false)
-  const [isPreviewing, setIsPreviewing] = useState(false)
-  const [ignoreTrailingWhitespace, setIgnoreTrailingWhitespace] = useState(true)
-  const [previewResult, setPreviewResult] = useState<PreviewChangesResult | null>(null)
-  const previewRequest = useRef(0)
-  const [previewError, setPreviewError] = useState<string | null>(null)
   const [buildResult, setBuildResult] = useState<BuildResult | null>(null)
   const [buildReport, setBuildReport] = useState<BuildReport | null>(null)
   const [pastBuilds, setPastBuilds] = useState<BuildListItem[]>([])
@@ -100,71 +93,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     if (!res.success && res.error) {
       setOpenFolderError(res.error)
     }
-  }
-
-  async function handlePreview(options?: { ignoreTrailingWhitespace?: boolean; keepPrevious?: boolean }) {
-    const ignore = options?.ignoreTrailingWhitespace ?? ignoreTrailingWhitespace
-    setPreviewError(null)
-    if (!options?.keepPrevious) setPreviewResult(null)
-    if (!outDir || outDir.trim().length === 0) {
-      setValidationError('Please select an output directory')
-      return
-    }
-    const requestId = ++previewRequest.current
-    setValidationError(null)
-    setIsPreviewing(true)
-    try {
-      const result = await window.electronAPI.previewBuildChanges(server.id, {
-        outDir,
-        propagateToPluginFolders,
-        buildTarget,
-        discordSrv: {
-          botToken: discordSrv.botToken ?? '',
-          globalChannelId: discordSrv.globalChannelId ?? '',
-          statusChannelId: discordSrv.statusChannelId ?? '',
-          consoleChannelId: discordSrv.consoleChannelId ?? '',
-          discordInviteUrl: discordSrv.discordInviteUrl ?? '',
-        },
-        mcTebexSubdomain: mcTebexSubdomain.trim(),
-        voteSites,
-        includeTestSite,
-        ignoreTrailingWhitespace: ignore,
-      })
-      if (requestId !== previewRequest.current) return
-      if (!result.success) {
-        setPreviewError(result.error || 'Preview failed')
-        return
-      }
-      setPreviewResult(result)
-    } catch (error: unknown) {
-      if (requestId !== previewRequest.current) return
-      const message = error instanceof Error ? error.message : 'Preview failed'
-      setPreviewError(message)
-    } finally {
-      if (requestId === previewRequest.current) setIsPreviewing(false)
-    }
-  }
-
-  function handleIgnoreTrailingWhitespaceChange(checked: boolean) {
-    setIgnoreTrailingWhitespace(checked)
-    void handlePreview({ ignoreTrailingWhitespace: checked, keepPrevious: true })
-  }
-
-  function selectPreviewChanges() {
-    if (!previewResult?.success || !previewResult.plugins) return
-    const next = applyPreviewToSelection(
-      {
-        plugins: pluginOptions,
-        ceFiles: ceFileSelection,
-        guideBooks: guideBookSelection,
-      },
-      previewResult.plugins,
-      CE_FILES.map((file) => file.id),
-      GUIDE_BOOKS.map((book) => book.filename)
-    )
-    setPluginOptions(next.plugins as typeof pluginOptions)
-    setCeFileSelection(next.ceFiles as typeof ceFileSelection)
-    setGuideBookSelection(next.guideBooks as typeof guideBookSelection)
   }
 
   async function handleBuild() {
@@ -266,8 +194,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       setBuildResult(result)
       if (result.success) {
         upsertSavedOutputPath(outDir)
-        setPreviewResult(null)
-        setPreviewError(null)
       }
 
       if (result.success && onServerUpdate) {
@@ -322,11 +248,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   }, [outDir])
 
   useEffect(() => {
-    setPreviewResult(null)
-    setPreviewError(null)
-  }, [server.id, outDir, propagateToPluginFolders, buildTarget])
-
-  useEffect(() => {
     setSavedOutputPaths(loadOutputPathPresets())
   }, [])
 
@@ -352,13 +273,16 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     }
   }
 
-  async function persistDiscordSrv(target: BuildTarget, next: DiscordSrvSettings) {
-    await window.electronAPI.setDiscordSrvSettings(server.id, target, next)
-    if (onServerUpdate) {
-      const updated = await window.electronAPI.getServer(server.id)
-      if (updated) onServerUpdate(updated)
-    }
-  }
+  const persistDiscordSrv = useCallback(
+    async (target: BuildTarget, next: DiscordSrvSettings) => {
+      await window.electronAPI.setDiscordSrvSettings(server.id, target, next)
+      if (onServerUpdate) {
+        const updated = await window.electronAPI.getServer(server.id)
+        if (updated) onServerUpdate(updated)
+      }
+    },
+    [server.id, onServerUpdate]
+  )
 
   function updateSavedOutputPaths(next: OutputPathPreset[]) {
     setSavedOutputPaths(next)
@@ -385,34 +309,43 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     updateSavedOutputPaths(savedOutputPaths.filter((preset) => preset.path !== path))
   }
 
-  async function persistVotingPlugin(config: {
-    voteSites: VotingPluginVoteSite[]
-    includeTestSite: boolean
-  }) {
-    const updated = await window.electronAPI.updateServerVotingPlugin(server.id, config)
-    if (updated) {
-      setVoteSites(updated.votingPlugin?.voteSites ?? [])
-      setIncludeTestSite(Boolean(updated.votingPlugin?.includeTestSite))
-      if (onServerUpdate) onServerUpdate(updated)
-    }
-  }
+  const persistVotingPlugin = useCallback(
+    async (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => {
+      const updated = await window.electronAPI.updateServerVotingPlugin(server.id, config)
+      if (updated) {
+        setVoteSites(updated.votingPlugin?.voteSites ?? [])
+        setIncludeTestSite(Boolean(updated.votingPlugin?.includeTestSite))
+        if (onServerUpdate) onServerUpdate(updated)
+      }
+    },
+    [server.id, onServerUpdate]
+  )
 
-  function getGuideBookVersionLabel(filename: GuideBookFilename): string {
-    return guideBookVersionLabel(
-      server.guideBookVersions?.[filename],
-      server.generatorVersions?.bookgui
-    )
-  }
+  const getGuideBookVersionLabel = useCallback(
+    (filename: GuideBookFilename): string => {
+      return guideBookVersionLabel(
+        server.guideBookVersions?.[filename],
+        server.generatorVersions?.bookgui
+      )
+    },
+    [server.guideBookVersions, server.generatorVersions?.bookgui]
+  )
 
-  function getCeFileVersionLabel(id: CeFileId): string {
-    return ceFileVersionLabel(server.ceFileVersions?.[id], server.generatorVersions?.ce)
-  }
+  const getCeFileVersionLabel = useCallback(
+    (id: CeFileId): string => {
+      return ceFileVersionLabel(server.ceFileVersions?.[id], server.generatorVersions?.ce)
+    },
+    [server.ceFileVersions, server.generatorVersions?.ce]
+  )
 
-  function getLastGeneratedVersionLabel(id: BuildPluginId): string {
-    const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
-    const version = server.generatorVersions?.[versionKey]
-    return Number.isFinite(version) ? `v${version}` : 'not generated yet'
-  }
+  const getLastGeneratedVersionLabel = useCallback(
+    (id: BuildPluginId): string => {
+      const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
+      const version = server.generatorVersions?.[versionKey]
+      return Number.isFinite(version) ? `v${version}` : 'not generated yet'
+    },
+    [server.generatorVersions]
+  )
 
   return {
     server,
@@ -432,11 +365,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     discordSrv,
     setDiscordSrv,
     isBuilding,
-    isPreviewing,
-    ignoreTrailingWhitespace,
-    handleIgnoreTrailingWhitespaceChange,
-    previewResult,
-    previewError,
     buildResult,
     buildReport,
     pastBuilds,
@@ -459,8 +387,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     getCeFileVersionLabel,
     handleSelectOutputDir,
     handleOpenOutputFolder,
-    handlePreview,
-    selectPreviewChanges,
     handleBuild,
     persistDiscordSrv,
     upsertSavedOutputPath,

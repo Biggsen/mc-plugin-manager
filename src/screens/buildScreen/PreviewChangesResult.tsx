@@ -1,10 +1,76 @@
-import { useState } from 'react'
-import { Alert, Button, Checkbox, Collapse, Group, List, ScrollArea, Stack, Text } from '@mantine/core'
+import { memo, useEffect, useRef, useState } from 'react'
+import { Alert, Button, Checkbox, Collapse, Group, List, Modal, ScrollArea, Stack, Text } from '@mantine/core'
 import { SplitDiffView } from '../../components/SplitDiffView'
 import type { PreviewFileChange, PreviewPluginResult } from '../../types'
 
-function PreviewFileRow({ file }: { file: PreviewFileChange }) {
+export type PreviewFileDiffLoader = (
+  relativePath: string
+) => Promise<{ unifiedDiff?: string; error?: string }>
+
+export function previewPageSummary(plugins: PreviewPluginResult[]): {
+  color: 'yellow' | 'blue' | 'green'
+  text: string
+} {
+  const changed = plugins.filter((plugin) => plugin.status === 'changed')
+  const fileCount = changed.reduce((count, plugin) => count + plugin.files.length, 0)
+  const errors = plugins.filter((plugin) => plugin.status === 'error').length
+  if (fileCount > 0) {
+    const files = fileCount === 1 ? '1 file differs' : `${fileCount} files differ`
+    const extra = errors > 0 ? ` ${errors === 1 ? '1 plugin' : `${errors} plugins`} could not be previewed.` : ''
+    return { color: 'yellow', text: `${files} from a full build.${extra}` }
+  }
+  if (errors === plugins.length && plugins.length > 0) {
+    return { color: 'blue', text: 'None of the plugins could be previewed.' }
+  }
+  if (errors > 0) {
+    return { color: 'blue', text: 'No file differences were found. Some plugins could not be previewed.' }
+  }
+  return { color: 'green', text: 'The output folder already matches a full build.' }
+}
+
+const PreviewFileRow = memo(function PreviewFileRow({
+  file,
+  onLoadDiff,
+}: {
+  file: PreviewFileChange
+  onLoadDiff: PreviewFileDiffLoader
+}) {
   const [open, setOpen] = useState(false)
+  const [patch, setPatch] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const loadingRef = useRef(false)
+  const alive = useRef(true)
+
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
+
+  async function toggle() {
+    const next = !open
+    setOpen(next)
+    if (!next || patch != null || loadingRef.current) return
+    loadingRef.current = true
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await onLoadDiff(file.relativePath)
+      if (!alive.current) return
+      if (result.unifiedDiff) setPatch(result.unifiedDiff)
+      else setError(result.error || 'Could not load the diff')
+    } catch (caught: unknown) {
+      if (!alive.current) return
+      const message = caught instanceof Error ? caught.message : 'Could not load the diff'
+      setError(message)
+    } finally {
+      loadingRef.current = false
+      if (alive.current) setLoading(false)
+    }
+  }
+
   return (
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap" align="flex-start">
@@ -23,14 +89,14 @@ function PreviewFileRow({ file }: { file: PreviewFileChange }) {
             </Text>
           )}
         </Text>
-        {file.unifiedDiff && (
-          <Button variant="subtle" size="compact-xs" onClick={() => setOpen((value) => !value)}>
+        {!file.binary && (
+          <Button variant="subtle" size="compact-xs" onClick={() => void toggle()}>
             {open ? 'Hide details' : 'More details'}
           </Button>
         )}
       </Group>
-      {file.unifiedDiff && (
-        <Collapse in={open}>
+      {!file.binary && (
+        <Collapse in={open} keepMounted={false}>
           <Stack gap={4}>
             <Group grow>
               <Text size="xs" c="dimmed">
@@ -40,29 +106,43 @@ function PreviewFileRow({ file }: { file: PreviewFileChange }) {
                 Build would write
               </Text>
             </Group>
-            <ScrollArea.Autosize mah={320} type="auto" offsetScrollbars>
-              <SplitDiffView patch={file.unifiedDiff} />
-            </ScrollArea.Autosize>
+            {loading && (
+              <Text size="xs" c="dimmed">
+                Loading diff…
+              </Text>
+            )}
+            {error && (
+              <Text size="xs" c="red">
+                {error}
+              </Text>
+            )}
+            {patch && (
+              <ScrollArea.Autosize mah={320} type="auto" offsetScrollbars>
+                <SplitDiffView patch={patch} />
+              </ScrollArea.Autosize>
+            )}
           </Stack>
         </Collapse>
       )}
     </Stack>
   )
-}
+})
 
 interface PreviewChangesResultProps {
   plugins: PreviewPluginResult[]
   pluginLabels: Record<string, string>
   onSelectChanged: () => void
+  onLoadDiff: PreviewFileDiffLoader
   ignoreTrailingWhitespace: boolean
   ignoreTrailingWhitespaceDisabled?: boolean
   onIgnoreTrailingWhitespaceChange: (checked: boolean) => void
 }
 
-export function PreviewChangesResultView({
+export const PreviewChangesResultView = memo(function PreviewChangesResultView({
   plugins,
   pluginLabels,
   onSelectChanged,
+  onLoadDiff,
   ignoreTrailingWhitespace,
   ignoreTrailingWhitespaceDisabled,
   onIgnoreTrailingWhitespaceChange,
@@ -101,14 +181,14 @@ export function PreviewChangesResultView({
             </Text>
             <Stack gap={6}>
               {plugin.files.map((file) => (
-                <PreviewFileRow key={file.relativePath} file={file} />
+                <PreviewFileRow key={file.relativePath} file={file} onLoadDiff={onLoadDiff} />
               ))}
             </Stack>
           </Stack>
         ))}
         {changed.length > 0 && (
           <Button variant="default" onClick={onSelectChanged}>
-            Select changed
+            Select changed and close
           </Button>
         )}
         {errors.length > 0 && (
@@ -134,4 +214,23 @@ export function PreviewChangesResultView({
       </Stack>
     </Alert>
   )
+})
+
+interface PreviewChangesModalProps extends PreviewChangesResultProps {
+  opened: boolean
+  previewId: string
+  onClose: () => void
 }
+
+export const PreviewChangesModal = memo(function PreviewChangesModal({
+  opened,
+  previewId,
+  onClose,
+  ...rest
+}: PreviewChangesModalProps) {
+  return (
+    <Modal opened={opened} onClose={onClose} title="Preview changes" size="xl">
+      <PreviewChangesResultView key={previewId} {...rest} />
+    </Modal>
+  )
+})

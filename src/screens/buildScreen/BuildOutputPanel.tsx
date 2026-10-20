@@ -15,11 +15,26 @@ import {
   derivePresetNameFromPath,
   getOutputPathPresetLabel,
 } from './buildScreenConstants'
-import { PreviewChangesResultView } from './PreviewChangesResult'
+import { PreviewChangesModal, previewPageSummary } from './PreviewChangesResult'
+import { usePreviewChanges } from './usePreviewChanges'
 import type { BuildScreenModel } from './useBuildScreen'
+
+const PLUGIN_LABELS = Object.fromEntries(BUILD_PLUGINS.map((plugin) => [plugin.id, plugin.label]))
 
 type OutputSlice = Pick<
   BuildScreenModel,
+  | 'server'
+  | 'buildTarget'
+  | 'discordSrv'
+  | 'mcTebexSubdomain'
+  | 'voteSites'
+  | 'includeTestSite'
+  | 'pluginOptions'
+  | 'setPluginOptions'
+  | 'ceFileSelection'
+  | 'setCeFileSelection'
+  | 'guideBookSelection'
+  | 'setGuideBookSelection'
   | 'outDir'
   | 'setOutDir'
   | 'handleSelectOutputDir'
@@ -38,13 +53,6 @@ type OutputSlice = Pick<
   | 'validationError'
   | 'setValidationError'
   | 'isBuilding'
-  | 'isPreviewing'
-  | 'ignoreTrailingWhitespace'
-  | 'handleIgnoreTrailingWhitespaceChange'
-  | 'previewResult'
-  | 'previewError'
-  | 'handlePreview'
-  | 'selectPreviewChanges'
   | 'handleBuild'
   | 'buildResult'
 >
@@ -69,16 +77,44 @@ export function BuildOutputPanel(props: OutputSlice) {
     validationError,
     setValidationError,
     isBuilding,
-    isPreviewing,
-    ignoreTrailingWhitespace,
-    handleIgnoreTrailingWhitespaceChange,
-    previewResult,
-    previewError,
-    handlePreview,
-    selectPreviewChanges,
     handleBuild,
     buildResult,
+    server,
+    buildTarget,
+    discordSrv,
+    mcTebexSubdomain,
+    voteSites,
+    includeTestSite,
+    pluginOptions,
+    setPluginOptions,
+    ceFileSelection,
+    setCeFileSelection,
+    guideBookSelection,
+    setGuideBookSelection,
   } = props
+
+  const preview = usePreviewChanges({
+    serverId: server.id,
+    outDir,
+    propagateToPluginFolders,
+    buildTarget,
+    discordSrv,
+    mcTebexSubdomain,
+    voteSites,
+    includeTestSite,
+    pluginOptions,
+    setPluginOptions,
+    ceFileSelection,
+    setCeFileSelection,
+    guideBookSelection,
+    setGuideBookSelection,
+    buildResult,
+    setValidationError,
+  })
+  const previewSummary =
+    preview.previewResult?.success && preview.previewResult.plugins
+      ? previewPageSummary(preview.previewResult.plugins)
+      : null
 
   const [presetName, setPresetName] = useState('')
 
@@ -253,8 +289,8 @@ export function BuildOutputPanel(props: OutputSlice) {
       <Group>
         <Button
           variant="default"
-          onClick={() => void handlePreview()}
-          loading={isPreviewing}
+          onClick={() => void preview.handlePreview()}
+          loading={preview.isPreviewing}
           disabled={!outDir.trim() || isBuilding}
         >
           Preview changes
@@ -262,26 +298,41 @@ export function BuildOutputPanel(props: OutputSlice) {
         <Button
           onClick={() => void handleBuild()}
           loading={isBuilding}
-          disabled={isPreviewing || (!testBuild && !buildNote.trim())}
+          disabled={preview.isPreviewing || (!testBuild && !buildNote.trim())}
         >
           Build Configs
         </Button>
       </Group>
 
-      {previewError && (
+      {preview.previewError && (
         <Alert color="red" title="Preview failed">
-          <Text size="sm">{previewError}</Text>
+          <Text size="sm">{preview.previewError}</Text>
         </Alert>
       )}
 
-      {previewResult?.success && previewResult.plugins && (
-        <PreviewChangesResultView
-          plugins={previewResult.plugins}
-          pluginLabels={Object.fromEntries(BUILD_PLUGINS.map((plugin) => [plugin.id, plugin.label]))}
-          onSelectChanged={selectPreviewChanges}
-          ignoreTrailingWhitespace={ignoreTrailingWhitespace}
-          ignoreTrailingWhitespaceDisabled={isPreviewing}
-          onIgnoreTrailingWhitespaceChange={handleIgnoreTrailingWhitespaceChange}
+      {previewSummary && (
+        <Alert color={previewSummary.color} title="Preview">
+          <Group justify="space-between" align="center" wrap="nowrap">
+            <Text size="sm">{previewSummary.text}</Text>
+            <Button variant="subtle" size="compact-sm" onClick={preview.openPreview}>
+              View changes
+            </Button>
+          </Group>
+        </Alert>
+      )}
+
+      {preview.previewResult?.success && preview.previewResult.plugins && preview.previewResult.previewId && (
+        <PreviewChangesModal
+          opened={preview.opened}
+          previewId={preview.previewResult.previewId}
+          onClose={preview.closePreview}
+          plugins={preview.previewResult.plugins}
+          pluginLabels={PLUGIN_LABELS}
+          onSelectChanged={preview.selectPreviewChanges}
+          onLoadDiff={preview.loadFileDiff}
+          ignoreTrailingWhitespace={preview.ignoreTrailingWhitespace}
+          ignoreTrailingWhitespaceDisabled={preview.isPreviewing}
+          onIgnoreTrailingWhitespaceChange={preview.handleIgnoreTrailingWhitespaceChange}
         />
       )}
 

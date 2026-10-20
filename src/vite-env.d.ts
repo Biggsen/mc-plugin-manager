@@ -148,6 +148,11 @@ interface ElectronAPI {
     serverId: string,
     inputs: import('./types').PreviewBuildInputs
   ) => Promise<import('./types').PreviewChangesResult>
+  previewBuildFileDiff: (
+    previewId: string,
+    relativePath: string,
+    ignoreTrailingWhitespace: boolean
+  ) => Promise<import('./types').PreviewFileDiffResult>
   showOutputDialog: () => Promise<string | null>
   showFolderDialog: (title: string, defaultPath?: string) => Promise<string | null>
   openPathInExplorer: (path: string) => Promise<{ success: boolean; error?: string }>

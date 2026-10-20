@@ -3,7 +3,7 @@ import os from 'os'
 import path from 'path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { prependGeneratorVersionHeader } from '../utils/generatorVersionHeader'
-import { diffPlannedFiles, previewOutputRelative } from './previewCompare'
+import { diffPlannedFiles, previewOutputRelative, unifiedDiffForPlannedFile } from './previewCompare'
 
 const dirs: string[] = []
 
@@ -50,8 +50,11 @@ describe('diffPlannedFiles', () => {
 
     expect(changes).toHaveLength(1)
     expect(changes[0]).toMatchObject({ relativePath: 'missing.yml', fileId: 'config', kind: 'new' })
-    expect(changes[0].unifiedDiff).toContain('+a: 1')
+    expect(changes[0].unifiedDiff).toBeUndefined()
     expect(changes[0].binary).toBeUndefined()
+    expect(
+      unifiedDiffForPlannedFile(outDir, { relativePath: 'missing.yml', body: 'a: 1\n', fileId: 'config' })
+    ).toContain('+a: 1')
   })
 
   it('reports a body change and treats CRLF on disk as the same text', () => {
@@ -71,9 +74,11 @@ describe('diffPlannedFiles', () => {
 
     expect(changes).toHaveLength(1)
     expect(changes[0]).toMatchObject({ relativePath: 'other.yml', kind: 'changed' })
-    expect(changes[0].unifiedDiff).toContain('-old: true')
-    expect(changes[0].unifiedDiff).toContain('+old: false')
-    expect(changes[0].unifiedDiff).not.toContain('generator-version')
+    expect(changes[0].unifiedDiff).toBeUndefined()
+    const patch = unifiedDiffForPlannedFile(outDir, { relativePath: 'other.yml', body: 'old: false\n' })
+    expect(patch).toContain('-old: true')
+    expect(patch).toContain('+old: false')
+    expect(patch).not.toContain('generator-version')
   })
 
   it('compares copied binaries without stripping a header', () => {
@@ -100,8 +105,10 @@ describe('diffPlannedFiles', () => {
 
     const strict = diffPlannedFiles(outDir, planned, { ignoreTrailingWhitespace: false })
     expect(strict).toHaveLength(1)
-    expect(strict[0].unifiedDiff).toContain('MinecraftPlayerJoinMessage: ')
-    expect(strict[0].unifiedDiff).toContain('\\ No newline at end of file')
+    expect(strict[0].unifiedDiff).toBeUndefined()
+    const patch = unifiedDiffForPlannedFile(outDir, planned[0], { ignoreTrailingWhitespace: false })
+    expect(patch).toContain('MinecraftPlayerJoinMessage: ')
+    expect(patch).toContain('\\ No newline at end of file')
   })
 
   it('still reports a real line change when trailing whitespace is ignored', () => {
@@ -115,8 +122,14 @@ describe('diffPlannedFiles', () => {
     )
 
     expect(changes).toHaveLength(1)
-    expect(changes[0].unifiedDiff).toContain('-name: old')
-    expect(changes[0].unifiedDiff).toContain('+name: new')
-    expect(changes[0].unifiedDiff).not.toContain('enabled: true ')
+    expect(changes[0].unifiedDiff).toBeUndefined()
+    const patch = unifiedDiffForPlannedFile(
+      outDir,
+      { relativePath: 'messages.yml', body: 'enabled: true\nname: new\n' },
+      { ignoreTrailingWhitespace: true }
+    )
+    expect(patch).toContain('-name: old')
+    expect(patch).toContain('+name: new')
+    expect(patch).not.toContain('enabled: true ')
   })
 })

@@ -22,6 +22,7 @@ export type {
   PreviewPluginResult,
   PreviewBuildInputs,
   PreviewChangesResult,
+  PreviewFileDiffResult,
   BuildResult,
   BuildReport,
   BuildListItem,

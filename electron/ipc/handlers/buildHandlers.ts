@@ -26,8 +26,15 @@ const {
   emptyGeneratedFlags,
 } = require('../../build/emitters')
 
-import { previewBuildChanges } from '../../build/previewChanges'
-import type { BuildResult, BuildReport, BuildTarget, PreviewBuildInputs, PreviewChangesResult } from '../../types'
+import { previewBuildChanges, previewCachedFileDiff } from '../../build/previewChanges'
+import type {
+  BuildResult,
+  BuildReport,
+  BuildTarget,
+  PreviewBuildInputs,
+  PreviewChangesResult,
+  PreviewFileDiffResult,
+} from '../../types'
 import type { BuildHandlerInputs } from '../../build/buildHandlerInputs'
 import type { EmitterResult } from '../../build/emitters/types'
 import type { GeneratedFlags } from '../../build/emitters/generatedFlags'
@@ -252,6 +259,18 @@ export function registerBuildHandlers(): void {
         return { success: false, error: `Server profile not found: ${serverId}` }
       }
       return previewBuildChanges(profile, inputs)
+    }
+  )
+
+  ipcMain.handle(
+    'preview-build-file-diff',
+    async (
+      _event: unknown,
+      previewId: string,
+      relativePath: string,
+      ignoreTrailingWhitespace: boolean
+    ): Promise<PreviewFileDiffResult> => {
+      return previewCachedFileDiff(previewId, relativePath, ignoreTrailingWhitespace !== false)
     }
   )
 

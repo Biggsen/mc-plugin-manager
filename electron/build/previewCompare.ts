@@ -51,6 +51,7 @@ export interface PreviewCompareOptions {
  * Files whose output-directory contents differ from `planned`.
  * Text comparison drops the generator version header, so a new build number alone is not a change.
  * Trailing whitespace and a missing final newline are ignored unless `ignoreTrailingWhitespace` is false.
+ * Does not build unified diffs; call `unifiedDiffForPlannedFile` for one file when the UI opens it.
  */
 export function diffPlannedFiles(
   outDir: string,
@@ -64,18 +65,30 @@ export function diffPlannedFiles(
     const kind =
       existing == null ? 'new' : bodiesDiffer(file.body, existing, ignoreTrailingWhitespace) ? 'changed' : null
     if (!kind) continue
-    const textDiff =
-      typeof file.body === 'string'
-        ? textPatch(file.relativePath, file.body, existing, ignoreTrailingWhitespace)
-        : undefined
     changes.push({
       relativePath: file.relativePath,
       ...(file.fileId ? { fileId: file.fileId } : {}),
       kind,
-      ...(textDiff ? { unifiedDiff: textDiff } : { binary: true }),
+      ...(typeof file.body === 'string' ? {} : { binary: true }),
     })
   }
   return changes
+}
+
+/** Line diff for one already-planned file. Null when the body is binary. */
+export function unifiedDiffForPlannedFile(
+  outDir: string,
+  file: PlannedPreviewFile,
+  options?: PreviewCompareOptions
+): string | null {
+  if (typeof file.body !== 'string') return null
+  const ignoreTrailingWhitespace = options?.ignoreTrailingWhitespace !== false
+  return textPatch(
+    file.relativePath,
+    file.body,
+    readExisting(outDir, file.relativePath),
+    ignoreTrailingWhitespace
+  )
 }
 
 function textPatch(

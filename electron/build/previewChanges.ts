@@ -15,7 +15,15 @@ import { buildLocationIndex, renderLocationIndexYaml } from '../locationIndex'
 import { CE_CONFIG_FILE_ID } from '../shared/ceFileCatalog'
 import { resolveConfigServerName } from '../shared/resolveConfigServerName'
 import { sanitizeServerName } from '../shared/stringFormatters'
-import type { BuildTarget, PluginType, PreviewBuildInputs, PreviewChangesResult, PreviewPluginResult, ServerProfile } from '../types'
+import type {
+  BuildTarget,
+  PluginType,
+  PreviewBuildInputs,
+  PreviewChangesResult,
+  PreviewFileDiffResult,
+  PreviewPluginResult,
+  ServerProfile,
+} from '../types'
 import {
   CONFIG_FILENAMES,
   PLUGIN_OUTPUT_RELATIVE,
@@ -44,7 +52,12 @@ import {
 import { generateVoteSitesYaml } from '../voteSitesGenerator'
 import { createBuildSession, type BuildSession } from './buildSession'
 import { buildPluginContent, validatePluginDiff, type BuildInputs } from './buildPluginConfig'
-import { diffPlannedFiles, previewOutputRelative, type PlannedPreviewFile } from './previewCompare'
+import {
+  diffPlannedFiles,
+  previewOutputRelative,
+  unifiedDiffForPlannedFile,
+  type PlannedPreviewFile,
+} from './previewCompare'
 import { discordSrvRequiredFieldsError, mergeDiscordSrvSettings } from './emitters/discordSrvValidation'
 import { guideBooksToWrite } from './emitters/guideBookSelection'
 import { mcTebexSubdomainError } from './emitters/mcValidation'
@@ -412,9 +425,82 @@ function errorMessage(error: unknown): string {
   return error instanceof Error && error.message ? error.message : 'Preview failed'
 }
 
+interface CachedPluginPlan {
+  id: PreviewPluginId
+  planned?: PlannedPreviewFile[]
+  error?: string
+}
+
+interface PreviewBodyCache {
+  key: string
+  previewId: string
+  outDir: string
+  plugins: CachedPluginPlan[]
+  files: Map<string, PlannedPreviewFile>
+}
+
+let previewSerial = 0
+let previewBodyCache: PreviewBodyCache | null = null
+
+function nextPreviewId(): string {
+  previewSerial += 1
+  return String(previewSerial)
+}
+
+/** Everything that changes generated file bodies. Trailing-whitespace is compared later. */
+function previewGenerationKey(profile: ServerProfile, inputs: PreviewBuildInputs): string | null {
+  try {
+    return JSON.stringify({
+      profile,
+      outDir: String(inputs.outDir ?? '').trim(),
+      propagateToPluginFolders: Boolean(inputs.propagateToPluginFolders),
+      buildTarget: inputs.buildTarget === 'live' ? 'live' : 'next',
+      discordSrv: inputs.discordSrv ?? null,
+      mcTebexSubdomain: inputs.mcTebexSubdomain?.trim() ?? '',
+      voteSites: inputs.voteSites ?? null,
+      includeTestSite: inputs.includeTestSite ?? null,
+    })
+  } catch {
+    return null
+  }
+}
+
+function rememberPlans(key: string, previewId: string, outDir: string, plugins: CachedPluginPlan[]) {
+  const files = new Map<string, PlannedPreviewFile>()
+  for (const plugin of plugins) {
+    if (!plugin.planned) continue
+    for (const file of plugin.planned) files.set(file.relativePath, file)
+  }
+  previewBodyCache = { key, previewId, outDir, plugins, files }
+}
+
+function classifyPlans(
+  plans: CachedPluginPlan[],
+  outDir: string,
+  ignoreTrailingWhitespace: boolean
+): PreviewPluginResult[] {
+  return plans.map((plugin) => {
+    if (plugin.error || !plugin.planned) {
+      return {
+        id: plugin.id,
+        status: 'error' as const,
+        error: plugin.error || 'Preview failed',
+        files: [],
+      }
+    }
+    const files = diffPlannedFiles(outDir, plugin.planned, { ignoreTrailingWhitespace })
+    return {
+      id: plugin.id,
+      status: files.length > 0 ? ('changed' as const) : ('unchanged' as const),
+      files,
+    }
+  })
+}
+
 /**
  * Generate every plugin's output in memory and compare it with the output directory.
- * Does not write files or bump generator versions.
+ * Does not write files, bump generator versions, or build unified diffs.
+ * A repeat with the same inputs and a different whitespace flag reuses the cached bodies.
  */
 export function previewBuildChanges(profile: ServerProfile, inputs: PreviewBuildInputs): PreviewChangesResult {
   const outDir = String(inputs.outDir ?? '').trim()
@@ -422,7 +508,20 @@ export function previewBuildChanges(profile: ServerProfile, inputs: PreviewBuild
     return { success: false, error: 'Output directory must be set' }
   }
   if (!fs.existsSync(outDir) || !fs.statSync(outDir).isDirectory()) {
+    previewBodyCache = null
     return { success: false, error: 'Output directory does not exist, so there is nothing to compare.' }
+  }
+
+  const ignoreTrailingWhitespace = inputs.ignoreTrailingWhitespace !== false
+  const key = previewGenerationKey(profile, inputs)
+  if (key && previewBodyCache?.key === key) {
+    const previewId = nextPreviewId()
+    previewBodyCache.previewId = previewId
+    return {
+      success: true,
+      previewId,
+      plugins: classifyPlans(previewBodyCache.plugins, outDir, ignoreTrailingWhitespace),
+    }
   }
 
   let session: BuildSession
@@ -451,26 +550,41 @@ export function previewBuildChanges(profile: ServerProfile, inputs: PreviewBuild
     discordSrv: inputs.discordSrv,
   }
 
-  const plugins: PreviewPluginResult[] = []
+  const plans: CachedPluginPlan[] = []
   for (const id of PREVIEW_PLUGIN_IDS) {
     try {
-      const files = diffPlannedFiles(outDir, planPlugin(id, ctx), {
-        ignoreTrailingWhitespace: inputs.ignoreTrailingWhitespace !== false,
-      })
-      plugins.push({
-        id,
-        status: files.length > 0 ? 'changed' : 'unchanged',
-        files,
-      })
+      plans.push({ id, planned: planPlugin(id, ctx) })
     } catch (error: unknown) {
-      plugins.push({
-        id,
-        status: 'error',
-        error: errorMessage(error),
-        files: [],
-      })
+      plans.push({ id, error: errorMessage(error) })
     }
   }
 
-  return { success: true, plugins }
+  const previewId = nextPreviewId()
+  rememberPlans(key ?? previewId, previewId, outDir, plans)
+  return {
+    success: true,
+    previewId,
+    plugins: classifyPlans(plans, outDir, ignoreTrailingWhitespace),
+  }
+}
+
+/** Line diff for one file from the most recent preview with this id. */
+export function previewCachedFileDiff(
+  previewId: string,
+  relativePath: string,
+  ignoreTrailingWhitespace: boolean
+): PreviewFileDiffResult {
+  const cached = previewBodyCache
+  if (!cached || cached.previewId !== previewId) {
+    return { success: false, error: 'That preview expired. Run preview again.' }
+  }
+  const file = cached.files.get(relativePath)
+  if (!file) {
+    return { success: false, error: 'That file is not in this preview.' }
+  }
+  const unifiedDiff = unifiedDiffForPlannedFile(cached.outDir, file, { ignoreTrailingWhitespace })
+  if (!unifiedDiff) {
+    return { success: false, error: 'Binary files have no line diff.' }
+  }
+  return { success: true, unifiedDiff }
 }

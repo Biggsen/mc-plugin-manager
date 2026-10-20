@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Checkbox, Stack, Text } from '@mantine/core'
 import type { VotingPluginVoteSite } from '../../types'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
@@ -59,7 +60,7 @@ function pluginNeedsConfig(
   return false
 }
 
-export function BuildPluginTogglesPanel({
+export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
   onOpenSection,
   ...props
 }: BuildPluginTogglesPanelProps) {
@@ -168,4 +169,4 @@ export function BuildPluginTogglesPanel({
       </Text>
     </Stack>
   )
-}
+})

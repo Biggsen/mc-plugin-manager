@@ -24,7 +24,30 @@ export function BuildScreen({ server, onServerUpdate, onOpenSection }: BuildScre
         template.
       </Text>
 
-      <BuildPluginTogglesPanel {...build} onOpenSection={onOpenSection} />
+      <BuildPluginTogglesPanel
+        onOpenSection={onOpenSection}
+        buildTarget={build.buildTarget}
+        setBuildTarget={build.setBuildTarget}
+        pluginOptions={build.pluginOptions}
+        setPluginOptions={build.setPluginOptions}
+        getLastGeneratedVersionLabel={build.getLastGeneratedVersionLabel}
+        discordSrv={build.discordSrv}
+        setDiscordSrv={build.setDiscordSrv}
+        expandedPluginId={build.expandedPluginId}
+        setExpandedPluginId={build.setExpandedPluginId}
+        persistDiscordSrv={build.persistDiscordSrv}
+        mcTebexSubdomain={build.mcTebexSubdomain}
+        setMcTebexSubdomain={build.setMcTebexSubdomain}
+        voteSites={build.voteSites}
+        includeTestSite={build.includeTestSite}
+        persistVotingPlugin={build.persistVotingPlugin}
+        guideBookSelection={build.guideBookSelection}
+        setGuideBookSelection={build.setGuideBookSelection}
+        getGuideBookVersionLabel={build.getGuideBookVersionLabel}
+        ceFileSelection={build.ceFileSelection}
+        setCeFileSelection={build.setCeFileSelection}
+        getCeFileVersionLabel={build.getCeFileVersionLabel}
+      />
       <BuildOutputPanel {...build} />
       <BuildReportPanel {...build} />
     </Stack>

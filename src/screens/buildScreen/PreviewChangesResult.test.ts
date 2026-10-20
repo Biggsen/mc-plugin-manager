@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { PreviewPluginResult } from '../../types'
-import { PreviewChangesResultView } from './PreviewChangesResult'
+import { PreviewChangesResultView, previewPageSummary } from './PreviewChangesResult'
 
 const labels = { aa: 'AdvancedAchievements', ce: 'ConditionalEvents', mc: 'MyCommand' }
 
@@ -13,6 +13,7 @@ function render(plugins: PreviewPluginResult[], ignoreTrailingWhitespace = true)
       plugins,
       pluginLabels: labels,
       onSelectChanged: () => {},
+      onLoadDiff: async () => ({}),
       ignoreTrailingWhitespace,
       onIgnoreTrailingWhitespaceChange: () => {},
     }))
@@ -67,7 +68,7 @@ describe('PreviewChangesResultView', () => {
     expect(html).toContain('new')
     expect(html).toContain('More details')
     expect(html).toContain('binary file differs')
-    expect(html).toContain('Select changed')
+    expect(html).toContain('Select changed and close')
     expect(html).toContain('Could not preview')
     expect(html).toContain('MyCommand')
     expect(html).not.toContain('AdvancedAchievements')
@@ -82,5 +83,26 @@ describe('PreviewChangesResultView', () => {
   it('says trailing whitespace counts when the ignore setting is off', () => {
     const html = render([{ id: 'aa', status: 'unchanged', files: [] }], false)
     expect(html).toContain('Trailing spaces and a missing final newline count as changes.')
+  })
+})
+
+describe('previewPageSummary', () => {
+  it('counts changed files and leaves a clean folder as a match', () => {
+    expect(
+      previewPageSummary([
+        {
+          id: 'ce',
+          status: 'changed',
+          files: [
+            { relativePath: 'a.yml', kind: 'changed' },
+            { relativePath: 'b.yml', kind: 'new' },
+          ],
+        },
+        { id: 'aa', status: 'unchanged', files: [] },
+      ]).text
+    ).toBe('2 files differ from a full build.')
+    expect(previewPageSummary([{ id: 'aa', status: 'unchanged', files: [] }]).text).toBe(
+      'The output folder already matches a full build.'
+    )
   })
 })

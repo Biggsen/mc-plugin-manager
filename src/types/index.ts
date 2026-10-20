@@ -268,7 +268,18 @@ export interface PreviewBuildInputs {
 export interface PreviewChangesResult {
   success: boolean
   error?: string
+  /**
+   * Identifies the cached generated bodies for this preview.
+   * File diffs are loaded separately with this id.
+   */
+  previewId?: string
   plugins?: PreviewPluginResult[]
+}
+
+export interface PreviewFileDiffResult {
+  success: boolean
+  error?: string
+  unifiedDiff?: string
 }
 
 export interface BuildResult {
