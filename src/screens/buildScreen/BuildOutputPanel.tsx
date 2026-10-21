@@ -42,6 +42,8 @@ type OutputSlice = Pick<
   | 'setBuildNote'
   | 'testBuild'
   | 'setTestBuild'
+  | 'regenerate'
+  | 'setRegenerate'
   | 'validationError'
   | 'setValidationError'
   | 'isBuilding'
@@ -66,6 +68,8 @@ export function BuildOutputPanel({
     setBuildNote,
     testBuild,
     setTestBuild,
+    regenerate,
+    setRegenerate,
     validationError,
     setValidationError,
     isBuilding,
@@ -185,12 +189,27 @@ export function BuildOutputPanel({
           onChange={(e) => {
             const next = e.currentTarget.checked
             setTestBuild(next)
-            if (next) setValidationError(null)
+            if (next) {
+              setRegenerate(false)
+              setValidationError(null)
+            }
+          }}
+        />
+        <Checkbox
+          label="Regenerate"
+          checked={regenerate}
+          onChange={(e) => {
+            const next = e.currentTarget.checked
+            setRegenerate(next)
+            if (next) setTestBuild(false)
           }}
         />
         <Text size="xs" c="dimmed">
-          Test builds reuse the current generator version, add emit=test to headers, and do not bump stored
-          serials—useful for iterating before a real release.
+          {testBuild
+            ? 'Test builds reuse the current generator version, add emit=test to headers, and do not bump stored serials.'
+            : regenerate
+              ? 'Regenerate reprints each selected plugin at its stored serial and leaves the counters alone. Headers stay a normal release.'
+              : 'A normal build bumps stored serials. Test builds add emit=test without bumping. Regenerate reprints the stored serials with a normal header.'}
         </Text>
       </Stack>
 
@@ -214,7 +233,7 @@ export function BuildOutputPanel({
           loading={isBuilding}
           disabled={preview.isPreviewing || (!testBuild && !buildNote.trim())}
         >
-          Build Configs
+          {testBuild ? 'Build Test Configs' : regenerate ? 'Regenerate Configs' : 'Build New Configs'}
         </Button>
       </Group>
 

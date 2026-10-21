@@ -110,6 +110,7 @@ export function registerBuildHandlers(): void {
         }
 
         const testBuild = Boolean(inputs.testBuild)
+        const regenerate = Boolean(inputs.regenerate) && !testBuild
         const buildTarget: BuildTarget = inputs.buildTarget === 'live' ? 'live' : 'next'
         const buildNoteTrimmed = String(inputs.buildNote ?? '').trim()
         const buildNoteValidationError = validateBuildNoteInput(testBuild, inputs.buildNote)
@@ -139,6 +140,7 @@ export function registerBuildHandlers(): void {
           configServerName,
           buildTarget,
           testBuild,
+          regenerate,
           headerStampNote,
           propagate: Boolean(inputs.propagateToPluginFolders),
           timestamp,
@@ -200,6 +202,7 @@ export function registerBuildHandlers(): void {
           timestamp,
           buildTarget,
           testBuild,
+          ...(regenerate ? { regenerate: true } : {}),
           ...(buildNoteTrimmed.length > 0 ? { buildNote: buildNoteTrimmed } : {}),
           regionCounts,
           computedCounts: regionCountsForTAB,

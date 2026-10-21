@@ -38,4 +38,41 @@ describe('toBuildListItem', () => {
       testBuild: false,
     })
   })
+
+  it('keeps a regenerate row distinct from a test build', () => {
+    const report = {
+      buildId: 'build-1002',
+      timestamp: '2026-01-01T00:00:00.000Z',
+      regionCounts: {
+        overworld: 0,
+        nether: 0,
+        hearts: 0,
+        villages: 0,
+        regions: 0,
+        system: 0,
+        structures: 0,
+        water: 0,
+      },
+      generated: {
+        aa: true,
+        bookgui: false,
+        ce: false,
+        tab: false,
+        lm: false,
+        mc: false,
+        cw: false,
+      },
+      warnings: [],
+      errors: [],
+      testBuild: false,
+      regenerate: true,
+      buildNote: 'lost the folder',
+    }
+    expect(toBuildListItem('build-1002', report)).toEqual({
+      buildId: 'build-1002',
+      testBuild: false,
+      regenerate: true,
+      buildNote: 'lost the folder',
+    })
+  })
 })

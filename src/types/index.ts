@@ -396,6 +396,8 @@ export interface BuildReport {
   buildNote?: string
   /** When true, generator versions were not bumped (test / iterative emit). */
   testBuild?: boolean
+  /** When true, stored serials were reprinted with a normal header and were not bumped. */
+  regenerate?: boolean
 }
 
 export interface DropTableItemOverride {
@@ -610,6 +612,7 @@ export interface ResolvedCrazyCratesCrate {
 export interface BuildListItem {
   buildId: string
   testBuild?: boolean
+  regenerate?: boolean
   buildNote?: string
 }
 

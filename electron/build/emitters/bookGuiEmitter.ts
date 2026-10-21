@@ -32,7 +32,7 @@ export function emitBookGui(ctx: BuildEmitContext): EmitterResult {
       const nextVersion = nextGuideBookVersion(
         ctx.profile.guideBookVersions?.[filename],
         ctx.profile.generatorVersions?.bookgui,
-        ctx.testBuild
+        ctx.reuseStoredVersion
       )
       const content = fs.readFileSync(path.join(guideBooksDir, filename), 'utf-8')
       const substituted = content.replace(/\{SERVER_NAME\}/g, serverName)
@@ -42,7 +42,7 @@ export function emitBookGui(ctx: BuildEmitContext): EmitterResult {
         'utf-8'
       )
       writtenVersions[filename] = nextVersion
-      if (!ctx.testBuild) {
+      if (!ctx.reuseStoredVersion) {
         ctx.profile.guideBookVersions = {
           ...(ctx.profile.guideBookVersions ?? {}),
           [filename]: nextVersion,

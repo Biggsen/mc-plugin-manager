@@ -11,7 +11,7 @@ export function currentGuideBookVersion(
 export function nextGuideBookVersion(
   own: number | undefined,
   sharedBookgui: number | undefined,
-  testBuild: boolean
+  reuseStoredVersion: boolean
 ): number {
-  return nextSplitVersion(own, sharedBookgui, testBuild)
+  return nextSplitVersion(own, sharedBookgui, reuseStoredVersion)
 }

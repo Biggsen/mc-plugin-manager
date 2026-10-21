@@ -8,9 +8,9 @@ export function currentSplitVersion(own: number | undefined, shared: number | un
 export function nextSplitVersion(
   own: number | undefined,
   shared: number | undefined,
-  testBuild: boolean
+  reuseStoredVersion: boolean
 ): number {
   const current = currentSplitVersion(own, shared)
-  if (testBuild) return Math.max(1, current)
+  if (reuseStoredVersion) return Math.max(1, current)
   return current + 1
 }

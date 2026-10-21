@@ -52,6 +52,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   } = output
   const [buildNote, setBuildNote] = useState('')
   const [testBuild, setTestBuild] = useState(false)
+  const [regenerate, setRegenerate] = useState(false)
   const [discordSrv, setDiscordSrv] = useState<DiscordSrvSettings>(() => {
     const fromTarget = server.discordSrvByTarget?.[buildTarget]
     return {
@@ -145,6 +146,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         outDir,
         propagateToPluginFolders,
         testBuild,
+        regenerate,
         buildNote: buildNote.trim(),
         buildTarget,
       } as Record<string, unknown>
@@ -306,6 +308,8 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     setBuildNote,
     testBuild,
     setTestBuild,
+    regenerate,
+    setRegenerate,
     savedOutputPaths,
     discordSrv,
     setDiscordSrv,

@@ -25,12 +25,12 @@ export function ceFilesToWrite(requested: string[] | undefined): string[] {
 
 /**
  * Next serial for each selected file. Does not bump `generatorVersions.ce`.
- * Test builds leave `ceFileVersions` untouched.
+ * Test builds and regenerations leave `ceFileVersions` untouched.
  */
 export function planCeFileEmit(
   profile: ServerProfile,
   requested: string[] | undefined,
-  testBuild: boolean
+  reuseStoredVersion: boolean
 ): { error: string } | { versions: Record<string, number> } {
   const selected = ceFilesToWrite(requested)
   if (selected.length === 0) {
@@ -39,9 +39,9 @@ export function planCeFileEmit(
   const shared = profile.generatorVersions?.ce
   const versions: Record<string, number> = {}
   for (const id of selected) {
-    versions[id] = nextSplitVersion(profile.ceFileVersions?.[id], shared, testBuild)
+    versions[id] = nextSplitVersion(profile.ceFileVersions?.[id], shared, reuseStoredVersion)
   }
-  if (!testBuild) {
+  if (!reuseStoredVersion) {
     profile.ceFileVersions = { ...(profile.ceFileVersions ?? {}), ...versions }
   }
   return { versions }

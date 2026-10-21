@@ -12,6 +12,10 @@ export interface BuildEmitContext {
   configServerName: string
   buildTarget: BuildTarget
   testBuild: boolean
+  /** Reprint stored serials. False when `testBuild` is set, even if the input asked for both. */
+  regenerate: boolean
+  /** Test builds and regenerations both skip the bump and the save. */
+  reuseStoredVersion: boolean
   headerStampNote: string | undefined
   propagate: boolean
   timestamp: string
@@ -30,6 +34,7 @@ export function createBuildEmitContext(args: {
   configServerName: string
   buildTarget: BuildTarget
   testBuild: boolean
+  regenerate?: boolean
   headerStampNote: string | undefined
   propagate: boolean
   timestamp: string
@@ -47,15 +52,17 @@ export function createBuildEmitContext(args: {
     propagate,
     timestamp,
   } = args
+  const regenerate = Boolean(args.regenerate) && !testBuild
+  const reuseStoredVersion = testBuild || regenerate
 
   function versionForEmit(key: GeneratorVersionKey): number {
     const cur = profile.generatorVersions?.[key] ?? 0
-    if (testBuild) return Math.max(1, cur)
+    if (reuseStoredVersion) return Math.max(1, cur)
     return cur + 1
   }
 
   function persistGeneratorVersion(key: GeneratorVersionKey, emittedVersion: number): void {
-    if (testBuild) return
+    if (reuseStoredVersion) return
     profile.generatorVersions = { ...(profile.generatorVersions ?? {}), [key]: emittedVersion }
   }
 
@@ -68,6 +75,7 @@ export function createBuildEmitContext(args: {
     generatedAt: timestamp,
     buildNote: headerStampNote,
     testEmit: testBuild,
+    reuseStoredVersion,
   }
 
   const buildSession = createBuildSession()
@@ -81,6 +89,8 @@ export function createBuildEmitContext(args: {
     configServerName,
     buildTarget,
     testBuild,
+    regenerate,
+    reuseStoredVersion,
     headerStampNote,
     propagate,
     timestamp,

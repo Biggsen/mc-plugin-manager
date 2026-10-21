@@ -179,6 +179,7 @@ export interface ElectronAPI {
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
+      regenerate?: boolean
       buildNote?: string
     }
   ) => Promise<BuildResult>
@@ -334,6 +335,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
+      regenerate?: boolean
       buildNote?: string
     }
   ) => ipcRenderer.invoke('build-configs', serverId, inputs),

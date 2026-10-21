@@ -26,5 +26,7 @@ export interface BuildHandlerInputs extends BuildInputs {
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings
   testBuild?: boolean
+  /** Reprint stored serials with a normal header. Ignored when `testBuild` is set. */
+  regenerate?: boolean
   buildNote?: string
 }

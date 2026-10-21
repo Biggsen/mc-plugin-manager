@@ -12,6 +12,7 @@ export function toBuildListItem(buildId: string, report: BuildReport | null): Bu
   return {
     buildId,
     testBuild: Boolean(report.testBuild),
+    ...(report.regenerate ? { regenerate: true } : {}),
     ...(note ? { buildNote: note } : {}),
   }
 }

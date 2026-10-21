@@ -25,6 +25,8 @@ function minimalCtx(overrides: Partial<BuildEmitContext> = {}): BuildEmitContext
     configServerName: 'Test',
     buildTarget: 'next',
     testBuild: false,
+    regenerate: false,
+    reuseStoredVersion: false,
     headerStampNote: undefined,
     propagate: false,
     timestamp: '2026-05-22T12:00:00.000Z',

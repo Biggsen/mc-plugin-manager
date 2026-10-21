@@ -51,6 +51,11 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                 Test build
               </Badge>
             )}
+            {buildReport.regenerate && (
+              <Badge color="blue" variant="light" size="sm" w="fit-content">
+                Regenerate
+              </Badge>
+            )}
             {buildReport.buildNote && (
               <Text size="sm">
                 <Text component="span" fw={600}>
@@ -231,6 +236,11 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                   {item.testBuild && (
                     <Badge color="orange" variant="light" size="xs">
                       Test
+                    </Badge>
+                  )}
+                  {item.regenerate && (
+                    <Badge color="blue" variant="light" size="xs">
+                      Regenerate
                     </Badge>
                   )}
                   {item.buildNote && (

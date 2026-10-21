@@ -79,6 +79,8 @@ export interface BuildPluginContext {
   buildNote?: string
   /** When true, header includes `emit=test`. */
   testEmit?: boolean
+  /** Reprint stored per-file serials and skip saving them. Independent of `testEmit`. */
+  reuseStoredVersion?: boolean
 }
 
 function resolveDiscordInviteUrl(profile: ServerProfile): string {
@@ -274,7 +276,11 @@ export function runPluginBuild(
       if (!ceEventFragments) {
         return { success: false, error: 'ConditionalEvents event fragments were not generated' }
       }
-      const plan = planCeFileEmit(profile, inputs.ceFiles, Boolean(context.testEmit))
+      const plan = planCeFileEmit(
+        profile,
+        inputs.ceFiles,
+        Boolean(context.reuseStoredVersion ?? context.testEmit)
+      )
       if ('error' in plan) {
         return { success: false, error: plan.error }
       }

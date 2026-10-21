@@ -149,6 +149,7 @@ interface ElectronAPI {
       outDir: string
       propagateToPluginFolders?: boolean
       testBuild?: boolean
+      regenerate?: boolean
       buildNote?: string
     }
   ) => Promise<BuildResult>
