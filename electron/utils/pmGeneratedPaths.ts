@@ -133,9 +133,9 @@ export function getPmGeneratedEntries(): {
       relativePath: path.join('ExplorationCore', 'totals.yml'),
     },
     {
-      id: 'explorationcore-location-index',
-      label: 'ExplorationCore (location/index.yml)',
-      relativePath: path.join('ExplorationCore', 'location', 'index.yml'),
+      id: 'placeholderapi-location-index',
+      label: 'PlaceholderAPI (data/location-index.yml)',
+      relativePath: path.join('PlaceholderAPI', 'data', 'location-index.yml'),
     }
   )
 
