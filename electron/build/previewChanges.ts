@@ -256,6 +256,14 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
       path.join('ExplorationCore', 'totals.yml'),
       totals
     ),
+    placed(
+      ctx,
+      `${ctx.serverName}-explorationcore-location-index.yml`,
+      path.join('ExplorationCore', 'location', 'index.yml'),
+      renderLocationIndexYaml(
+        buildLocationIndex(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.levelledMobs?.regionBands)
+      )
+    ),
   ]
 }
 
@@ -309,16 +317,6 @@ function planPlaceholderApi(ctx: PlanContext): PlannedPreviewFile[] {
     const body = ext === '.yml' || ext === '.yaml' ? fs.readFileSync(srcPath, 'utf-8') : fs.readFileSync(srcPath)
     files.push(placed(ctx, flatName, propagated, body))
   }
-  files.push(
-    placed(
-      ctx,
-      `${ctx.serverName}-placeholderapi-data-location-index.yml`,
-      path.join('PlaceholderAPI', 'data', 'location-index.yml'),
-      renderLocationIndexYaml(
-        buildLocationIndex(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.levelledMobs?.regionBands)
-      )
-    )
-  )
   return dedupeLast(files)
 }
 

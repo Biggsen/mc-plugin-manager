@@ -4,7 +4,6 @@ const {
   getPlaceholderApiBundledRoot,
   listPlaceholderApiBundledRelativePaths,
 } = require('../../utils/placeholderApiBundledDir')
-import { buildLocationIndex, renderLocationIndexYaml } from '../../locationIndex'
 import type { BuildEmitContext } from '../buildEmitContext'
 import { flatArtifactName, runVersionedEmit, writeVersionedText, copyVersionedArtifact } from '../emitPipeline'
 import type { EmitterResult } from './types'
@@ -29,17 +28,6 @@ export function emitPlaceholderApiBundle(ctx: BuildEmitContext): EmitterResult {
         copyVersionedArtifact(ctx, session, { srcPath, flatName, propagatedRelativePath })
       }
     }
-
-    writeVersionedText(ctx, session, {
-      body: renderLocationIndexYaml(
-        buildLocationIndex(
-          ctx.profile.regions ?? [],
-          ctx.profile.regionsMeta?.levelledMobs?.regionBands
-        )
-      ),
-      flatName: flatArtifactName(ctx, 'placeholderapi-data-location-index.yml'),
-      propagatedRelativePath: path.join('PlaceholderAPI', 'data', 'location-index.yml'),
-    })
 
     return { configSource: { path: 'Bundled PlaceholderAPI templates', isDefault: true } }
   })
