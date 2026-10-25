@@ -12,6 +12,6 @@ describe('getPmGeneratedEntries', () => {
     expect(byId['essentials-rules']).toBe('essentials/rules.txt')
     expect(byId['explorationcore-config']).toBe('ExplorationCore/config.yml')
     expect(byId['explorationcore-totals']).toBe('ExplorationCore/totals.yml')
-    expect(byId['placeholderapi-location-index']).toBe('PlaceholderAPI/data/location-index.yml')
+    expect(byId['explorationcore-location-index']).toBe('ExplorationCore/location/index.yml')
   })
 })
