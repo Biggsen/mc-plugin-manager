@@ -1,5 +1,6 @@
 const fs = require('fs')
 const path = require('path')
+const yaml = require('yaml')
 
 import { CE_EVENT_FRAGMENT_BASENAMES } from '../ceGenerator'
 import { resolveCrazyCratesForServer } from '../crateResolve'
@@ -12,6 +13,8 @@ import {
 import { renderExplorationConfigYaml } from '../explorationConfig'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../locationIndex'
+import { renderMilestonesDocument } from '../milestonesYaml'
+import { resolveMilestoneRewardsForServer } from '../milestoneRewardsResolve'
 import { CE_CONFIG_FILE_ID } from '../shared/ceFileCatalog'
 import { resolveConfigServerName } from '../shared/resolveConfigServerName'
 import { sanitizeServerName } from '../shared/stringFormatters'
@@ -29,6 +32,7 @@ import {
   PLUGIN_OUTPUT_RELATIVE,
   getCEEventFragmentFlatName,
   getCEEventFragmentPropagatedRelativePath,
+  resolveConfigPath,
 } from '../utils/configPathResolver'
 import {
   CRAZY_CRATES_MAIN_TEMPLATE,
@@ -243,6 +247,15 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
   const totals = renderExplorationTotalsYaml(
     buildExplorationTotals(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.structureFamilies)
   )
+  const templateConfig = yaml.parse(fs.readFileSync(resolveConfigPath('aa'), 'utf-8'))
+  const milestoneResolved = resolveMilestoneRewardsForServer(ctx.profile, ctx.session)
+  const milestones = renderMilestonesDocument({
+    regions: ctx.profile.regions ?? [],
+    templateConfig,
+    structureFamilies: ctx.profile.regionsMeta?.structureFamilies,
+    serverName: ctx.configServerName,
+    slotsByCategory: milestoneResolved?.categories,
+  })
   return [
     placed(
       ctx,
@@ -263,6 +276,12 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
       renderLocationIndexYaml(
         buildLocationIndex(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.levelledMobs?.regionBands)
       )
+    ),
+    placed(
+      ctx,
+      `${ctx.serverName}-explorationcore-milestones.yml`,
+      path.join('ExplorationCore', 'milestones.yml'),
+      milestones.yaml
     ),
   ]
 }

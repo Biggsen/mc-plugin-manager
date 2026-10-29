@@ -17,6 +17,11 @@ describe('renderExplorationConfigYaml', () => {
     expect(parsed['server-name']).toBe('Charidh')
     expect(parsed.database.file).toBe('exploration.db')
     expect(parsed.debug).toBe(false)
+    expect(parsed.rewards.enabled).toBe(true)
+    expect(parsed.rewards['claimblocks-command']).toBe('acb {player} {amount}')
+    expect(parsed.rewards.structures.ancient_city).toEqual({ xp: 500, claimblocks: 50 })
+    expect(parsed.rewards.structures.swamp_hut).toEqual({ xp: 130, claimblocks: 15 })
+    expect(parsed.rewards.structures.woodland_mansion).toEqual({ xp: 350, claimblocks: 35 })
   })
 
   it('quotes a name that is not a plain YAML scalar', () => {

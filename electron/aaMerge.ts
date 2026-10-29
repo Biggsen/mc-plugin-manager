@@ -3,6 +3,9 @@ const yaml = require('yaml')
 import type { AAMilestoneCategorySlots, AAMilestoneReward } from './types'
 import { claimblocksFromAcbLine, displayWithClaimblocks, liftClaimblocks } from './shared/claimblocksReward'
 import { rewardDisplayFromCeExecuteLine } from './shared/ceRewardTokens'
+import { indefiniteArticleFor, legendAlertSayLine } from './shared/milestoneTiers'
+
+export { indefiniteArticleFor }
 
 export function normalizeExecuteToLines(execute: unknown): string[] {
   if (Array.isArray(execute)) return execute.map(String)
@@ -10,22 +13,10 @@ export function normalizeExecuteToLines(execute: unknown): string[] {
   return []
 }
 
-const LEGEND_ALERT_TEMPLATE =
-  'say §6PLAYER§7 has become [ARTICLE] §6[DISPLAYNAME]§7!'
-
-export function indefiniteArticleFor(displayName: string): 'a' | 'an' {
-  const firstWord = displayName.trim().split(/\s+/u)[0]?.toLowerCase() ?? ''
-  if (firstWord.length === 0) return 'a'
-  return /^[aeiou]/u.test(firstWord) ? 'an' : 'a'
-}
-
 export function appendLegendAlertExecute(entry: any): void {
   const displayName = typeof entry?.DisplayName === 'string' ? entry.DisplayName.trim() : ''
-  if (!displayName || !/\bLegend$/u.test(displayName)) return
-  const article = indefiniteArticleFor(displayName)
-  const alertLine = LEGEND_ALERT_TEMPLATE
-    .replace('[ARTICLE]', article)
-    .replace('[DISPLAYNAME]', displayName.toUpperCase())
+  const alertLine = legendAlertSayLine(displayName)
+  if (!alertLine) return
   if (!entry.Reward || typeof entry.Reward !== 'object') {
     entry.Reward = {}
   }

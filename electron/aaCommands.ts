@@ -22,7 +22,7 @@ export type AACommandsSection = {
   [commandId: string]: AACommand
 }
 
-const STRUCTURE_DISCOVERY_XP: Record<string, number> = {
+export const STRUCTURE_DISCOVERY_XP: Record<string, number> = {
   pillager_outpost: 80,
   shipwreck: 80,
   desert_pyramid: 100,
@@ -39,7 +39,7 @@ const STRUCTURE_DISCOVERY_XP: Record<string, number> = {
 }
 
 /** Per-structure claimblocks (AdvancedAchievements Reward.Command); PLAYER is substituted by AA */
-const STRUCTURE_DISCOVERY_CLAIM_BLOCKS: Record<string, number> = {
+export const STRUCTURE_DISCOVERY_CLAIM_BLOCKS: Record<string, number> = {
   pillager_outpost: 10,
   shipwreck: 10,
   desert_pyramid: 12,
