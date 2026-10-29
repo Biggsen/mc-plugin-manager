@@ -1926,6 +1926,7 @@ Custom:
         Item:
           - diamond 8
           - emerald 16
+          - enchanted_book_protection_4 1
         Command:
           Execute:
             - ce call get_book_protection_4 player:PLAYER
@@ -1939,6 +1940,7 @@ Custom:
         Item:
           - diamond 8
           - emerald 16
+          - enchanted_book_respiration_3 1
         Command:
           Execute:
             - ce call get_book_respiration_3 player:PLAYER
@@ -1952,6 +1954,7 @@ Custom:
         Item:
           - diamond 10
           - emerald 20
+          - enchanted_book_blast_protection_4 1
         Command:
           Execute:
             - ce call get_book_blast_protection_4 player:PLAYER
@@ -1965,6 +1968,7 @@ Custom:
         Item:
           - diamond 12
           - emerald 24
+          - enchanted_book_fire_protection_4 1
         Command:
           Execute:
             - ce call get_book_fire_protection_4 player:PLAYER
@@ -1978,6 +1982,7 @@ Custom:
         Item:
           - diamond 12
           - emerald 24
+          - enchanted_book_depth_strider_3 1
         Command:
           Execute:
             - ce call get_book_depth_strider_3 player:PLAYER
@@ -1992,6 +1997,7 @@ Custom:
           - iron_ingot 32
           - diamond 8
           - emerald 32
+          - enchanted_book_efficiency_5 1
         Command:
           Execute:
             - ce call get_book_efficiency_5 player:PLAYER
@@ -2006,6 +2012,7 @@ Custom:
           - diamond 16
           - emerald 32
           - yellow_shulker_box 1
+          - enchanted_book_fortune_3 1
         Command:
           Execute:
             - ce call get_book_fortune_3 player:PLAYER
@@ -2021,6 +2028,8 @@ Custom:
           - emerald 64
           - yellow_shulker_box 2
           - ancient_debris 2
+          - enchanted_book_mending_1 1
+          - enchanted_book_efficiency_5 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2044,6 +2053,7 @@ Custom:
         Item:
           - netherite_ingot 2
           - light_gray_shulker_box 1
+          - enchanted_book_mending_1 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2058,6 +2068,8 @@ Custom:
           - elytra 1
           - light_gray_shulker_box 2
           - netherite_ingot 1
+          - enchanted_book_mending_1 1
+          - enchanted_book_unbreaking_3 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2097,6 +2109,7 @@ Custom:
           - diamond 64
           - netherite_chestplate 1
           - red_shulker_box 2
+          - enchanted_book_mending_1 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2135,6 +2148,7 @@ Custom:
           - diamond 64
           - netherite_chestplate 1
           - red_shulker_box 2
+          - enchanted_book_mending_1 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2244,6 +2258,8 @@ Custom:
         Item:
           - crying_obsidian 16
           - blue_shulker_box 1
+          - enchanted_book_soul_speed_3 1
+          - potion_of_fire_resistance_extended 1
         Command:
           Execute:
             - ce call get_book_soul_speed_3 player:PLAYER
@@ -2261,6 +2277,8 @@ Custom:
           - ancient_debris 2
           - black_shulker_box 2
           - respawn_anchor 1
+          - enchanted_book_mending_1 1
+          - enchanted_book_fire_protection_4 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2278,6 +2296,7 @@ Custom:
           - diamond 6
           - netherite_scrap 2
           - crying_obsidian 6
+          - potion_of_fire_resistance_1 1
         Command:
           Execute:
             - ce call get_potion_fire_resistance player:PLAYER
@@ -2293,6 +2312,8 @@ Custom:
           - netherite_boots 1
           - red_shulker_box 1
           - respawn_anchor 1
+          - enchanted_book_mending_1 1
+          - potion_of_fire_resistance_1 2
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
@@ -2310,6 +2331,9 @@ Custom:
           - netherite_helmet 1
           - ancient_debris 4
           - black_shulker_box 2
+          - enchanted_book_mending_1 1
+          - enchanted_book_unbreaking_3 1
+          - enchanted_book_efficiency_5 1
         Command:
           Execute:
             - ce call get_book_mending player:PLAYER
