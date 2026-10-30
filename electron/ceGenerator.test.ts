@@ -195,7 +195,7 @@ describe('generateOwnedCEEvents', () => {
     expect(actions).toEqual([
       'console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ancient_city',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%aach_custom_ancient_cities_found% structures_found=%aach_custom_structures_found%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%explorationcore_ancient_cities_found% structures_found=%explorationcore_structures_found%',
     ])
     expect(actions.some((a) => a.includes('cc give virtual'))).toBe(false)
     expect(actions.some((a) => a.includes('total_discovered'))).toBe(false)
@@ -383,7 +383,7 @@ describe('ExplorationCore record commands', () => {
     )
     expect(actions.slice(1)).toEqual([
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%aach_custom_ancient_cities_found% structures_found=%aach_custom_structures_found%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%explorationcore_ancient_cities_found% structures_found=%explorationcore_structures_found%',
     ])
   })
 
@@ -424,7 +424,7 @@ describe('ExplorationCore record commands', () => {
     expect(actions[0]).toContain('explorationcore record %player% nether region ash_trail ')
     expect(actions[0]?.endsWith(' 3')).toBe(true)
     expect(
-      actions.some((a) => a.includes('regions=%aach_custom_regions_discovered%'))
+      actions.some((a) => a.includes('regions=%explorationcore_regions_discovered%'))
     ).toBe(true)
   })
 
@@ -475,9 +475,9 @@ describe('ExplorationCore record commands', () => {
     ])
     const endActions = events.outer_islands_discover_once!.actions.default as string[]
     const systemActions = events.spawn_discover_once!.actions.default as string[]
-    expect(endActions.join(' ')).not.toContain('explorationcore')
+    expect(endActions.join(' ')).not.toContain('explorationcore record')
     expect(endActions[0]).toContain('type=discovery entity=region')
-    expect(systemActions.join(' ')).not.toContain('explorationcore')
+    expect(systemActions.join(' ')).not.toContain('explorationcore record')
     expect(systemActions[0]).toContain('type=discovery entity=heart')
   })
 

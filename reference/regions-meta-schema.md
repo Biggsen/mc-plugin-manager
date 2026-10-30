@@ -234,7 +234,7 @@ Only include entries for regions that should have a LevelledMobs region-band rul
 
 ## 7. `structureFamilies` (object, optional)
 
-Metadata for **structure** regions (`kind: structure`): human-readable labels for TAB and the **Advanced Achievements counter name** (suffix after `Custom.`) used for `aach add` and placeholders such as `%aach_custom_<counter>%`.
+Metadata for **structure** regions (`kind: structure`): human-readable labels for TAB and the **Advanced Achievements counter name** (suffix after `Custom.`) used for `aach add` and placeholders such as `%explorationcore_<counter>%`.
 
 **Totals** (e.g. `14/14` on TAB, AA tier thresholds): **not** stored here. Mc-plugin-manager derives denominators by **counting** imported regions per `structureType` so generated configs always match the region list.
 

@@ -91,33 +91,33 @@ function generateLocationScoreboard(serverName: string): Record<string, unknown>
 function generateTopExplorersConditions(totalCount: number): Record<string, any> {
   const conditions: Record<string, any> = {
     'top-explorers-title': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_1_alltime_name%!="],
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!="],
       true: 'TOP EXPLORERS',
       false: '',
     },
     'top-explorer-1': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_1_alltime_name%!="],
-      true: `1. %ajlb_lb_aach_custom_total_discovered_1_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_1_alltime_value}/${totalCount}*100,0)%%`,
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!="],
+      true: `1. %ajlb_lb_explorationcore_total_discovered_1_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_1_alltime_value}/${totalCount}*100,0)%%`,
       false: '',
     },
     'top-explorer-2': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_2_alltime_name%!=---"],
-      true: `2. %ajlb_lb_aach_custom_total_discovered_2_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_2_alltime_value}/${totalCount}*100,0)%%`,
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_2_alltime_name%!=---"],
+      true: `2. %ajlb_lb_explorationcore_total_discovered_2_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_2_alltime_value}/${totalCount}*100,0)%%`,
       false: '',
     },
     'top-explorer-3': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_3_alltime_name%!=---"],
-      true: `3. %ajlb_lb_aach_custom_total_discovered_3_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_3_alltime_value}/${totalCount}*100,0)%%`,
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_3_alltime_name%!=---"],
+      true: `3. %ajlb_lb_explorationcore_total_discovered_3_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_3_alltime_value}/${totalCount}*100,0)%%`,
       false: '',
     },
     'top-explorer-4': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_4_alltime_name%!=---"],
-      true: `4. %ajlb_lb_aach_custom_total_discovered_4_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_4_alltime_value}/${totalCount}*100,0)%%`,
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_4_alltime_name%!=---"],
+      true: `4. %ajlb_lb_explorationcore_total_discovered_4_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_4_alltime_value}/${totalCount}*100,0)%%`,
       false: '',
     },
     'top-explorer-5': {
-      conditions: ["%ajlb_lb_aach_custom_total_discovered_5_alltime_name%!=---"],
-      true: `5. %ajlb_lb_aach_custom_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_5_alltime_value}/${totalCount}*100,0)%%`,
+      conditions: ["%ajlb_lb_explorationcore_total_discovered_5_alltime_name%!=---"],
+      true: `5. %ajlb_lb_explorationcore_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_5_alltime_value}/${totalCount}*100,0)%%`,
       false: '',
     },
   }

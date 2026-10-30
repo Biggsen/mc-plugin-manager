@@ -91,10 +91,10 @@ scoreboard:
       - '%animation:MyAnimation1%'
       - '&bNether Regions'
       - '&eCurrent&7:||%condition:region-name-easy%%condition:region-name-normal%%condition:region-name-hard%%condition:region-name-severe%%condition:region-name-deadly%'
-      - '&eDiscovered&7:||%aach_custom_nether_regions_discovered%/8'
+      - '&eDiscovered&7:||%explorationcore_nether_regions_discovered%/8'
       - ''
       - '&bNether Region Hearts'
-      - '&eDiscovered&7:||%aach_custom_nether_hearts_discovered%/8'
+      - '&eDiscovered&7:||%explorationcore_nether_hearts_discovered%/8'
       - '%animation:MyAnimation1%'
       - '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%'
     scoreboard-overworld:
@@ -104,14 +104,14 @@ scoreboard:
       - '%animation:MyAnimation1%'
       - '&bRegions'
       - '&eCurrent&7:||%condition:region-name-easy%%condition:region-name-normal%%condition:region-name-hard%%condition:region-name-severe%%condition:region-name-deadly%'
-      - '&eDiscovered&7:||%aach_custom_regions_discovered%/30'
+      - '&eDiscovered&7:||%explorationcore_regions_discovered%/30'
       - ''
       - '&bVillages'
       - '&eCurrent&7:||%condition:village-name%'
-      - '&eDiscovered&7:||%aach_custom_villages_discovered%/56'
+      - '&eDiscovered&7:||%explorationcore_villages_discovered%/56'
       - ''
       - '&bRegion Hearts'
-      - '&eDiscovered&7:||%aach_custom_hearts_discovered%/30'
+      - '&eDiscovered&7:||%explorationcore_hearts_discovered%/30'
       - '%animation:MyAnimation1%'
       - '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%'
 layout:
@@ -194,32 +194,32 @@ conditions:
     false: '%capitalize_pascal-case-forced_{worldguard_region_name_1}%'
   top-explorer-1:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_1_alltime_name%!='
-    true: 1. %ajlb_lb_aach_custom_total_discovered_1_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_1_alltime_value}/132*100,0)%%
+    - '%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!='
+    true: 1. %ajlb_lb_explorationcore_total_discovered_1_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_1_alltime_value}/132*100,0)%%
     false: ''
   top-explorer-2:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_2_alltime_name%!=---'
-    true: 2. %ajlb_lb_aach_custom_total_discovered_2_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_2_alltime_value}/132*100,0)%%
+    - '%ajlb_lb_explorationcore_total_discovered_2_alltime_name%!=---'
+    true: 2. %ajlb_lb_explorationcore_total_discovered_2_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_2_alltime_value}/132*100,0)%%
     false: ''
   top-explorer-3:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_3_alltime_name%!=---'
-    true: 3. %ajlb_lb_aach_custom_total_discovered_3_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_3_alltime_value}/132*100,0)%%
+    - '%ajlb_lb_explorationcore_total_discovered_3_alltime_name%!=---'
+    true: 3. %ajlb_lb_explorationcore_total_discovered_3_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_3_alltime_value}/132*100,0)%%
     false: ''
   top-explorer-4:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_4_alltime_name%!=---'
-    true: 4. %ajlb_lb_aach_custom_total_discovered_4_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_4_alltime_value}/132*100,0)%%
+    - '%ajlb_lb_explorationcore_total_discovered_4_alltime_name%!=---'
+    true: 4. %ajlb_lb_explorationcore_total_discovered_4_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_4_alltime_value}/132*100,0)%%
     false: ''
   top-explorer-5:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_5_alltime_name%!=---'
-    true: 5. %ajlb_lb_aach_custom_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_aach_custom_total_discovered_5_alltime_value}/132*100,0)%%
+    - '%ajlb_lb_explorationcore_total_discovered_5_alltime_name%!=---'
+    true: 5. %ajlb_lb_explorationcore_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_5_alltime_value}/132*100,0)%%
     false: ''
   top-explorers-title:
     conditions:
-    - '%ajlb_lb_aach_custom_total_discovered_1_alltime_name%!='
+    - '%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!='
     true: TOP EXPLORERS
     false: ''
   region-name-deadly:

@@ -115,7 +115,7 @@ describe('location scoreboard', () => {
       false: 'false',
     })
     expect(board.lines).toEqual(lines)
-    expect(lines.some((l) => l.includes('aach_custom_') || l.includes('Nether Total'))).toBe(false)
+    expect(lines.some((l) => l.includes('explorationcore_') || l.includes('Nether Total'))).toBe(false)
     expect(owned.scoreboards['main-overworld']).toBeUndefined()
     expect(owned.scoreboards['main-nether']).toBeUndefined()
     expect(owned.scoreboards['structures-overworld']).toBeUndefined()
@@ -172,7 +172,7 @@ describe('structures TAB section', () => {
     expect(owned.topExplorersConditions['structure-line'].true).toBe(
       '&f%exploration_current_structure%'
     )
-    expect(mainLines.some((l) => l.includes('Structures') || l.includes('aach_custom_'))).toBe(false)
+    expect(mainLines.some((l) => l.includes('Structures') || l.includes('explorationcore_'))).toBe(false)
     expect(mainLines.some((l) => l.includes('region-name') || l.includes('structure-name'))).toBe(false)
     expect(mainLines[mainLines.length - 1]).toBe('&7   /exploration')
     expect(owned).not.toHaveProperty('structureConditions')

@@ -951,8 +951,8 @@ A Nether region discovery must explicitly produce:
 world = nether
 ```
 
-It must not rely on the existing `%aach_custom_regions_discovered%` or
-`%aach_custom_hearts_discovered%` state placeholders.
+It must not rely on the existing `%explorationcore_regions_discovered%` or
+`%explorationcore_hearts_discovered%` state placeholders.
 
 ------------------------------------------------------------------------
 

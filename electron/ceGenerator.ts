@@ -110,7 +110,7 @@ function generateDiscoverOnceEvent(
     const displayName = formatRegionDisplayName(region)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=village player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=village player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% villages=%aach_custom_villages_discovered%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=village player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% villages=%explorationcore_villages_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'village', displayName, 0)
   } else if (region.kind === 'region') {
@@ -118,7 +118,7 @@ function generateDiscoverOnceEvent(
     const displayName = formatRegionDisplayName(region)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${displayName} diff=${diff}`,
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% regions=%explorationcore_regions_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'region', displayName, diff)
   } else if (region.kind === 'nerve') {
@@ -126,7 +126,7 @@ function generateDiscoverOnceEvent(
     const parentDisplayName = formatRegionTitle(parentRegionId)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=nerve player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% nerves=%aach_custom_nerves_discovered%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% nerves=%explorationcore_nerves_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
   } else {
@@ -134,7 +134,7 @@ function generateDiscoverOnceEvent(
     const parentDisplayName = formatRegionTitle(parentRegionId)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=heart player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% hearts=%aach_custom_hearts_discovered%',
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% hearts=%explorationcore_hearts_discovered%',
     ]
     if (region.kind === 'heart') {
       actions = prependRecordCommand(actions, region, 'heart', parentDisplayName, 0)
@@ -154,7 +154,7 @@ function generateStructureDiscoverOnceEvent(region: RegionRecord, customCounter:
   const actions = prependRecordCommand(
     [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
-      `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%aach_custom_${customCounter}% structures_found=%aach_custom_structures_found%`,
+      `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%explorationcore_${customCounter}% structures_found=%explorationcore_structures_found%`,
     ],
     region,
     'structure',
@@ -256,7 +256,7 @@ function generateFirstJoinEvent(
   }
   actions.push(
     `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${startDisplayName} diff=${startDiff}`,
-    'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%',
+    'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% regions=%explorationcore_regions_discovered%',
     'wait: 10',
     'title: 20;100;20;Your first reward!;Open crates with /cc',
     'console_command: cc give virtual RegionCrate 1 %player%'
