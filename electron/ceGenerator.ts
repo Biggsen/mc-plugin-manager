@@ -1,6 +1,5 @@
 const yaml = require('yaml')
 
-import { generateCommandId } from './aaGenerator'
 import { starterCompassWouldGenerate } from './mcCompassCommands'
 import type { StructureFamiliesMap } from './aaGenerator'
 import type { RegionRecord, OnboardingConfig } from './types'
@@ -25,10 +24,6 @@ function tpCommand(tp: OnboardingConfig['teleport']): string {
     return `${base} ${tp.yaw} ${tp.pitch}`
   }
   return base
-}
-
-function getAACommandId(region: RegionRecord): string {
-  return region.discover.commandIdOverride || generateCommandId(region.id)
 }
 
 function formatRegionDisplayName(region: RegionRecord): string {
@@ -105,68 +100,16 @@ function prependRecordCommand(
   return [explorationCoreRecordCommand(region, entityType, displayName, difficulty), ...actions]
 }
 
-function recipeForRegion(region: RegionRecord): { counters: string[]; crate?: string } {
-  if (region.kind === 'village') {
-    return {
-      counters: ['Custom.villages_discovered', 'Custom.total_discovered'],
-      crate: 'VillageCrate',
-    }
-  }
-
-  if (region.kind === 'heart') {
-    if (region.world === 'nether') {
-      return {
-        counters: ['Custom.nether_hearts_discovered', 'Custom.total_discovered'],
-        crate: 'HeartCrate',
-      }
-    }
-    return {
-      counters: ['Custom.hearts_discovered', 'Custom.total_discovered'],
-      crate: 'HeartCrate',
-    }
-  }
-
-  if (region.kind === 'nerve') {
-    return {
-      counters: ['Custom.nerves_discovered', 'Custom.total_discovered'],
-      crate: 'NerveCrate',
-    }
-  }
-
-  // regular regions
-  if (region.world === 'nether') {
-    return {
-      counters: ['Custom.nether_regions_discovered', 'Custom.total_discovered'],
-      crate: 'RegionCrate',
-    }
-  }
-
-  return {
-    counters: ['Custom.regions_discovered', 'Custom.total_discovered'],
-    crate: 'RegionCrate',
-  }
-}
-
 function generateDiscoverOnceEvent(
   region: RegionRecord,
   regionBands: Record<string, string> | undefined
 ): CEEvent {
-  const cmd = getAACommandId(region)
-  const recipe = recipeForRegion(region)
-
   let actions: string[]
 
   if (region.kind === 'village') {
     const displayName = formatRegionDisplayName(region)
     actions = [
-      'wait: 3',
-      `console_command: aach give ${cmd} %player%`,
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=village player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
-      `console_command: cc give virtual ${recipe.crate} 1 %player%`,
-      'wait: 6',
-      'console_command: aach add 1 Custom.villages_discovered %player%',
-      'wait: 6',
-      'console_command: aach add 1 Custom.total_discovered %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=village player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% villages=%aach_custom_villages_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'village', displayName, 0)
@@ -174,33 +117,15 @@ function generateDiscoverOnceEvent(
     const diff = difficultyToDiff(regionBands?.[region.id])
     const displayName = formatRegionDisplayName(region)
     actions = [
-      'wait: 3',
-      `console_command: aach give ${cmd} %player%`,
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${displayName} diff=${diff}`,
-      `console_command: cc give virtual ${recipe.crate} 1 %player%`,
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%',
     ]
-    if (region.description?.trim()) {
-      actions.push(`console_command: lp user %player% permission set bookgui.book.${region.id} true`)
-    }
-    actions.push(
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[0]} %player%`,
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[1]} %player%`,
-      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
-    )
     actions = prependRecordCommand(actions, region, 'region', displayName, diff)
   } else if (region.kind === 'nerve') {
     const parentRegionId = region.id.startsWith('nerve_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
     actions = [
-      `console_command: aach give ${cmd} %player%`,
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=nerve player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
-      `console_command: cc give virtual ${recipe.crate} 1 %player%`,
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[0]} %player%`,
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% nerves=%aach_custom_nerves_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
@@ -208,13 +133,7 @@ function generateDiscoverOnceEvent(
     const parentRegionId = region.id.startsWith('heart_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
     actions = [
-      `console_command: aach give ${cmd} %player%`,
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=heart player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
-      `console_command: cc give virtual ${recipe.crate} 1 %player%`,
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[0]} %player%`,
-      'wait: 6',
-      `console_command: aach add 1 ${recipe.counters[1]} %player%`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% hearts=%aach_custom_hearts_discovered%',
     ]
     if (region.kind === 'heart') {
@@ -231,17 +150,10 @@ function generateDiscoverOnceEvent(
 }
 
 function generateStructureDiscoverOnceEvent(region: RegionRecord, customCounter: string): CEEvent {
-  const cmd = getAACommandId(region)
   const displayName = formatRegionDisplayName(region)
   const actions = prependRecordCommand(
     [
-      'wait: 3',
-      `console_command: aach give ${cmd} %player%`,
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=${displayName} diff=0`,
-      'wait: 6',
-      `console_command: aach add 1 Custom.${customCounter} %player%`,
-      'wait: 6',
-      'console_command: aach add 1 Custom.structures_found %player%',
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ${customCounter}=%aach_custom_${customCounter}% structures_found=%aach_custom_structures_found%`,
     ],
     region,
@@ -332,25 +244,20 @@ function generateFirstJoinEvent(
   const startRegionId = startRegion.id
   const startDisplayName = formatRegionDisplayName(startRegion)
   const startDiff = difficultyToDiff(regionBands?.[startRegionId])
+  const recorded = prependRecordCommand([], startRegion, 'region', startDisplayName, startDiff)
   const actions: string[] = [
     tp,
     'wait: 1',
     'title: 20;100;20;Welcome to {SERVER_NAME};Where the journey matters',
     'wait: 10',
-    'console_command: aach give {START_REGION_AACH} %player%',
-    `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${startDisplayName} diff=${startDiff}`,
-    'console_command: aach add 1 Custom.regions_discovered %player%',
   ]
-
-  if (hasStartRegionWithDescription) {
-    actions.push(
-      `console_command: lp user %player% permission set bookgui.book.${startRegion.id} true`
-    )
+  if (recorded[0]) {
+    actions.push(`${recorded[0]} nocrate`)
   }
-
   actions.push(
+    `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${startDisplayName} diff=${startDiff}`,
+    'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%',
     'wait: 10',
-    'console_command: aach add 1 Custom.total_discovered %player%',
     'title: 20;100;20;Your first reward!;Open crates with /cc',
     'console_command: cc give virtual RegionCrate 1 %player%'
   )
@@ -366,20 +273,13 @@ function generateFirstJoinEvent(
   actions.push('wait: 30', 'message: &bFor help on how to play use &e/guides')
 
   if (hasStartRegionWithDescription) {
-    const displayName = formatRegionDisplayName(startRegion)
-    actions.push('wait: 30', `message: &bCurious about ${displayName}? &e/lore ${startRegion.id}`)
+    actions.push('wait: 30', `message: &bCurious about ${startDisplayName}? &e/lore ${startRegion.id}`)
   }
-
-  actions.push(
-    'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%aach_custom_total_discovered% regions=%aach_custom_regions_discovered%'
-  )
 
   return {
     type: 'player_join',
     one_time: true,
-    actions: {
-      default: prependRecordCommand(actions, startRegion, 'region', startDisplayName, startDiff),
-    },
+    actions: { default: actions },
   }
 }
 
@@ -483,20 +383,6 @@ export function partitionOwnedCEEventsForFragments(
   }
 
   return buckets
-}
-
-/**
- * Returns the AA command ID for the start region (used for first_join placeholder substitution).
- */
-export function getStartRegionAachId(
-  onboarding: OnboardingConfig,
-  regions: RegionRecord[]
-): string {
-  const startId = onboarding.startRegionId
-  const startRegion =
-    regions.find((r) => r.id === startId && r.world === 'overworld') ||
-    regions.find((r) => r.id === startId)
-  return startRegion ? getAACommandId(startRegion) : generateCommandId(startId)
 }
 
 export function generateOwnedCEEvents(
@@ -655,7 +541,6 @@ function templateBeforeEvents(content: string): string {
 module.exports = {
   generateOwnedCEEvents,
   buildCEConfigBundle,
-  getStartRegionAachId,
   partitionOwnedCEEventsForFragments,
   CE_EVENT_FRAGMENT_BASENAMES,
   CE_OWNED_FRAGMENT_BASENAMES,

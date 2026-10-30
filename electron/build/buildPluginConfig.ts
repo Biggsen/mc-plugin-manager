@@ -17,7 +17,6 @@ const { resolveMilestoneRewardsForServer } = require('../milestoneRewardsResolve
 const {
   generateOwnedCEEvents,
   buildCEConfigBundle,
-  getStartRegionAachId,
   CE_EVENT_FRAGMENT_BASENAMES,
 } = require('../ceGenerator')
 const { generateOwnedTABSections, mergeTABConfig } = require('../tabGenerator')
@@ -148,15 +147,12 @@ export function buildPluginContent(
       const bundle = buildCEConfigBundle(configPath, ownedEvents, profile.regions || [])
       let content = bundle.mainYaml
       const ceEventFragments: Record<string, string> = {}
-      const startAach = getStartRegionAachId(profile.onboarding, profile.regions)
       for (const basename of CE_EVENT_FRAGMENT_BASENAMES) {
         let body = bundle.eventFragmentYamls[basename]
         body = body.replace(/\{SERVER_NAME\}/g, configServerName)
-        body = body.replace(/\{START_REGION_AACH\}/g, startAach)
         ceEventFragments[basename] = body
       }
       content = content.replace(/\{SERVER_NAME\}/g, configServerName)
-      content = content.replace(/\{START_REGION_AACH\}/g, startAach)
       return { content, configPath, isDefault, ceEventFragments }
     }
     case 'tab': {

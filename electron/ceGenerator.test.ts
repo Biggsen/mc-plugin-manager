@@ -3,7 +3,6 @@ import os from 'os'
 import path from 'path'
 import { describe, it, expect } from 'vitest'
 import {
-  getStartRegionAachId,
   generateOwnedCEEvents,
   partitionOwnedCEEventsForFragments,
   buildCEConfigBundle,
@@ -44,39 +43,6 @@ const onboarding: OnboardingConfig = {
   teleport: { world: 'world', x: 100, y: 64, z: 200 },
 }
 
-describe('getStartRegionAachId', () => {
-  it('returns command ID for start region when found in overworld', () => {
-    const regions: RegionRecord[] = [
-      region('cherrybrook', 'region', 'overworld', 'first_join'),
-      region('oak_village', 'village'),
-    ]
-    expect(getStartRegionAachId(onboarding, regions)).toBe('discoverCherrybrook')
-  })
-
-  it('falls back to start region in any world if not in overworld', () => {
-    const regions: RegionRecord[] = [region('cherrybrook', 'region', 'nether', 'on_enter')]
-    expect(getStartRegionAachId(onboarding, regions)).toBe('discoverCherrybrook')
-  })
-
-  it('uses generateCommandId for startRegionId when region not in list', () => {
-    const regions: RegionRecord[] = [region('other_place', 'region')]
-    expect(getStartRegionAachId(onboarding, regions)).toBe('discoverCherrybrook')
-  })
-
-  it('uses commandIdOverride when start region has it', () => {
-    const regions: RegionRecord[] = [
-      region('cherrybrook', 'region', 'overworld', 'first_join', {
-        discover: {
-          method: 'first_join',
-          recipeId: 'region',
-          commandIdOverride: 'customStartAach',
-        },
-      }),
-    ]
-    expect(getStartRegionAachId(onboarding, regions)).toBe('customStartAach')
-  })
-})
-
 describe('generateOwnedCEEvents', () => {
   it('includes first_join, join_log, leave_log, region heart and nerve lodestone tips', () => {
     const regions: RegionRecord[] = [region('cherrybrook', 'region', 'overworld', 'first_join')]
@@ -94,14 +60,13 @@ describe('generateOwnedCEEvents', () => {
     expect(events.region_nerve_discover_once?.conditions).toEqual(['%region% startsWith nerve'])
   })
 
-  it('discover_once for nerve uses NerveCrate and nerves_discovered counter', () => {
+  it('discover_once for nerve keeps the nerve metric lines', () => {
     const regions: RegionRecord[] = [
       region('cherrybrook', 'region', 'overworld', 'first_join'),
       region('nerve_of_aurpeak', 'nerve', 'overworld', 'on_enter'),
     ]
     const events = generateOwnedCEEvents(regions, onboarding)
     const actions = events['nerve_of_aurpeak_discover_once']!.actions!.default as string[]
-    expect(actions.some((a) => a.includes('NerveCrate'))).toBe(true)
     expect(actions.some((a) => a.includes('nerves_discovered'))).toBe(true)
     expect(actions.some((a) => a.includes('entity=nerve'))).toBe(true)
   })
@@ -132,7 +97,7 @@ describe('generateOwnedCEEvents', () => {
     expect(Array.isArray(ev?.actions?.default)).toBe(true)
   })
 
-  it('discover_once keeps hyphenated WorldGuard id in condition and uses hyphen-aware aach id', () => {
+  it('discover_once keeps hyphenated WorldGuard id in the condition', () => {
     const regions: RegionRecord[] = [
       region('cherrybrook', 'region', 'overworld', 'first_join'),
       region('east-wing', 'region', 'overworld', 'on_enter'),
@@ -140,8 +105,6 @@ describe('generateOwnedCEEvents', () => {
     const events = generateOwnedCEEvents(regions, onboarding)
     const ev = events['east-wing_discover_once']
     expect(ev?.conditions).toEqual(['%region% == east-wing'])
-    const actions = ev!.actions!.default as string[]
-    expect(actions.some((a) => a.includes('aach give discoverEastWing'))).toBe(true)
   })
 
   it('discover_once event for village includes village-specific actions', () => {
@@ -154,16 +117,20 @@ describe('generateOwnedCEEvents', () => {
     expect(ev).toBeDefined()
     const actions = ev!.actions!.default as string[]
     expect(actions.some((a) => a.includes('villages_discovered'))).toBe(true)
-    expect(actions.some((a) => a.includes('VillageCrate'))).toBe(true)
   })
 
   it('first_join actions include teleport and start region discovery', () => {
     const regions: RegionRecord[] = [region('cherrybrook', 'region', 'overworld', 'first_join')]
     const events = generateOwnedCEEvents(regions, onboarding)
     const actions = events.first_join!.actions!.default as string[]
-    expect(actions.some((a) => a.startsWith('console_command: tp %player% 100'))).toBe(true)
+    const token = Buffer.from('Cherrybrook', 'utf8').toString('base64url')
+    expect(actions[0]).toContain('console_command: tp %player% 100')
+    expect(actions[3]).toBe('wait: 10')
+    expect(actions[4]).toBe(
+      `console_command: explorationcore record %player% overworld region cherrybrook ${token} 0 nocrate`
+    )
     expect(actions.some((a) => a.includes('Welcome to {SERVER_NAME}'))).toBe(true)
-    expect(actions.some((a) => a.includes('aach give'))).toBe(true)
+    expect(actions.some((a) => a.includes('aach give'))).toBe(false)
     expect(actions.some((a) => a.includes('starter_compass'))).toBe(false)
   })
 
@@ -181,6 +148,7 @@ describe('generateOwnedCEEvents', () => {
     const events = generateOwnedCEEvents(regions, onboarding, undefined, undefined, { x: 100, z: 200 })
     const actions = events.first_join!.actions!.default as string[]
     const crateIdx = actions.indexOf('console_command: cc give virtual RegionCrate 1 %player%')
+    expect(actions[crateIdx - 1]).toBe('title: 20;100;20;Your first reward!;Open crates with /cc')
     expect(actions[crateIdx + 1]).toBe('wait: 20')
     expect(actions[crateIdx + 2]).toBe('message: &6A mysterious compass has been placed in your inventory...')
     expect(actions[crateIdx + 3]).toBe('console_command: starter_compass %player%')
@@ -203,7 +171,7 @@ describe('generateOwnedCEEvents', () => {
     expect(events['inner_core_discover_once']).toBeUndefined()
   })
 
-  it('emits structure discover_once with waits and metrics for family counter only', () => {
+  it('emits structure discover_once with metrics for the family counter only', () => {
     const families = {
       ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' },
     }
@@ -226,13 +194,7 @@ describe('generateOwnedCEEvents', () => {
     const actions = ev!.actions!.default as string[]
     expect(actions).toEqual([
       'console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ancient_city',
-      'wait: 3',
-      'console_command: aach give discoverInnerCore %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
-      'wait: 6',
-      'console_command: aach add 1 Custom.ancient_cities_found %player%',
-      'wait: 6',
-      'console_command: aach add 1 Custom.structures_found %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%aach_custom_ancient_cities_found% structures_found=%aach_custom_structures_found%',
     ])
     expect(actions.some((a) => a.includes('cc give virtual'))).toBe(false)
@@ -369,8 +331,8 @@ describe('ExplorationCore record commands', () => {
     expect(actions[0]).toBe(
       'console_command: explorationcore record %player% overworld region sakonotur U2Frb25vdHVy 2'
     )
-    expect(actions[1]).toBe('wait: 3')
-    expect(actions.some((a) => a.includes('region=Sakonotur diff=2'))).toBe(true)
+    expect(actions[0]).not.toContain('nocrate')
+    expect(actions[1]).toContain('region=Sakonotur diff=2')
   })
 
   it('records a heart and a nerve under the parent title at difficulty 0', () => {
@@ -390,7 +352,7 @@ describe('ExplorationCore record commands', () => {
     expect(heart[0]).toBe(
       'console_command: explorationcore record %player% overworld heart heart_of_sakonotur U2Frb25vdHVy 0'
     )
-    expect(heart[1]).toContain('aach give')
+    expect(heart[1]).toContain('type=discovery entity=heart')
     expect(heart.some((a) => a.includes('region=Sakonotur'))).toBe(true)
     expect(nerve[0]).toBe(
       'console_command: explorationcore record %player% overworld nerve nerve_of_sakonotur U2Frb25vdHVy 0'
@@ -420,13 +382,7 @@ describe('ExplorationCore record commands', () => {
       'console_command: explorationcore record %player% overworld structure inner_core SW5uZXIgQ29yZQ 0 ancient_city'
     )
     expect(actions.slice(1)).toEqual([
-      'wait: 3',
-      'console_command: aach give discoverInnerCore %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=structure player=%player% uuid=%player_uuid% region=Inner Core diff=0',
-      'wait: 6',
-      'console_command: aach add 1 Custom.ancient_cities_found %player%',
-      'wait: 6',
-      'console_command: aach add 1 Custom.structures_found %player%',
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=structure player=%player% uuid=%player_uuid% ancient_cities_found=%aach_custom_ancient_cities_found% structures_found=%aach_custom_structures_found%',
     ])
   })
@@ -472,14 +428,14 @@ describe('ExplorationCore record commands', () => {
     ).toBe(true)
   })
 
-  it('records first_join as a region before the teleport', () => {
+  it('records first_join as a region after the welcome wait', () => {
     const events = generateWithRecording([start])
     const actions = events.first_join!.actions.default as string[]
     const token = Buffer.from('Cherrybrook', 'utf8').toString('base64url')
-    expect(actions[0]).toBe(
-      `console_command: explorationcore record %player% overworld region cherrybrook ${token} 0`
+    expect(actions[0]).toContain('console_command: tp %player%')
+    expect(actions[4]).toBe(
+      `console_command: explorationcore record %player% overworld region cherrybrook ${token} 0 nocrate`
     )
-    expect(actions[1]).toContain('console_command: tp %player%')
     expect(events.join_log!.actions.default.join(' ')).not.toContain('explorationcore')
     expect(events.leave_log!.actions.default.join(' ')).not.toContain('explorationcore')
     expect(events.region_heart_discover_once!.actions.default.join(' ')).not.toContain('explorationcore')
@@ -497,9 +453,12 @@ describe('ExplorationCore record commands', () => {
       undefined,
       villageOnboarding
     )
-    const first = events.first_join!.actions.default[0] as string
-    expect(first).toContain(' overworld region oak_village ')
-    expect(first).not.toContain(' village ')
+    const record = (events.first_join!.actions.default as string[]).find((line) =>
+      line.includes('explorationcore record')
+    )
+    expect(record).toContain(' overworld region oak_village ')
+    expect(record).not.toContain(' village ')
+    expect(record?.endsWith(' nocrate')).toBe(true)
   })
 
   it('emits end and system discoveries without a record command', () => {
@@ -517,9 +476,9 @@ describe('ExplorationCore record commands', () => {
     const endActions = events.outer_islands_discover_once!.actions.default as string[]
     const systemActions = events.spawn_discover_once!.actions.default as string[]
     expect(endActions.join(' ')).not.toContain('explorationcore')
-    expect(endActions[0]).toBe('wait: 3')
+    expect(endActions[0]).toContain('type=discovery entity=region')
     expect(systemActions.join(' ')).not.toContain('explorationcore')
-    expect(systemActions[0]).toContain('aach give')
+    expect(systemActions[0]).toContain('type=discovery entity=heart')
   })
 
   it('fails the build for a bad id, a blank display name, and a missing start region', () => {
