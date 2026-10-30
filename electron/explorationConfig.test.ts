@@ -17,11 +17,31 @@ describe('renderExplorationConfigYaml', () => {
     expect(parsed['server-name']).toBe('Charidh')
     expect(parsed.database.file).toBe('exploration.db')
     expect(parsed.debug).toBe(false)
+    expect(text).toContain('# Experience and claim blocks for a structure the moment it is first recorded.')
+    expect(text).toContain('# {player} and {amount} are filled in when the command is dispatched.')
     expect(parsed.rewards.enabled).toBe(true)
     expect(parsed.rewards['claimblocks-command']).toBe('acb {player} {amount}')
     expect(parsed.rewards.structures.ancient_city).toEqual({ xp: 500, claimblocks: 50 })
     expect(parsed.rewards.structures.swamp_hut).toEqual({ xp: 130, claimblocks: 15 })
     expect(parsed.rewards.structures.woodland_mansion).toEqual({ xp: 350, claimblocks: 35 })
+
+    expect(text).toContain('# CrazyCrates presents the reward.')
+    expect(parsed['discovery-crates'].enabled).toBe(true)
+    expect(parsed['discovery-crates'].command).toBe('cc give virtual {crate} 1 {player}')
+    expect(parsed['discovery-crates'].rewards).toEqual({
+      overworld_region: 'RegionCrate',
+      nether_region: 'RegionCrate',
+      overworld_village: 'VillageCrate',
+      overworld_heart: 'HeartCrate',
+      nether_heart: 'HeartCrate',
+      overworld_nerve: 'NerveCrate',
+    })
+
+    expect(text).toContain('# The player is not notified.')
+    expect(parsed['region-books'].enabled).toBe(true)
+    expect(parsed['region-books'].command).toBe(
+      'lp user {player} permission set bookgui.book.{region} true'
+    )
   })
 
   it('quotes a name that is not a plain YAML scalar', () => {

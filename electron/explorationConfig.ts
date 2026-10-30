@@ -7,11 +7,13 @@ function renderStructureDiscoveryRewards(): string {
   const keys = Object.keys(STRUCTURE_DISCOVERY_XP).sort()
   const lines = [
     '',
-    '# Experience for a structure the moment it is first recorded.',
-    '# Turn this on to pay the xp amounts. Claim blocks are listed for later and are not granted.',
+    '# Experience and claim blocks for a structure the moment it is first recorded.',
+    '# Turn this on to pay the xp amounts and run claimblocks-command.',
+    '# {player} and {amount} are filled in when the command is dispatched.',
     'rewards:',
     '  enabled: true',
     '  claimblocks-command: "acb {player} {amount}"',
+    '',
     '  structures:',
   ]
   for (const key of keys) {
@@ -23,6 +25,37 @@ function renderStructureDiscoveryRewards(): string {
     lines.push(`    ${key}:`, `      xp: ${xp}`, `      claimblocks: ${claimblocks}`)
   }
   return `${lines.join('\n')}\n`
+}
+
+function renderDiscoveryCrates(): string {
+  return `
+# A crate for a region, village, heart, or nerve the moment it is first recorded.
+# Turn this on to run command. {player} and {crate} are filled in when it is dispatched.
+# CrazyCrates presents the reward.
+discovery-crates:
+  enabled: true
+  command: "cc give virtual {crate} 1 {player}"
+
+  rewards:
+    overworld_region: RegionCrate
+    nether_region: RegionCrate
+    overworld_village: VillageCrate
+    overworld_heart: HeartCrate
+    nether_heart: HeartCrate
+    overworld_nerve: NerveCrate
+`
+}
+
+function renderRegionBooks(): string {
+  return `
+# LuckPerms permission for an overworld region the moment it is first recorded.
+# Turn this on to run command. {player} and {region} are filled in when it is dispatched.
+# {player} is the name stored on the discovery. {region} is the region id, lowercased.
+# The player is not notified.
+region-books:
+  enabled: true
+  command: "lp user {player} permission set bookgui.book.{region} true"
+`
 }
 
 /**
@@ -45,5 +78,5 @@ database:
 
 # Logs each recorded discovery and each ignored duplicate.
 debug: false
-${renderStructureDiscoveryRewards()}`
+${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}`
 }
