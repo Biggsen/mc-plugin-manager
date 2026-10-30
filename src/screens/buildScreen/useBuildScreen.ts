@@ -23,6 +23,12 @@ import {
   type CeFileId,
 } from './ceFileCatalog'
 import {
+  ECORE_FILES,
+  ecoreFileVersionLabel,
+  initialEcoreFileSelection,
+  type EcoreFileId,
+} from './ecoreFileCatalog'
+import {
   GUIDE_BOOKS,
   guideBookVersionLabel,
   initialGuideBookSelection,
@@ -80,6 +86,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   )
   const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
   const [ceFileSelection, setCeFileSelection] = useState(initialCeFileSelection)
+  const [ecoreFileSelection, setEcoreFileSelection] = useState(initialEcoreFileSelection)
 
   async function handleBuild() {
     setValidationError(null)
@@ -131,6 +138,13 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       setValidationError('ConditionalEvents requires at least one file')
       return
     }
+    if (
+      pluginOptions.explorationcore.generate &&
+      !ECORE_FILES.some((file) => ecoreFileSelection[file.id])
+    ) {
+      setValidationError('ExplorationCore requires at least one file')
+      return
+    }
 
     if (!testBuild && !buildNote.trim()) {
       setValidationError('Enter a build note (or enable Test build for optional note and no version bump).')
@@ -172,6 +186,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         payload.guideBooks = GUIDE_BOOKS.filter((book) => guideBookSelection[book.filename]).map(
           (book) => book.filename
         )
+      }
+      if (pluginOptions.explorationcore.generate) {
+        payload.ecoreFiles = ECORE_FILES.filter((file) => ecoreFileSelection[file.id]).map((file) => file.id)
       }
       const result = await window.electronAPI.buildConfigs(
         server.id,
@@ -287,6 +304,16 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     [server.ceFileVersions, server.generatorVersions?.ce]
   )
 
+  const getEcoreFileVersionLabel = useCallback(
+    (id: EcoreFileId): string => {
+      return ecoreFileVersionLabel(
+        server.ecoreFileVersions?.[id],
+        server.generatorVersions?.explorationcore
+      )
+    },
+    [server.ecoreFileVersions, server.generatorVersions?.explorationcore]
+  )
+
   const getLastGeneratedVersionLabel = useCallback(
     (id: BuildPluginId): string => {
       const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
@@ -335,6 +362,9 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     ceFileSelection,
     setCeFileSelection,
     getCeFileVersionLabel,
+    ecoreFileSelection,
+    setEcoreFileSelection,
+    getEcoreFileVersionLabel,
     handleOpenOutputFolder,
     handleBuild,
     persistDiscordSrv,

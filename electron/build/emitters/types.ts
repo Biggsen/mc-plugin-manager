@@ -10,6 +10,8 @@ export type EmitterSuccess = {
   guideBookVersions?: Record<string, number>
   /** ConditionalEvents files written by this emit, file id to serial. */
   ceFileVersions?: Record<string, number>
+  /** ExplorationCore files written by this emit, file id to serial. */
+  ecoreFileVersions?: Record<string, number>
 }
 
 export type EmitterResult = EmitterSuccess | EmitterFailure

@@ -7,6 +7,7 @@ import type {
   VotingPluginVoteSite,
 } from '../../types'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
+import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { applyPreviewToSelection } from './previewSelection'
 import type { BuildPluginId } from './buildScreenConstants'
@@ -30,6 +31,8 @@ export interface UsePreviewChangesOptions {
   setCeFileSelection: Dispatch<SetStateAction<Record<CeFileId, boolean>>>
   guideBookSelection: Record<GuideBookFilename, boolean>
   setGuideBookSelection: Dispatch<SetStateAction<Record<GuideBookFilename, boolean>>>
+  ecoreFileSelection: Record<EcoreFileId, boolean>
+  setEcoreFileSelection: Dispatch<SetStateAction<Record<EcoreFileId, boolean>>>
   buildResult: BuildResult | null
   setValidationError: (message: string | null) => void
 }
@@ -49,6 +52,8 @@ export function usePreviewChanges({
   setCeFileSelection,
   guideBookSelection,
   setGuideBookSelection,
+  ecoreFileSelection,
+  setEcoreFileSelection,
   buildResult,
   setValidationError,
 }: UsePreviewChangesOptions) {
@@ -146,23 +151,28 @@ export function usePreviewChanges({
         plugins: pluginOptions,
         ceFiles: ceFileSelection,
         guideBooks: guideBookSelection,
+        ecoreFiles: ecoreFileSelection,
       },
       previewResult.plugins,
       CE_FILES.map((file) => file.id),
-      GUIDE_BOOKS.map((book) => book.filename)
+      GUIDE_BOOKS.map((book) => book.filename),
+      ECORE_FILES.map((file) => file.id)
     )
     setPluginOptions(next.plugins as Record<BuildPluginId, PluginOption>)
     setCeFileSelection(next.ceFiles as Record<CeFileId, boolean>)
     setGuideBookSelection(next.guideBooks as Record<GuideBookFilename, boolean>)
+    setEcoreFileSelection(next.ecoreFiles as Record<EcoreFileId, boolean>)
     setOpened(false)
   }, [
     previewResult,
     pluginOptions,
     ceFileSelection,
     guideBookSelection,
+    ecoreFileSelection,
     setPluginOptions,
     setCeFileSelection,
     setGuideBookSelection,
+    setEcoreFileSelection,
   ])
 
   const loadFileDiff = useCallback(

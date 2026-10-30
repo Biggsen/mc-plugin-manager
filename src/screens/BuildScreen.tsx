@@ -49,6 +49,9 @@ export function BuildScreen({ server, onServerUpdate, onOpenSection, onOpenBuild
         ceFileSelection={build.ceFileSelection}
         setCeFileSelection={build.setCeFileSelection}
         getCeFileVersionLabel={build.getCeFileVersionLabel}
+        ecoreFileSelection={build.ecoreFileSelection}
+        setEcoreFileSelection={build.setEcoreFileSelection}
+        getEcoreFileVersionLabel={build.getEcoreFileVersionLabel}
       />
       <BuildOutputPanel {...build} onOpenBuildSettings={onOpenBuildSettings} />
       <BuildReportPanel {...build} />

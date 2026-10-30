@@ -4,18 +4,20 @@ export interface PreviewSelectionState {
   plugins: Record<string, { generate: boolean }>
   ceFiles: Record<string, boolean>
   guideBooks: Record<string, boolean>
+  ecoreFiles: Record<string, boolean>
 }
 
 /**
  * Check plugins whose preview output differs, and uncheck plugins that already match.
  * Plugins that failed to preview keep their current checkbox.
- * ConditionalEvents and BookGUI file checkboxes narrow to the files that differ.
+ * ConditionalEvents, BookGUI, and ExplorationCore file checkboxes narrow to the files that differ.
  */
 export function applyPreviewToSelection(
   current: PreviewSelectionState,
   preview: PreviewPluginResult[],
   ceFileIds: readonly string[],
-  guideBookFilenames: readonly string[]
+  guideBookFilenames: readonly string[],
+  ecoreFileIds: readonly string[]
 ): PreviewSelectionState {
   const plugins = { ...current.plugins }
   for (const plugin of preview) {
@@ -38,5 +40,12 @@ export function applyPreviewToSelection(
     for (const filename of guideBookFilenames) guideBooks[filename] = changed.has(filename)
   }
 
-  return { plugins, ceFiles, guideBooks }
+  const ecore = preview.find((plugin) => plugin.id === 'explorationcore' && plugin.status === 'changed')
+  const ecoreFiles = { ...current.ecoreFiles }
+  if (ecore) {
+    const changed = new Set(ecore.files.map((file) => file.fileId))
+    for (const id of ecoreFileIds) ecoreFiles[id] = changed.has(id)
+  }
+
+  return { plugins, ceFiles, guideBooks, ecoreFiles }
 }

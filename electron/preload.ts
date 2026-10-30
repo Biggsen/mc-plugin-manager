@@ -173,6 +173,7 @@ export interface ElectronAPI {
       generatePlaceholderAPI?: boolean
       generateVotingPlugin?: boolean
       generateExplorationCore?: boolean
+      ecoreFiles?: string[]
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string
@@ -329,6 +330,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       generatePlaceholderAPI?: boolean
       generateVotingPlugin?: boolean
       generateExplorationCore?: boolean
+      ecoreFiles?: string[]
       buildTarget?: BuildTarget
       discordSrv?: DiscordSrvSettings
       mcTebexSubdomain?: string

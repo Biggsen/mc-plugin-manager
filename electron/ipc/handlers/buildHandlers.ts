@@ -164,6 +164,7 @@ export function registerBuildHandlers(): void {
 
         let guideBookVersionsWritten: Record<string, number> | undefined
         let ceFileVersionsWritten: Record<string, number> | undefined
+        let ecoreFileVersionsWritten: Record<string, number> | undefined
         let fail =
           run(inputs.generateAA, 'aa', () => emitRunPluginBuild('aa', ctx)) ??
           run(inputs.generateCE, 'ce', () => {
@@ -173,7 +174,13 @@ export function registerBuildHandlers(): void {
             }
             return result
           }) ??
-          run(inputs.generateExplorationCore, 'explorationcore', () => emitExplorationTotals(ctx)) ??
+          run(inputs.generateExplorationCore, 'explorationcore', () => {
+            const result = emitExplorationTotals(ctx)
+            if (result.success && result.ecoreFileVersions) {
+              ecoreFileVersionsWritten = result.ecoreFileVersions
+            }
+            return result
+          }) ??
           run(inputs.generateDiscordSRV, 'discordsrv', () => emitDiscordSrv(ctx)) ??
           run(inputs.generateTAB, 'tab', () => emitRunPluginBuild('tab', ctx)) ??
           run(inputs.generateLM, 'lm', () => emitRunPluginBuild('lm', ctx)) ??
@@ -218,6 +225,9 @@ export function registerBuildHandlers(): void {
             : {}),
           ...(ceFileVersionsWritten && Object.keys(ceFileVersionsWritten).length > 0
             ? { ceFileVersionsSnapshot: { ...ceFileVersionsWritten } }
+            : {}),
+          ...(ecoreFileVersionsWritten && Object.keys(ecoreFileVersionsWritten).length > 0
+            ? { ecoreFileVersionsSnapshot: { ...ecoreFileVersionsWritten } }
             : {}),
         }
         saveBuildReport(serverId, buildId, report)

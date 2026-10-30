@@ -11,6 +11,7 @@ import {
 } from '@mantine/core'
 import { BUILD_PLUGINS, PLUGIN_VERSION_KEY_BY_ID } from './buildScreenConstants'
 import { CE_FILES } from './ceFileCatalog'
+import { ECORE_FILES } from './ecoreFileCatalog'
 import { GUIDE_BOOKS } from './guideBookCatalog'
 import type { BuildScreenModel } from './useBuildScreen'
 
@@ -113,6 +114,15 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                     const written = buildReport.ceFileVersionsSnapshot
                     if (written && Object.keys(written).length > 0) {
                       const files = CE_FILES.filter((file) => written[file.id] != null)
+                        .map((file) => `${file.label} v${written[file.id]}`)
+                        .join(', ')
+                      return `✓ ${p.label} (${files})`
+                    }
+                  }
+                  if (p.id === 'explorationcore') {
+                    const written = buildReport.ecoreFileVersionsSnapshot
+                    if (written && Object.keys(written).length > 0) {
+                      const files = ECORE_FILES.filter((file) => written[file.id] != null)
                         .map((file) => `${file.label} v${written[file.id]}`)
                         .join(', ')
                       return `✓ ${p.label} (${files})`

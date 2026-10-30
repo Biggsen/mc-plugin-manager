@@ -115,6 +115,8 @@ export interface ServerProfile {
   guideBookVersions?: Partial<Record<string, number>>
   /** Per ConditionalEvents file emit serial. Absent entries fall back to `generatorVersions.ce`. */
   ceFileVersions?: Partial<Record<string, number>>
+  /** Per ExplorationCore file emit serial. Absent entries fall back to `generatorVersions.explorationcore`. */
+  ecoreFileVersions?: Partial<Record<string, number>>
   /** DiscordSRV build inputs (legacy single-target shape). */
   discordSrv?: DiscordSrvSettings
   /** DiscordSRV build inputs keyed by build target. */
@@ -363,7 +365,7 @@ export interface BuildReport {
     placeholderapi?: boolean
     /** VotingPlugin Config.yml + generated VoteSites.yml; treat absent as false. */
     votingplugin?: boolean
-    /** ExplorationCore config.yml and totals.yml; treat absent as false. */
+    /** ExplorationCore files; treat absent as false. */
     explorationcore?: boolean
   }
   configSources?: {
@@ -392,6 +394,8 @@ export interface BuildReport {
   guideBookVersionsSnapshot?: Record<string, number>
   /** ConditionalEvents files written by this build, with the serial stamped on each file. */
   ceFileVersionsSnapshot?: Record<string, number>
+  /** ExplorationCore files written by this build, with the serial stamped on each file. */
+  ecoreFileVersionsSnapshot?: Record<string, number>
   /** Short note; required for normal builds, optional for test builds. */
   buildNote?: string
   /** When true, generator versions were not bumped (test / iterative emit). */

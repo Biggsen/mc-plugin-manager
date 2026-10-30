@@ -1,0 +1,11 @@
+/** ExplorationCore files that can be written on their own, in emit order. */
+export const ECORE_FILES = [
+  { id: 'config', label: 'Config' },
+  { id: 'totals', label: 'Totals' },
+  { id: 'location-index', label: 'Location index' },
+  { id: 'milestones', label: 'Milestones' },
+] as const
+
+export type EcoreFileId = (typeof ECORE_FILES)[number]['id']
+
+export const ECORE_FILE_IDS: readonly EcoreFileId[] = ECORE_FILES.map((file) => file.id)

@@ -55,6 +55,7 @@ import {
 } from '../utils/votingPluginBundledDir'
 import { generateVoteSitesYaml } from '../voteSitesGenerator'
 import { createBuildSession, type BuildSession } from './buildSession'
+import { ecoreFlatName, ecorePropagatedRelativePath } from './ecoreFileVersions'
 import { buildPluginContent, validatePluginDiff, type BuildInputs } from './buildPluginConfig'
 import {
   diffPlannedFiles,
@@ -259,29 +260,33 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
   return [
     placed(
       ctx,
-      `${ctx.serverName}-explorationcore-config.yml`,
-      path.join('ExplorationCore', 'config.yml'),
-      renderExplorationConfigYaml(ctx.configServerName)
+      ecoreFlatName(ctx.serverName, 'config'),
+      ecorePropagatedRelativePath('config'),
+      renderExplorationConfigYaml(ctx.configServerName),
+      'config'
     ),
     placed(
       ctx,
-      `${ctx.serverName}-explorationcore-totals.yml`,
-      path.join('ExplorationCore', 'totals.yml'),
-      totals
+      ecoreFlatName(ctx.serverName, 'totals'),
+      ecorePropagatedRelativePath('totals'),
+      totals,
+      'totals'
     ),
     placed(
       ctx,
-      `${ctx.serverName}-explorationcore-location-index.yml`,
-      path.join('ExplorationCore', 'location', 'index.yml'),
+      ecoreFlatName(ctx.serverName, 'location-index'),
+      ecorePropagatedRelativePath('location-index'),
       renderLocationIndexYaml(
         buildLocationIndex(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.levelledMobs?.regionBands)
-      )
+      ),
+      'location-index'
     ),
     placed(
       ctx,
-      `${ctx.serverName}-explorationcore-milestones.yml`,
-      path.join('ExplorationCore', 'milestones.yml'),
-      milestones.yaml
+      ecoreFlatName(ctx.serverName, 'milestones'),
+      ecorePropagatedRelativePath('milestones'),
+      milestones.yaml,
+      'milestones'
     ),
   ]
 }

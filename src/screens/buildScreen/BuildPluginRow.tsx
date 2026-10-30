@@ -9,6 +9,7 @@ import {
   type BuildPluginId,
 } from './buildScreenConstants'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
+import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 
 type BuildPluginEntry = (typeof import('./buildScreenConstants').BUILD_PLUGINS)[number]
@@ -36,6 +37,9 @@ export interface BuildPluginRowProps {
   ceFileSelection: Record<CeFileId, boolean>
   onCeFileSelectionChange: (id: CeFileId, checked: boolean) => void
   ceFileVersionLabels: Record<CeFileId, string>
+  ecoreFileSelection: Record<EcoreFileId, boolean>
+  onEcoreFileSelectionChange: (id: EcoreFileId, checked: boolean) => void
+  ecoreFileVersionLabels: Record<EcoreFileId, string>
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -191,6 +195,9 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     ceFileSelection,
     onCeFileSelectionChange,
     ceFileVersionLabels,
+    ecoreFileSelection,
+    onEcoreFileSelectionChange,
+    ecoreFileVersionLabels,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
@@ -210,7 +217,7 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
         <Stack gap={2} flex={1} miw={0}>
           <Group gap={8} wrap="wrap">
             <Text size="sm">{plugin.label}</Text>
-            {plugin.id !== 'bookgui' && plugin.id !== 'ce' && (
+            {plugin.id !== 'bookgui' && plugin.id !== 'ce' && plugin.id !== 'explorationcore' && (
               <Text size="xs" c="dimmed">
                 Last generated: {lastGeneratedLabel}
               </Text>
@@ -305,6 +312,27 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                   />
                   <Text size="xs" c="dimmed">
                     Last generated: {ceFileVersionLabels[file.id]}
+                  </Text>
+                </Group>
+              ))}
+            </Stack>
+          )}
+
+          {checked && plugin.id === 'explorationcore' && (
+            <Stack gap={4} mt={4}>
+              <Text fz="xs" c="dimmed">
+                Only checked files are written. The others keep their current version.
+              </Text>
+              {ECORE_FILES.map((file) => (
+                <Group key={file.id} gap={8} wrap="nowrap">
+                  <Checkbox
+                    size="xs"
+                    label={file.label}
+                    checked={ecoreFileSelection[file.id]}
+                    onChange={(e) => onEcoreFileSelectionChange(file.id, e.currentTarget.checked)}
+                  />
+                  <Text size="xs" c="dimmed">
+                    Last generated: {ecoreFileVersionLabels[file.id]}
                   </Text>
                 </Group>
               ))}

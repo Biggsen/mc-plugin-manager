@@ -30,6 +30,8 @@ type OutputSlice = Pick<
   | 'setCeFileSelection'
   | 'guideBookSelection'
   | 'setGuideBookSelection'
+  | 'ecoreFileSelection'
+  | 'setEcoreFileSelection'
   | 'outDir'
   | 'handleOpenOutputFolder'
   | 'openFolderError'
@@ -87,6 +89,8 @@ export function BuildOutputPanel({
     setCeFileSelection,
     guideBookSelection,
     setGuideBookSelection,
+    ecoreFileSelection,
+    setEcoreFileSelection,
   } = props
 
   const preview = usePreviewChanges({
@@ -104,6 +108,8 @@ export function BuildOutputPanel({
     setCeFileSelection,
     guideBookSelection,
     setGuideBookSelection,
+    ecoreFileSelection,
+    setEcoreFileSelection,
     buildResult,
     setValidationError,
   })

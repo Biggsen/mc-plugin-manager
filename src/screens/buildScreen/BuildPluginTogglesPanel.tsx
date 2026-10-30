@@ -4,6 +4,7 @@ import type { VotingPluginVoteSite } from '../../types'
 import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
+import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
@@ -31,6 +32,9 @@ type PluginTogglesSlice = Pick<
   | 'ceFileSelection'
   | 'setCeFileSelection'
   | 'getCeFileVersionLabel'
+  | 'ecoreFileSelection'
+  | 'setEcoreFileSelection'
+  | 'getEcoreFileVersionLabel'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
@@ -86,6 +90,9 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
     ceFileSelection,
     setCeFileSelection,
     getCeFileVersionLabel,
+    ecoreFileSelection,
+    setEcoreFileSelection,
+    getEcoreFileVersionLabel,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -160,6 +167,13 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
             ceFileVersionLabels={Object.fromEntries(
               CE_FILES.map((file) => [file.id, getCeFileVersionLabel(file.id)])
             ) as Record<CeFileId, string>}
+            ecoreFileSelection={ecoreFileSelection}
+            onEcoreFileSelectionChange={(id: EcoreFileId, checked: boolean) =>
+              setEcoreFileSelection((prev) => ({ ...prev, [id]: checked }))
+            }
+            ecoreFileVersionLabels={Object.fromEntries(
+              ECORE_FILES.map((file) => [file.id, getEcoreFileVersionLabel(file.id)])
+            ) as Record<EcoreFileId, string>}
           />
         ))}
       </Stack>

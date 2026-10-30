@@ -52,4 +52,41 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
     expect(markup).toContain('ConditionalEvents (Overworld regions v31, Potions v4)')
     expect(markup).not.toContain('ConditionalEvents (v30)')
   })
+
+  it('names the ExplorationCore files written by the build', () => {
+    const report: BuildReport = {
+      buildId: 'build-1',
+      timestamp: '2026-10-16T00:00:00.000Z',
+      regionCounts,
+      generated: {
+        aa: false,
+        bookgui: false,
+        ce: false,
+        tab: false,
+        lm: false,
+        mc: false,
+        cw: false,
+        explorationcore: true,
+      },
+      warnings: [],
+      errors: [],
+      generatorVersionsSnapshot: { explorationcore: 4 },
+      ecoreFileVersionsSnapshot: { milestones: 5, config: 2 },
+    }
+    const server = { generatorVersions: { explorationcore: 4 } } as ServerProfile
+    const markup = renderToStaticMarkup(
+      createElement(
+        MantineProvider,
+        null,
+        createElement(BuildReportPanel, {
+          server,
+          buildReport: report,
+          pastBuilds: [],
+          loadBuildReport: async () => {},
+        })
+      )
+    )
+    expect(markup).toContain('ExplorationCore (Config v2, Milestones v5)')
+    expect(markup).not.toContain('ExplorationCore (v4)')
+  })
 })

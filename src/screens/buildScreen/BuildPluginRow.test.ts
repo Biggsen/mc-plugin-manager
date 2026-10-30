@@ -5,10 +5,12 @@ import { describe, expect, it } from 'vitest'
 import { BUILD_PLUGINS } from './buildScreenConstants'
 import { BuildPluginRow, type BuildPluginRowProps } from './BuildPluginRow'
 import { CE_FILES, initialCeFileSelection } from './ceFileCatalog'
+import { ECORE_FILES, initialEcoreFileSelection } from './ecoreFileCatalog'
 import { GUIDE_BOOKS, initialGuideBookSelection } from './guideBookCatalog'
 
 const ce = BUILD_PLUGINS.find((plugin) => plugin.id === 'ce')!
 const bookgui = BUILD_PLUGINS.find((plugin) => plugin.id === 'bookgui')!
+const explorationcore = BUILD_PLUGINS.find((plugin) => plugin.id === 'explorationcore')!
 
 const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> = {
   lastGeneratedLabel: 'v6',
@@ -33,6 +35,11 @@ const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> 
   ceFileVersionLabels: Object.fromEntries(
     CE_FILES.map((file) => [file.id, file.id === 'overworld-regions' ? 'v31' : 'not generated yet'])
   ) as BuildPluginRowProps['ceFileVersionLabels'],
+  ecoreFileSelection: initialEcoreFileSelection(),
+  onEcoreFileSelectionChange: () => {},
+  ecoreFileVersionLabels: Object.fromEntries(
+    ECORE_FILES.map((file) => [file.id, file.id === 'milestones' ? 'v8' : 'not generated yet'])
+  ) as BuildPluginRowProps['ecoreFileVersionLabels'],
 }
 
 function markup(plugin: BuildPluginRowProps['plugin'], checked: boolean): string {
@@ -59,6 +66,18 @@ describe('BuildPluginRow ConditionalEvents files', () => {
     expect(markup(ce, true)).not.toContain('Last generated: v6')
     expect(markup(ce, true)).toContain('Only checked files are written')
     expect(markup(ce, true)).not.toContain('ExplorationCore record commands')
+  })
+})
+
+describe('BuildPluginRow ExplorationCore files', () => {
+  it('lists file versions only when ExplorationCore is selected', () => {
+    expect(markup(explorationcore, false)).not.toContain('Location index')
+    expect(markup(explorationcore, false)).not.toContain('Last generated: v6')
+    expect(markup(explorationcore, true)).toContain('Location index')
+    expect(markup(explorationcore, true)).toContain('Milestones')
+    expect(markup(explorationcore, true)).toContain('Last generated: v8')
+    expect(markup(explorationcore, true)).not.toContain('Last generated: v6')
+    expect(markup(explorationcore, true)).toContain('Only checked files are written')
   })
 })
 
