@@ -70,8 +70,9 @@ export function MilestoneRewardsLibraryScreen({
     <Stack gap="md">
       <Group justify="space-between">
         <Text size="sm" c="dimmed" maw={560}>
-          Global presets for AdvancedAchievements named milestone rewards (first discovery, half, all, and
-          structure quarter/half/¾/full). Assign one preset per server; tier counts stay dynamic at build time.
+          Global presets for named milestone rewards (first discovery, half, all, and structure
+          quarter/half/¾/full). Assign one preset per server. It is applied when writing ExplorationCore
+          milestones.yml. Tier counts stay dynamic at build time.
         </Text>
         <Group gap="xs">
           <Button variant="default" onClick={() => void loadLibrary()}>

@@ -1,6 +1,6 @@
 const yaml = require('yaml')
 
-import { STRUCTURE_DISCOVERY_CLAIM_BLOCKS, STRUCTURE_DISCOVERY_XP } from './aaCommands'
+import { STRUCTURE_DISCOVERY_CLAIM_BLOCKS, STRUCTURE_DISCOVERY_XP } from './shared/structureDiscoveryRewards'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
 function renderStructureDiscoveryRewards(): string {

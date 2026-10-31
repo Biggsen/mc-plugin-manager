@@ -105,7 +105,7 @@ export interface ServerProfile {
   dropTables?: DropTablesServerAssignment
   /** Which global CrazyCrates library entries to emit for this server (by library entry id). Empty = all default bundled crates. */
   crazyCrates?: CrazyCratesServerAssignment
-  /** Optional global milestone rewards library preset for AA Custom named milestones. */
+  /** Optional global milestone rewards library preset, applied when writing ExplorationCore milestones.yml. */
   milestoneRewards?: MilestoneRewardsServerAssignment
   /** VotingPlugin vote sites for generated VoteSites.yml. */
   votingPlugin?: VotingPluginServerConfig
@@ -539,12 +539,12 @@ export interface CrateLibraryDeleteResult {
   removedFromServers?: { id: string; name: string }[]
 }
 
-/** Reward payload for one AA milestone slot (maps to AdvancedAchievements `Reward`). */
+/** Reward payload for one named milestone slot. */
 export interface AAMilestoneReward {
   experience?: number
   /** Written at build time as `acb PLAYER +N` and `Display: N claimblocks`. */
   claimblocks?: number
-  /** AA format: `"diamond 8"` or `["diamond 8", "emerald 16"]`. */
+  /** Item lines such as `"diamond 8"` or `["diamond 8", "emerald 16"]`. */
   items?: string | string[]
   command?: { execute: string[]; display?: string }
 }
@@ -595,7 +595,7 @@ export interface MilestoneRewardsLibraryDeleteResult {
   removedFromServers?: { id: string; name: string }[]
 }
 
-/** Resolved milestone reward slots for AA build overlay. */
+/** Resolved milestone reward slots applied when writing ExplorationCore milestones.yml. */
 export interface ResolvedMilestoneRewards {
   profileId: string
   categories: Partial<Record<AAMilestoneCategoryKey, AAMilestoneCategorySlots>>

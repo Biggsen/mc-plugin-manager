@@ -1,6 +1,9 @@
 import type { AAMilestoneCategorySlots, RegionRecord } from '../types'
-import { claimblocksFromAcbLine } from './claimblocksReward'
 import { toRomanLevel } from './ceRewardTokens'
+import {
+  EXPLORATION_MILESTONE_TEMPLATES,
+  type ExplorationTemplateEntry,
+} from './explorationMilestoneTemplates'
 import { computeRegionCounts, countRegionsByKind } from './regionCounts'
 
 type TierMarker = number | 'half' | 'all'
@@ -76,13 +79,10 @@ export interface MilestoneRow {
   message: string
   role: MilestoneRole
   kind: MilestoneKind
-  aaType?: string
   broadcast?: string
   promotionCommand?: string
   librarySlot?: MilestoneLibrarySlot
   fallbackReward: MilestoneRewardParts
-  /** Exploration and structures-found rows clone this. Total and family rows do not. */
-  templateEntry?: Record<string, any>
 }
 
 export interface MilestoneCategory {
@@ -114,18 +114,11 @@ export function indefiniteArticleFor(displayName: string): 'a' | 'an' {
   return /^[aeiou]/u.test(firstWord) ? 'an' : 'a'
 }
 
-/** AACH `say` line. Null when the display name is not a Legend title. */
-export function legendAlertSayLine(displayName: string): string | null {
-  const name = displayName.trim()
-  if (!name || !/\bLegend$/u.test(name)) return null
-  const article = indefiniteArticleFor(name)
-  return `say §6PLAYER§7 has become ${article} §6${name.toUpperCase()}§7!`
-}
-
 export function broadcastFromLegendName(displayName: string): string | undefined {
-  const say = legendAlertSayLine(displayName)
-  if (!say) return undefined
-  return say.replace(/^say\s+/i, '').replace('PLAYER', '{player}')
+  const name = displayName.trim()
+  if (!name || !/\bLegend$/u.test(name)) return undefined
+  const article = indefiniteArticleFor(name)
+  return `§6{player}§7 has become ${article} §6${name.toUpperCase()}§7!`
 }
 
 export function librarySlotForRole(role: MilestoneRole): MilestoneLibrarySlot | undefined {
@@ -202,45 +195,12 @@ function emptyReward(): MilestoneRewardParts {
   return { execute: [] }
 }
 
-export function rewardPartsFromAaReward(reward: unknown): MilestoneRewardParts {
-  if (!reward || typeof reward !== 'object') return emptyReward()
-  const r = reward as Record<string, unknown>
-  const parts = emptyReward()
-  if (typeof r.Experience === 'number' && Number.isFinite(r.Experience)) {
-    parts.experience = r.Experience
+function copyReward(reward: MilestoneRewardParts): MilestoneRewardParts {
+  return {
+    ...reward,
+    execute: [...reward.execute],
+    ...(Array.isArray(reward.items) ? { items: [...reward.items] } : {}),
   }
-  if (typeof r.Item === 'string' && r.Item.trim()) {
-    parts.items = r.Item.trim()
-  } else if (Array.isArray(r.Item)) {
-    const items = r.Item.map(String)
-      .map((s) => s.trim())
-      .filter(Boolean)
-    if (items.length > 0) parts.items = items
-  }
-  const command = r.Command
-  const execute =
-    command && typeof command === 'object'
-      ? normalizeExecute((command as Record<string, unknown>).Execute)
-      : []
-  let claimSum = 0
-  let sawAcb = false
-  for (const line of execute) {
-    const amount = claimblocksFromAcbLine(line)
-    if (amount != null) {
-      claimSum += amount
-      sawAcb = true
-    } else {
-      parts.execute.push(line)
-    }
-  }
-  if (sawAcb) parts.claimblocks = claimSum
-  return parts
-}
-
-function normalizeExecute(execute: unknown): string[] {
-  if (Array.isArray(execute)) return execute.map(String)
-  if (typeof execute === 'string') return [execute]
-  return []
 }
 
 function adjustExplorationMessage(
@@ -293,12 +253,12 @@ function adjustExplorationMessage(
 }
 
 function selectExplorationTemplateEntry(
-  templateCategory: Record<string, any>,
+  templateCategory: Record<string, ExplorationTemplateEntry>,
   tierValue: number,
   half: number,
   isAllTier: boolean,
   isHalfTier: boolean
-): any {
+): ExplorationTemplateEntry | undefined {
   const hasHalfTemplate = '_half' in templateCategory
   const hasAllTemplate = '_all' in templateCategory
   const numericKeys = Object.keys(templateCategory)
@@ -329,7 +289,7 @@ function selectExplorationTemplateEntry(
 }
 
 export function describeExplorationCategory(
-  templateCategory: Record<string, any>,
+  templateCategory: Record<string, ExplorationTemplateEntry>,
   calculatedTiers: number[],
   total: number,
   categoryName: string,
@@ -355,11 +315,17 @@ export function describeExplorationCategory(
     if (!templateEntry) continue
 
     const role: MilestoneRole = isAllTier ? 'all' : isHalfTier ? 'half' : isFirstTier ? 'first' : 'middle'
-    const rawMessage = typeof templateEntry.Message === 'string' ? templateEntry.Message : ''
-    const message = rawMessage
-      ? adjustExplorationMessage(rawMessage, tierValue, categoryName, isAllTier, isHalfTier, oddCeilHalf)
+    const message = templateEntry.message
+      ? adjustExplorationMessage(
+          templateEntry.message,
+          tierValue,
+          categoryName,
+          isAllTier,
+          isHalfTier,
+          oddCeilHalf
+        )
       : ''
-    const displayName = typeof templateEntry.DisplayName === 'string' ? templateEntry.DisplayName : ''
+    const displayName = templateEntry.displayName
 
     rows.push({
       category: categoryName,
@@ -369,11 +335,9 @@ export function describeExplorationCategory(
       message,
       role,
       kind: 'exploration',
-      aaType: typeof templateEntry.Type === 'string' ? templateEntry.Type : undefined,
       broadcast: broadcastFromLegendName(displayName),
       librarySlot: librarySlotForRole(role),
-      fallbackReward: rewardPartsFromAaReward(templateEntry.Reward),
-      templateEntry,
+      fallbackReward: copyReward(templateEntry.reward),
     })
   }
 
@@ -422,7 +386,6 @@ export function describeTotalDiscovered(explorationTotal: number, serverName: st
       message: `${p}% of ${serverName} explored!`,
       role: 'middle',
       kind: 'total',
-      aaType: p < 50 ? 'normal' : 'rare',
       broadcast,
       promotionCommand: 'lp user {player} promote explorer',
       fallbackReward: emptyReward(),
@@ -471,7 +434,7 @@ export function structuresFoundTenSegmentIndex(
   return 3
 }
 
-/** Tier values and template source for structures_found (named milestones beat every-10 on collision). */
+/** Tier values for structures_found (named milestones beat every-10 on collision). */
 export function structuresFoundTierSpecs(
   total: number
 ): Array<{ value: number; source: StructuresFoundSource }> {
@@ -536,36 +499,6 @@ export function structuresFoundTenDisplayNames(total: number): Record<number, st
   return Object.fromEntries(buildStructuresFoundTenDisplayNames(total))
 }
 
-function pickStructuresFoundTemplateEntry(
-  templateCategory: Record<string, any>,
-  value: number,
-  source: StructuresFoundSource
-): any {
-  if (source === 'quarter' && templateCategory._quarter) return templateCategory._quarter
-  if (source === 'half' && templateCategory._half) return templateCategory._half
-  if (source === 'threeQuarter' && templateCategory._threeQuarter) return templateCategory._threeQuarter
-  if (source === 'all' && templateCategory._all) return templateCategory._all
-
-  const numericKeys = Object.keys(templateCategory)
-    .filter((k) => !Number.isNaN(Number(k)))
-    .map(Number)
-    .sort((a, b) => a - b)
-  if (numericKeys.length === 0) {
-    return (
-      templateCategory._all ??
-      templateCategory._threeQuarter ??
-      templateCategory._half ??
-      templateCategory._quarter
-    )
-  }
-  const key = numericKeys.includes(value)
-    ? value
-    : numericKeys.reduce((prev, curr) =>
-        Math.abs(curr - value) < Math.abs(prev - value) ? curr : prev
-      )
-  return templateCategory[key]
-}
-
 function structuresFoundRole(source: StructuresFoundSource): MilestoneRole {
   return source
 }
@@ -575,29 +508,21 @@ function structuresFoundFallback(source: StructuresFoundSource): MilestoneReward
   return { claimblocks, execute: [] }
 }
 
-export function describeStructuresFound(
-  templateCategory: Record<string, any>,
-  total: number
-): MilestoneRow[] {
-  if (total <= 0 || !templateCategory || typeof templateCategory !== 'object') return []
+export function describeStructuresFound(total: number): MilestoneRow[] {
+  if (total <= 0) return []
   const specs = structuresFoundTierSpecs(total)
   if (specs.length === 0) return []
 
   const tenDisplayNames = buildStructuresFoundTenDisplayNames(total)
-  const milestoneBounds = { ...structuresFoundMilestoneBounds(total), all: total }
   const rows: MilestoneRow[] = []
 
   for (const { value, source } of specs) {
-    const templateEntry = pickStructuresFoundTemplateEntry(templateCategory, value, source)
-    if (!templateEntry) continue
     const role = structuresFoundRole(source)
     let message = ''
     let displayName = ''
-    let aaType = 'rare'
     if (source === 'ten') {
       message = `You found ${value} structures!`
       displayName = tenDisplayNames.get(value) ?? `Structure Wanderer ${toRomanLevel(1)}`
-      aaType = structuresFoundTenSegmentIndex(value, milestoneBounds) === 0 ? 'normal' : 'rare'
     } else if (source === 'quarter') {
       message = 'You found a quarter of all structures!'
       displayName = 'Structure Seeker'
@@ -620,11 +545,9 @@ export function describeStructuresFound(
       message,
       role,
       kind: 'structuresFound',
-      aaType,
       broadcast: broadcastFromLegendName(displayName),
       librarySlot: librarySlotForRole(role),
       fallbackReward: structuresFoundFallback(source),
-      templateEntry,
     })
   }
 
@@ -730,7 +653,6 @@ export function describeStructureFamilies(
           message: `All ${label} Found!`,
           role: 'all',
           kind: 'family',
-          aaType: 'normal',
           broadcast: broadcastFromLegendName(displayName),
           fallbackReward: { experience: setXp, claimblocks: setClaimBlocks, execute: [] },
         },
@@ -766,18 +688,16 @@ const EXPLORATION_CATEGORIES: Array<{
 
 export function assembleMilestoneCategories(
   regions: RegionRecord[],
-  templateConfig: any,
   structureFamilies: StructureFamiliesMap | undefined,
   serverName: string
 ): MilestoneCategory[] {
   const counts = countRegionsByKind(regions)
   const explorationTotal = computeRegionCounts(regions).total
-  const templateCustom = templateConfig?.Custom || {}
   const byKey = new Map<string, MilestoneCategory>()
 
   for (const spec of EXPLORATION_CATEGORIES) {
     const total = spec.count(counts)
-    const templateCategory = templateCustom[spec.key]
+    const templateCategory = EXPLORATION_MILESTONE_TEMPLATES[spec.key]
     if (total <= 0 || !templateCategory) continue
     const tierOptions: TierCalculationOptions = spec.options ?? {}
     const tiers = calculateTiers(spec.template, total, tierOptions)
@@ -789,14 +709,14 @@ export function assembleMilestoneCategories(
     if (rows.length > 0) byKey.set(spec.key, { key: spec.key, rows })
   }
 
-  if (explorationTotal > 0 && templateCustom.total_discovered != null) {
+  if (explorationTotal > 0) {
     const rows = describeTotalDiscovered(explorationTotal, serverName)
     if (rows.length > 0) byKey.set('total_discovered', { key: 'total_discovered', rows })
   }
 
   const structureSitesTotal = countStructureSites(regions)
-  if (structureSitesTotal > 0 && templateCustom.structures_found) {
-    const rows = describeStructuresFound(templateCustom.structures_found, structureSitesTotal)
+  if (structureSitesTotal > 0) {
+    const rows = describeStructuresFound(structureSitesTotal)
     if (rows.length > 0) byKey.set('structures_found', { key: 'structures_found', rows })
   }
 

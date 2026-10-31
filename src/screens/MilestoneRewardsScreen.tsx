@@ -53,8 +53,8 @@ export function MilestoneRewardsScreen({
       <Group justify="space-between">
         <Text size="sm" c="dimmed" maw={560}>
           Choose one milestone rewards preset for this server. When set, named milestone tiers (first, half, all,
-          and structure quarter/half/¾/full) use rewards from the library at AA build time. Leave unset to use
-          bundled template rewards only.
+          and structure quarter/half/¾/full) use rewards from the library when writing ExplorationCore
+          milestones.yml. Leave unset to use the built-in fallback rewards only.
         </Text>
         {onOpenMilestoneRewardsLibrary && (
           <Button variant="light" onClick={onOpenMilestoneRewardsLibrary}>

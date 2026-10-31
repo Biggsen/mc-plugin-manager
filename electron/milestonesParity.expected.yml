@@ -1,0 +1,418 @@
+# Parity Isle milestones. A player already past a threshold is not paid again.
+# Claim blocks use rewards.claimblocks-command from config.yml.
+milestones:
+  villages_discovered:
+    - id: villages_discovered_1
+      threshold: 1
+      display-name: Village Wanderer
+      message: You discovered a village!
+      rewards:
+        xp: 111
+        items:
+          - emerald 4
+    - id: villages_discovered_10
+      threshold: 10
+      display-name: Village Scout
+      message: You discovered 10 villages!
+      rewards:
+        xp: 100
+        items:
+          - diamond 8
+          - emerald 16
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              protection: 4
+    - id: villages_discovered_20
+      threshold: 20
+      display-name: Village Pathfinder
+      message: You discovered 20 villages!
+      rewards:
+        xp: 100
+        items:
+          - diamond 8
+          - emerald 16
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              respiration: 3
+    - id: villages_discovered_30
+      threshold: 30
+      display-name: Village Pioneer
+      message: You discovered 30 villages!
+      rewards:
+        xp: 100
+        items:
+          - diamond 10
+          - emerald 20
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              blast_protection: 4
+    - id: villages_discovered_36
+      threshold: 36
+      display-name: Village Trailblazer
+      message: You discovered half of all the villages!
+      rewards:
+        xp: 200
+        items:
+          - diamond 16
+          - emerald 32
+          - yellow_shulker_box 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              fortune: 3
+    - id: villages_discovered_50
+      threshold: 50
+      display-name: Village Seeker
+      message: You discovered 50 villages!
+      rewards:
+        xp: 100
+        items:
+          - diamond 12
+          - emerald 24
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              depth_strider: 3
+    - id: villages_discovered_60
+      threshold: 60
+      display-name: Village Vanguard
+      message: You discovered 60 villages!
+      rewards:
+        xp: 100
+        items:
+          - iron_ingot 32
+          - diamond 8
+          - emerald 32
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              efficiency: 5
+    - id: villages_discovered_72
+      threshold: 72
+      display-name: Village Legend
+      message: You discovered all the villages!
+      rewards:
+        xp: 300
+        items:
+          - diamond 32
+          - emerald 64
+          - yellow_shulker_box 2
+          - ancient_debris 2
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              efficiency: 5
+      broadcast: §6{player}§7 has become a §6VILLAGE LEGEND§7!
+  regions_discovered:
+    - id: regions_discovered_5
+      threshold: 5
+      display-name: Region Wanderer
+      message: You discovered half of all the regions!
+      rewards:
+        xp: 50
+        items:
+          - diamond 1
+    - id: regions_discovered_10
+      threshold: 10
+      display-name: Region Legend
+      message: You discovered all the regions!
+      rewards:
+        xp: 300
+        items:
+          - elytra 1
+          - light_gray_shulker_box 2
+          - netherite_ingot 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              unbreaking: 3
+      broadcast: §6{player}§7 has become a §6REGION LEGEND§7!
+  hearts_discovered:
+    - id: hearts_discovered_5
+      threshold: 5
+      display-name: Heart Wanderer
+      message: You discovered half of all the Hearts of regions!
+      rewards:
+        xp: 100
+        items:
+          - diamond 4
+          - netherite_scrap 1
+          - compass 1
+    - id: hearts_discovered_10
+      threshold: 10
+      display-name: Heart Legend
+      message: You discovered all the Hearts of regions!
+      rewards:
+        xp: 500
+        items:
+          - diamond 64
+          - netherite_chestplate 1
+          - red_shulker_box 2
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+      broadcast: §6{player}§7 has become a §6HEART LEGEND§7!
+  nerves_discovered:
+    - id: nerves_discovered_5
+      threshold: 5
+      display-name: Nerve Wanderer
+      message: You discovered half of all the Nerves of regions!
+      rewards:
+        xp: 100
+        items:
+          - diamond 4
+          - netherite_scrap 1
+          - compass 1
+    - id: nerves_discovered_10
+      threshold: 10
+      display-name: Nerve Legend
+      message: You discovered all the Nerves of regions!
+      rewards:
+        xp: 500
+        items:
+          - diamond 64
+          - netherite_chestplate 1
+          - red_shulker_box 2
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+      broadcast: §6{player}§7 has become a §6NERVE LEGEND§7!
+  total_discovered:
+    - id: total_discovered_10
+      threshold: 12
+      display-name: Wanderer
+      message: 10% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6WANDERER§7!
+    - id: total_discovered_20
+      threshold: 24
+      display-name: Scout
+      message: 20% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6SCOUT§7!
+    - id: total_discovered_25
+      threshold: 29
+      display-name: Seeker
+      message: 25% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6SEEKER§7!
+    - id: total_discovered_30
+      threshold: 35
+      display-name: Pathfinder
+      message: 30% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6PATHFINDER§7!
+    - id: total_discovered_40
+      threshold: 47
+      display-name: Wayfarer
+      message: 40% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6WAYFARER§7!
+    - id: total_discovered_50
+      threshold: 58
+      display-name: Trailblazer
+      message: 50% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6TRAILBLAZER§7!
+    - id: total_discovered_60
+      threshold: 70
+      display-name: Pioneer
+      message: 60% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6PIONEER§7!
+    - id: total_discovered_70
+      threshold: 82
+      display-name: Outrider
+      message: 70% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become an §6OUTRIDER§7!
+    - id: total_discovered_75
+      threshold: 87
+      display-name: Vanguard
+      message: 75% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6VANGUARD§7!
+    - id: total_discovered_80
+      threshold: 93
+      display-name: Chronicler
+      message: 80% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6CHRONICLER§7!
+    - id: total_discovered_90
+      threshold: 105
+      display-name: Cartographer
+      message: 90% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6CARTOGRAPHER§7!
+    - id: total_discovered_100
+      threshold: 116
+      display-name: Legend
+      message: 100% of Parity Isle explored!
+      promotion:
+        command: lp user {player} promote explorer
+      broadcast: §6{player}§7 has become a §6LEGEND§7!
+  structures_found:
+    - id: structures_found_3
+      threshold: 3
+      display-name: Structure Seeker
+      message: You found a quarter of all structures!
+      rewards:
+        claimblocks: 200
+    - id: structures_found_6
+      threshold: 6
+      display-name: Structure Trailblazer
+      message: You found half of all structures!
+      rewards:
+        claimblocks: 200
+    - id: structures_found_9
+      threshold: 9
+      display-name: Structure Vanguard
+      message: You found three quarters of all structures!
+      rewards:
+        claimblocks: 200
+    - id: structures_found_10
+      threshold: 10
+      display-name: Structure Chronicler I
+      message: You found 10 structures!
+      rewards:
+        claimblocks: 100
+    - id: structures_found_12
+      threshold: 12
+      display-name: Structure Legend
+      message: You found every structure!
+      rewards:
+        claimblocks: 500
+      broadcast: §6{player}§7 has become a §6STRUCTURE LEGEND§7!
+  nether_regions_discovered:
+    - id: nether_regions_discovered_1
+      threshold: 1
+      display-name: Nether Wanderer
+      message: You discovered a Nether region!
+      rewards:
+        xp: 100
+        items:
+          - netherite_scrap 1
+    - id: nether_regions_discovered_4
+      threshold: 4
+      display-name: Nether Trailblazer
+      message: You discovered half of all Nether regions!
+      rewards:
+        xp: 400
+        items:
+          - crying_obsidian 16
+          - blue_shulker_box 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              soul_speed: 3
+          - material: potion
+            amount: 1
+            potion-type: long_fire_resistance
+    - id: nether_regions_discovered_7
+      threshold: 7
+      display-name: Nether Legend
+      message: You discovered all Nether regions!
+      rewards:
+        xp: 800
+        items:
+          - netherite_ingot 2
+          - ancient_debris 2
+          - black_shulker_box 2
+          - respawn_anchor 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              fire_protection: 4
+      broadcast: §6{player}§7 has become a §6NETHER LEGEND§7!
+  nether_hearts_discovered:
+    - id: nether_hearts_discovered_1
+      threshold: 1
+      display-name: Nether Heart Wanderer
+      message: You discovered a Heart of a Nether region!
+      rewards:
+        xp: 500
+        items:
+          - diamond 6
+          - netherite_scrap 2
+          - crying_obsidian 6
+          - material: potion
+            amount: 1
+            potion-type: fire_resistance
+    - id: nether_hearts_discovered_4
+      threshold: 4
+      display-name: Nether Heart Trailblazer
+      message: You discovered half of all Nether Hearts!
+      rewards:
+        xp: 1000
+        items:
+          - netherite_boots 1
+          - red_shulker_box 1
+          - respawn_anchor 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+          - material: potion
+            amount: 2
+            potion-type: fire_resistance
+    - id: nether_hearts_discovered_7
+      threshold: 7
+      display-name: Nether Heart Legend
+      message: You discovered all Nether Hearts!
+      rewards:
+        xp: 1500
+        items:
+          - netherite_boots 1
+          - netherite_helmet 1
+          - ancient_debris 4
+          - black_shulker_box 2
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              mending: 1
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              unbreaking: 3
+          - material: enchanted_book
+            amount: 1
+            enchantments:
+              efficiency: 5
+      broadcast: §6{player}§7 has become a §6NETHER HEART LEGEND§7!
+  ancient_cities_found:
+    - id: ancient_cities_found_12
+      threshold: 12
+      display-name: Ancient City Legend
+      message: All Ancient Cities Found!
+      rewards:
+        xp: 3031
+        claimblocks: 242
+      broadcast: §6{player}§7 has become an §6ANCIENT CITY LEGEND§7!

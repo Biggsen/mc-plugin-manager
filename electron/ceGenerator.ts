@@ -1,7 +1,7 @@
 const yaml = require('yaml')
 
 import { starterCompassWouldGenerate } from './mcCompassCommands'
-import type { StructureFamiliesMap } from './aaGenerator'
+import type { StructureFamiliesMap } from './shared/milestoneTiers'
 import type { RegionRecord, OnboardingConfig } from './types'
 import { formatRegionLabel, formatRegionTitle } from './shared/stringFormatters'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'

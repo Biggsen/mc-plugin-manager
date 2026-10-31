@@ -9,10 +9,6 @@ import type { BuildEmitContext } from '../buildEmitContext'
 import { planEcoreFileEmit, writePlannedEcoreFiles } from '../ecoreFileVersions'
 import type { EmitterResult } from './types'
 
-const fs = require('fs')
-const yaml = require('yaml')
-const { resolveConfigPath } = require('../../utils/configPathResolver')
-
 function renderEcoreBodies(
   ctx: BuildEmitContext,
   selected: ReadonlySet<string>
@@ -35,11 +31,9 @@ function renderEcoreBodies(
     )
   }
   if (selected.has('milestones')) {
-    const templateConfig = yaml.parse(fs.readFileSync(resolveConfigPath('aa'), 'utf-8'))
     const milestoneResolved = resolveMilestoneRewardsForServer(ctx.profile, ctx.buildSession)
     const milestones = renderMilestonesDocument({
       regions,
-      templateConfig,
       structureFamilies: ctx.profile.regionsMeta?.structureFamilies,
       serverName: ctx.configServerName,
       slotsByCategory: milestoneResolved?.categories,

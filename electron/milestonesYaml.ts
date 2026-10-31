@@ -291,14 +291,12 @@ ${body.endsWith('\n') ? body : `${body}\n`}`
 
 export function renderMilestonesDocument(args: {
   regions: RegionRecord[]
-  templateConfig: any
   structureFamilies?: StructureFamiliesMap
   serverName: string
   slotsByCategory?: Partial<Record<string, AAMilestoneCategorySlots>>
 }): MilestonesRenderResult {
   const categories = assembleMilestoneCategories(
     args.regions,
-    args.templateConfig,
     args.structureFamilies,
     args.serverName
   )

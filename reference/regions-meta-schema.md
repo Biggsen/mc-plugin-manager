@@ -93,7 +93,7 @@ When `kind` is `nerve`, **`discover.method` should be `on_enter`** (same as `hea
 |---------------------|--------|----------|-------------|
 | `method`            | string | **Yes**  | One of: `disabled`, `on_enter`, `first_join`, `passive`. See §3.4. |
 | `recipeId`         | string | No (deprecated) | **Omit** in new Region Forge exports. Mc-plugin-manager derives a stored value from `kind` + `world` when absent. If present, must be one of: `none`, `region`, `nether_region`, `end_region`, `heart`, `nerve`, `nether_heart`, `end_heart`, `village`. See §3.5. |
-| `commandIdOverride` | string | No       | Override for AA command ID. If omitted, mc-plugin-manager derives from `id`. |
+| `commandIdOverride` | string | No       | Stored on the region. The build no longer writes an Advanced Achievements command id from it. |
 | `displayNameOverride` | string | No     | Override for AA display name. If omitted, derived from `id`. |
 
 ### 3.4 `discover.method` — Allowed Values
@@ -234,9 +234,9 @@ Only include entries for regions that should have a LevelledMobs region-band rul
 
 ## 7. `structureFamilies` (object, optional)
 
-Metadata for **structure** regions (`kind: structure`): human-readable labels for TAB and the **Advanced Achievements counter name** (suffix after `Custom.`) used for `aach add` and placeholders such as `%explorationcore_<counter>%`.
+Metadata for **structure** regions (`kind: structure`): human-readable labels for TAB and the ExplorationCore statistic name used in placeholders such as `%explorationcore_<counter>%`.
 
-**Totals** (e.g. `14/14` on TAB, AA tier thresholds): **not** stored here. Mc-plugin-manager derives denominators by **counting** imported regions per `structureType` so generated configs always match the region list.
+**Totals** (e.g. `14/14` on TAB, milestone thresholds): **not** stored here. Mc-plugin-manager derives denominators by **counting** imported regions per `structureType` so generated configs always match the region list.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -252,7 +252,7 @@ Unknown keys in `structureFamilies` are ignored unless referenced by a region.
 | Field   | Type   | Required | Description |
 |---------|--------|----------|-------------|
 | `label` | string | **Yes**  | Short label for TAB and UI (e.g. `Ancient Cities`, `Desert Wells`). |
-| `counter` | string | **Yes** | AA counter key **without** the `Custom.` prefix (e.g. `ancient_cities_found`). Used for `Custom.<counter>` in CE and TAB. |
+| `counter` | string | **Yes** | ExplorationCore statistic name (e.g. `ancient_cities_found`). Used in `%explorationcore_<counter>%`. |
 
 Unknown keys on each structure family object are ignored (same forward-compatibility rule as region objects in §3.1).
 

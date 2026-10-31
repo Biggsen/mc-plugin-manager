@@ -2,9 +2,7 @@
  * Build plugin config: generate content for each plugin type and optionally run validation + write.
  * Used by the build-configs IPC handler to avoid repeated per-plugin blocks.
  */
-const fs = require('fs')
 const path = require('path')
-const yaml = require('yaml')
 const {
   resolveConfigPath,
   CONFIG_FILENAMES,
@@ -12,8 +10,7 @@ const {
 } = require('../utils/configPathResolver')
 const { writeTextDual } = require('./dualWrite')
 const { ensureBuildDirectory } = require('../storage')
-const { generateAACommands, generateAACustom, mergeAAConfig } = require('../aaGenerator')
-const { resolveMilestoneRewardsForServer } = require('../milestoneRewardsResolve')
+const { mergeAAConfig } = require('../aaMerge')
 const {
   generateOwnedCEEvents,
   buildCEConfigBundle,
@@ -122,18 +119,7 @@ export function buildPluginContent(
 
   switch (type) {
     case 'aa': {
-      const newCommands = generateAACommands(profile.regions)
-      const templateContent = fs.readFileSync(configPath, 'utf-8')
-      const templateConfig = yaml.parse(templateContent)
-      const milestoneResolved = resolveMilestoneRewardsForServer(profile, session)
-      const newCustom = generateAACustom(
-        profile.regions,
-        templateConfig,
-        profile.regionsMeta?.structureFamilies,
-        configServerName,
-        milestoneResolved?.categories
-      )
-      const content = mergeAAConfig(configPath, newCommands, newCustom)
+      const content = mergeAAConfig(configPath)
       return { content, configPath, isDefault }
     }
     case 'ce': {

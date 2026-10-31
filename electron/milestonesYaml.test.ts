@@ -231,24 +231,6 @@ describe('milestone document from the shared tier rows', () => {
       regions,
       serverName: 'Charidh',
       structureFamilies: { ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' } },
-      templateConfig: {
-        Custom: {
-          nerves_discovered: {
-            1: { Message: 'One Nerve', DisplayName: 'Nerve Wanderer', Type: 'normal', Reward: { Experience: 10, Item: 'diamond 1' } },
-            _all: {
-              Message: 'All Nerves',
-              DisplayName: 'Nerve Legend',
-              Type: 'rare',
-              Reward: { Experience: 80, Item: ['emerald 2'] },
-            },
-          },
-          total_discovered: {},
-          structures_found: {
-            10: { Message: 'ten', DisplayName: 'Structure Wanderer', Type: 'normal' },
-            _all: { Message: 'all', DisplayName: 'Structure Legend', Type: 'rare' },
-          },
-        },
-      },
     })
     const parsed = yaml.parse(rendered.yaml)
     expect(Object.keys(parsed.milestones)).toEqual([
@@ -260,7 +242,10 @@ describe('milestone document from the shared tier rows', () => {
     expect(parsed.milestones.nerves_discovered.map((entry: { threshold: number }) => entry.threshold)).toEqual([1, 3])
     expect(parsed.milestones.nerves_discovered[1].message).toBe('You discovered all the Nerves of regions!')
     expect(parsed.milestones.nerves_discovered[1].broadcast).toContain('{player}')
-    expect(parsed.milestones.nerves_discovered[1].rewards).toEqual({ xp: 80, items: ['emerald 2'] })
+    expect(parsed.milestones.nerves_discovered[1].rewards.xp).toBe(500)
+    expect(parsed.milestones.nerves_discovered[1].rewards.items).toEqual(
+      expect.arrayContaining(['diamond 64', 'netherite_chestplate 1', 'red_shulker_box 2'])
+    )
     expect(parsed.milestones.total_discovered[0].promotion.command).toBe('lp user {player} promote explorer')
     expect(parsed.milestones.structures_found.map((entry: { id: string }) => entry.id)).toEqual(['structures_found_1'])
     expect(parsed.milestones.structures_found[0]['display-name']).toBe('Structure Legend')
@@ -322,16 +307,8 @@ describe('Charidh milestones', () => {
     )
     if (!libraryProfile) return
 
-    const templatePath = path.join(
-      process.cwd(),
-      'reference',
-      'plugin config files',
-      'to be bundled',
-      'advancedachievements-config.yml'
-    )
     const rendered = renderMilestonesDocument({
       regions: profile.regions ?? [],
-      templateConfig: yaml.parse(readFileSync(templatePath, 'utf8')),
       structureFamilies: profile.regionsMeta?.structureFamilies,
       serverName: 'Charidh',
       slotsByCategory: libraryProfile.categories,
@@ -406,16 +383,11 @@ describe('Charidh milestones', () => {
 })
 
 describe('serializer boundaries', () => {
-  it('does not import the AACH generator, and AACH does not import the serializer', () => {
+  it('does not import the Advanced Achievements writer, and that writer does not import the serializer', () => {
     const root = process.cwd()
     const serializer = readFileSync(path.join(root, 'electron/milestonesYaml.ts'), 'utf8')
-    expect(serializer).not.toMatch(/aaGenerator|aaMerge|generateAACustom|aaCustomExploration|aaCustomStructures/)
-    for (const file of [
-      'electron/aaGenerator.ts',
-      'electron/aaMerge.ts',
-      'electron/aaCustomExploration.ts',
-      'electron/aaCustomStructures.ts',
-    ]) {
+    expect(serializer).not.toMatch(/aaMerge|advancedachievements-config/)
+    for (const file of ['electron/aaMerge.ts']) {
       const source = readFileSync(path.join(root, file), 'utf8')
       expect(source).not.toMatch(/milestonesYaml/)
     }

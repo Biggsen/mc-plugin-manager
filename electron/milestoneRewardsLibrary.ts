@@ -1,5 +1,4 @@
 const { existsSync, readFileSync, writeFileSync, mkdirSync } = require('fs')
-const yaml = require('yaml')
 const { randomUUID } = require('crypto')
 
 import type {
@@ -9,8 +8,11 @@ import type {
   MilestoneRewardsLibraryEntry,
 } from './types'
 import { liftClaimblocks, milestoneRewardIsEmpty } from './shared/claimblocksReward'
+import {
+  EXPLORATION_MILESTONE_TEMPLATES,
+  type ExplorationTemplateEntry,
+} from './shared/explorationMilestoneTemplates'
 import { getDataDirectory } from './storage'
-import { resolveConfigPath } from './utils/configPathResolver'
 
 const FILE_NAME = 'milestone-rewards-library.json'
 
@@ -31,8 +33,8 @@ const VALID_CATEGORY_KEYS = new Set<AAMilestoneCategoryKey>([
 
 type SlotKey = keyof AAMilestoneCategorySlots
 
-const IMPORT_SLOT_KEYS: Record<
-  AAMilestoneCategoryKey,
+const LIBRARY_SLOT_KEYS: Record<
+  Exclude<AAMilestoneCategoryKey, 'structures_found'>,
   Partial<Record<SlotKey, string>>
 > = {
   villages_discovered: { first: '1', half: '_half', all: '_all' },
@@ -41,12 +43,6 @@ const IMPORT_SLOT_KEYS: Record<
   nerves_discovered: { first: '1', half: '_half', all: '_all' },
   nether_regions_discovered: { first: '1', half: '4', all: '8' },
   nether_hearts_discovered: { first: '1', half: '4', all: '8' },
-  structures_found: {
-    quarter: '_quarter',
-    half: '_half',
-    threeQuarter: '_threeQuarter',
-    all: '_all',
-  },
 }
 
 const STRUCTURES_DEFAULT_CLAIM: Record<'quarter' | 'half' | 'threeQuarter' | 'all', number> = {
@@ -60,94 +56,41 @@ function getLibraryPath(): string {
   return require('path').join(getDataDirectory(), FILE_NAME)
 }
 
-function normalizeExecuteToLines(execute: unknown): string[] {
-  if (Array.isArray(execute)) return execute.map(String).map((s) => s.trim()).filter(Boolean)
-  if (typeof execute === 'string' && execute.trim()) return [execute.trim()]
-  return []
-}
-
-function rewardFromBundledReward(reward: unknown): AAMilestoneReward | undefined {
-  if (!reward || typeof reward !== 'object') return undefined
-  const r = reward as Record<string, unknown>
-  const out: AAMilestoneReward = {}
-  if (typeof r.Experience === 'number' && Number.isFinite(r.Experience)) {
-    out.experience = r.Experience
+function slotFromTemplate(entry: ExplorationTemplateEntry): AAMilestoneReward | undefined {
+  const reward: AAMilestoneReward = {}
+  if (entry.reward.experience !== undefined) reward.experience = entry.reward.experience
+  if (entry.reward.claimblocks !== undefined) reward.claimblocks = entry.reward.claimblocks
+  if (entry.reward.items !== undefined) {
+    reward.items = Array.isArray(entry.reward.items) ? [...entry.reward.items] : entry.reward.items
   }
-  if (r.Item !== undefined) {
-    if (typeof r.Item === 'string' && r.Item.trim()) {
-      out.items = r.Item.trim()
-    } else if (Array.isArray(r.Item)) {
-      const items = r.Item.map(String).map((s) => s.trim()).filter(Boolean)
-      if (items.length > 0) out.items = items
-    }
+  if (entry.reward.execute.length > 0) {
+    reward.command = { execute: [...entry.reward.execute] }
+    if (entry.commandDisplay) reward.command.display = entry.commandDisplay
   }
-  const cmd = r.Command
-  if (cmd && typeof cmd === 'object') {
-    const c = cmd as Record<string, unknown>
-    const execute = normalizeExecuteToLines(c.Execute)
-    if (execute.length > 0) {
-      out.command = { execute }
-      if (typeof c.Display === 'string' && c.Display.trim()) {
-        out.command.display = c.Display.trim()
-      }
-    }
-  }
-  const lifted = liftClaimblocks(out)
-  if (milestoneRewardIsEmpty(lifted)) return undefined
-  return lifted
+  if (milestoneRewardIsEmpty(reward)) return undefined
+  return reward
 }
 
-function claimblocksReward(amount: number): AAMilestoneReward {
-  return { claimblocks: amount }
-}
-
-function entryAtKey(cat: Record<string, unknown>, key: string): unknown {
-  return cat[key]
-}
-
-export function extractCategorySlotsFromBundled(
-  categoryKey: AAMilestoneCategoryKey,
-  templateCategory: Record<string, unknown>
-): AAMilestoneCategorySlots {
-  const slots: AAMilestoneCategorySlots = {}
-  const keyMap = IMPORT_SLOT_KEYS[categoryKey]
-  if (!keyMap) return slots
-
-  for (const [slot, yamlKey] of Object.entries(keyMap) as [SlotKey, string][]) {
-    const entry = entryAtKey(templateCategory, yamlKey)
-    if (!entry || typeof entry !== 'object') {
-      if (categoryKey === 'structures_found' && slot in STRUCTURES_DEFAULT_CLAIM) {
-        const amount = STRUCTURES_DEFAULT_CLAIM[slot as keyof typeof STRUCTURES_DEFAULT_CLAIM]
-        slots[slot] = claimblocksReward(amount)
-      }
-      continue
-    }
-    const reward = rewardFromBundledReward((entry as Record<string, unknown>).Reward)
-    if (reward) {
-      slots[slot] = reward
-    } else if (categoryKey === 'structures_found' && slot in STRUCTURES_DEFAULT_CLAIM) {
-      const amount = STRUCTURES_DEFAULT_CLAIM[slot as keyof typeof STRUCTURES_DEFAULT_CLAIM]
-      slots[slot] = claimblocksReward(amount)
-    }
-  }
-  return slots
-}
-
-export function importCategoriesFromBundledConfig(): Partial<
+export function defaultMilestoneCategorySlots(): Partial<
   Record<AAMilestoneCategoryKey, AAMilestoneCategorySlots>
 > {
-  const configPath = resolveConfigPath('aa')
-  const parsed = yaml.parse(readFileSync(configPath, 'utf-8')) as { Custom?: Record<string, unknown> }
-  const custom = parsed?.Custom ?? {}
   const categories: Partial<Record<AAMilestoneCategoryKey, AAMilestoneCategorySlots>> = {}
-
-  for (const key of VALID_CATEGORY_KEYS) {
-    const cat = custom[key]
-    if (!cat || typeof cat !== 'object') continue
-    const slots = extractCategorySlotsFromBundled(key, cat as Record<string, unknown>)
-    if (Object.keys(slots).length > 0) {
-      categories[key] = slots
+  for (const key of Object.keys(LIBRARY_SLOT_KEYS) as Array<keyof typeof LIBRARY_SLOT_KEYS>) {
+    const template = EXPLORATION_MILESTONE_TEMPLATES[key]
+    const slots: AAMilestoneCategorySlots = {}
+    for (const [slot, templateKey] of Object.entries(LIBRARY_SLOT_KEYS[key]) as [SlotKey, string][]) {
+      const entry = template?.[templateKey]
+      if (!entry) continue
+      const reward = slotFromTemplate(entry)
+      if (reward) slots[slot] = reward
     }
+    if (Object.keys(slots).length > 0) categories[key] = slots
+  }
+  categories.structures_found = {
+    quarter: { claimblocks: STRUCTURES_DEFAULT_CLAIM.quarter },
+    half: { claimblocks: STRUCTURES_DEFAULT_CLAIM.half },
+    threeQuarter: { claimblocks: STRUCTURES_DEFAULT_CLAIM.threeQuarter },
+    all: { claimblocks: STRUCTURES_DEFAULT_CLAIM.all },
   }
   return categories
 }
@@ -289,7 +232,7 @@ export function ensureDefaultMilestoneRewardsProfile(): MilestoneRewardsLibraryE
   const entry: MilestoneRewardsLibraryEntry = {
     id: randomUUID(),
     name: 'Default (bundled)',
-    categories: importCategoriesFromBundledConfig(),
+    categories: defaultMilestoneCategorySlots(),
     createdAt: iso,
     updatedAt: iso,
   }

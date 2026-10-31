@@ -5,18 +5,9 @@ const yaml = require('yaml')
 const { readFileSync } = require('fs')
 
 /**
- * Remove owned sections from AA config for comparison
- * Owned sections:
- * - Commands (entire section)
- * - Custom.villages_discovered
- * - Custom.regions_discovered
- * - Custom.hearts_discovered
- * - Custom.nerves_discovered
- * - Custom.nether_regions_discovered
- * - Custom.nether_hearts_discovered
- * - Custom.structures_found (rollup; also matched by *_found strip below)
- * - Custom.total_discovered (percent tiers from exploration total)
- * - Custom.<counter> for structure families (keys ending in _found, e.g. ancient_cities_found)
+ * Remove sections the AA build clears before comparison.
+ * Commands is emptied. Milestone categories are deleted: the named
+ * exploration counters, total_discovered, and any Custom key ending in _found.
  */
 function removeOwnedAASections(config: Record<string, unknown>): Record<string, unknown> {
   const cleaned = { ...config } as Record<string, unknown>
