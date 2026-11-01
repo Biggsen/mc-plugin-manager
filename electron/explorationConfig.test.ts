@@ -24,6 +24,7 @@ describe('renderExplorationConfigYaml', () => {
     expect(parsed.rewards.structures.ancient_city).toEqual({ xp: 500, claimblocks: 50 })
     expect(parsed.rewards.structures.swamp_hut).toEqual({ xp: 130, claimblocks: 15 })
     expect(parsed.rewards.structures.woodland_mansion).toEqual({ xp: 350, claimblocks: 35 })
+    expect(parsed.rewards.structures.ocean_monument).toEqual({ xp: 120, claimblocks: 14 })
 
     expect(text).toContain('# CrazyCrates presents the reward.')
     expect(parsed['discovery-crates'].enabled).toBe(true)

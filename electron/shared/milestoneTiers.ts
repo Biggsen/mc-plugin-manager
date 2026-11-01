@@ -559,6 +559,7 @@ const STRUCTURE_SET_DIFFICULTY: Record<string, number> = {
   shipwreck: 1.0,
   desert_pyramid: 1.1,
   desert_well: 1.2,
+  ocean_monument: 1.28,
   buried_treasure: 1.35,
   jungle_temple: 1.5,
   ocean_ruin: 1.0,
