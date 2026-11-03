@@ -145,9 +145,16 @@ function profileChanges(input: RegionsMetaDiffInput): RegionsMetaProfileChange[]
       const prev = existingFamilies[key]
       if (!prev) {
         changes.push({ label: `Structure family ${key}`, detail: 'added' })
-      } else if (prev.label !== next.label || prev.counter !== next.counter) {
+      } else if (
+        prev.label !== next.label ||
+        prev.counter !== next.counter ||
+        prev.shortLabel !== next.shortLabel
+      ) {
         const bits: string[] = []
         if (prev.label !== next.label) bits.push(`label ${prev.label} → ${next.label}`)
+        if (prev.shortLabel !== next.shortLabel) {
+          bits.push(`short label ${prev.shortLabel ?? '(none)'} → ${next.shortLabel ?? '(none)'}`)
+        }
         if (prev.counter !== next.counter) bits.push(`counter ${prev.counter} → ${next.counter}`)
         changes.push({ label: `Structure family ${key}`, detail: bits.join(', ') })
       }

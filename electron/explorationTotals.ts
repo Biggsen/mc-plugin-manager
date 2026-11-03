@@ -1,5 +1,6 @@
 const yaml = require('yaml')
 
+import type { StructureFamiliesMap } from './shared/milestoneTiers'
 import type { RegionRecord } from './types'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
@@ -9,6 +10,7 @@ export interface ExplorationTotal {
 
 export interface ExplorationStructureTotal {
   name: string
+  short?: string
   total: number
 }
 
@@ -26,8 +28,6 @@ export interface ExplorationTotals {
   }
 }
 
-type StructureFamilies = Record<string, { label: string; counter: string }>
-
 function isCounted(region: RegionRecord): boolean {
   if (region.kind === 'system' || region.kind === 'water') return false
   if (region.world !== 'overworld' && region.world !== 'nether') return false
@@ -42,7 +42,7 @@ function structureKey(raw: string): string | null {
   return key
 }
 
-function labelFor(families: StructureFamilies | undefined, key: string): string {
+function labelFor(families: StructureFamiliesMap | undefined, key: string): string {
   const labels = new Set<string>()
   if (families) {
     for (const [rawKey, entry] of Object.entries(families)) {
@@ -58,13 +58,27 @@ function labelFor(families: StructureFamilies | undefined, key: string): string 
   throw new Error(`Exploration totals: structure type "${key}" has more than one label`)
 }
 
+function shortFor(families: StructureFamiliesMap | undefined, key: string): string | undefined {
+  const shorts = new Set<string>()
+  if (families) {
+    for (const [rawKey, entry] of Object.entries(families)) {
+      if (structureKey(rawKey) !== key) continue
+      const short = entry.shortLabel?.trim() ?? ''
+      if (short) shorts.add(short)
+    }
+  }
+  if (shorts.size === 0) return undefined
+  if (shorts.size === 1) return [...shorts][0]
+  throw new Error(`Exploration totals: structure type "${key}" has more than one short label`)
+}
+
 /**
  * Count imported world meta into the ExplorationCore totals document.
  * `discover.method` is applied here. The plugin does not interpret it.
  */
 export function buildExplorationTotals(
   regions: RegionRecord[],
-  structureFamilies?: StructureFamilies
+  structureFamilies?: StructureFamiliesMap
 ): ExplorationTotals {
   const overworld = {
     regions: 0,
@@ -109,7 +123,9 @@ export function buildExplorationTotals(
   const structureTotals: Record<string, ExplorationStructureTotal> = {}
   for (const [key, total] of structureEntries) {
     if (total < 1) continue
-    structureTotals[key] = { name: labelFor(structureFamilies, key), total }
+    const name = labelFor(structureFamilies, key)
+    const short = shortFor(structureFamilies, key)
+    structureTotals[key] = short ? { name, short, total } : { name, total }
   }
 
   return {

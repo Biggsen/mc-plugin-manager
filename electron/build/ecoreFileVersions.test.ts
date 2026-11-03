@@ -16,7 +16,13 @@ function profileWithEcore(shared: number, own?: Record<string, number>): ServerP
 describe('ExplorationCore file versions', () => {
   it('keeps the catalog ids aligned with the emit ids', () => {
     expect(ECORE_FILES.map((file) => file.id)).toEqual([...ECORE_FILE_IDS])
-    expect([...ECORE_FILE_IDS]).toEqual(['config', 'totals', 'location-index', 'milestones'])
+    expect([...ECORE_FILE_IDS]).toEqual([
+      'config',
+      'totals',
+      'location-index',
+      'structure-counters',
+      'milestones',
+    ])
   })
 
   it('falls back to the shared ExplorationCore serial until a file has its own', () => {

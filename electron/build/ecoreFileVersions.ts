@@ -21,6 +21,10 @@ const ECORE_OUTPUT: Record<EcoreFileId, { flatSuffix: string; propagatedRelative
     flatSuffix: 'explorationcore-location-index.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'location', 'index.yml'),
   },
+  'structure-counters': {
+    flatSuffix: 'explorationcore-structure-counters.yml',
+    propagatedRelativePath: path.join('ExplorationCore', 'structure-counters.yml'),
+  },
   milestones: {
     flatSuffix: 'explorationcore-milestones.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'milestones.yml'),

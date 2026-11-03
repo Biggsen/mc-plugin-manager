@@ -13,6 +13,7 @@ import { renderExplorationConfigYaml } from '../explorationConfig'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../locationIndex'
 import { renderMilestonesDocument } from '../milestonesYaml'
+import { renderStructureCountersYaml } from '../structureCounters'
 import { resolveMilestoneRewardsForServer } from '../milestoneRewardsResolve'
 import { CE_CONFIG_FILE_ID } from '../shared/ceFileCatalog'
 import { resolveConfigServerName } from '../shared/resolveConfigServerName'
@@ -276,6 +277,13 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
         buildLocationIndex(ctx.profile.regions ?? [], ctx.profile.regionsMeta?.levelledMobs?.regionBands)
       ),
       'location-index'
+    ),
+    placed(
+      ctx,
+      ecoreFlatName(ctx.serverName, 'structure-counters'),
+      ecorePropagatedRelativePath('structure-counters'),
+      renderStructureCountersYaml(ctx.profile.regionsMeta?.structureFamilies),
+      'structure-counters'
     ),
     placed(
       ctx,

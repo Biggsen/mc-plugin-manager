@@ -2,6 +2,7 @@ import { renderExplorationConfigYaml } from '../../explorationConfig'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../../locationIndex'
 import { renderMilestonesDocument } from '../../milestonesYaml'
+import { renderStructureCountersYaml } from '../../structureCounters'
 import { resolveMilestoneRewardsForServer } from '../../milestoneRewardsResolve'
 import { ECORE_FILE_IDS, type EcoreFileId } from '../../shared/ecoreFileCatalog'
 import { ensureBuildDirectory } from '../../storage'
@@ -29,6 +30,9 @@ function renderEcoreBodies(
     bodies['location-index'] = renderLocationIndexYaml(
       buildLocationIndex(regions, ctx.profile.regionsMeta?.levelledMobs?.regionBands)
     )
+  }
+  if (selected.has('structure-counters')) {
+    bodies['structure-counters'] = renderStructureCountersYaml(ctx.profile.regionsMeta?.structureFamilies)
   }
   if (selected.has('milestones')) {
     const milestoneResolved = resolveMilestoneRewardsForServer(ctx.profile, ctx.buildSession)

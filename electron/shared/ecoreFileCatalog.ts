@@ -3,6 +3,7 @@ export const ECORE_FILES = [
   { id: 'config', label: 'Config' },
   { id: 'totals', label: 'Totals' },
   { id: 'location-index', label: 'Location index' },
+  { id: 'structure-counters', label: 'Structure counters' },
   { id: 'milestones', label: 'Milestones' },
 ] as const
 

@@ -138,6 +138,11 @@ export function getPmGeneratedEntries(): {
       relativePath: path.join('ExplorationCore', 'location', 'index.yml'),
     },
     {
+      id: 'explorationcore-structure-counters',
+      label: 'ExplorationCore (structure-counters.yml)',
+      relativePath: path.join('ExplorationCore', 'structure-counters.yml'),
+    },
+    {
       id: 'explorationcore-milestones',
       label: 'ExplorationCore (milestones.yml)',
       relativePath: path.join('ExplorationCore', 'milestones.yml'),

@@ -97,7 +97,7 @@ describe('buildRegionsMetaImportReport', () => {
       },
       existingStructureFamilies: { watchtower: { label: 'Watchtower', counter: 'wt' } },
       incomingStructureFamilies: {
-        watchtower: { label: 'Tower', counter: 'wt' },
+        watchtower: { label: 'Tower', shortLabel: 'Tower', counter: 'wt' },
         bastion: { label: 'Bastion', counter: 'bas' },
       },
     })
@@ -110,7 +110,7 @@ describe('buildRegionsMetaImportReport', () => {
       { label: 'Region band desert', detail: 'low → high' },
       { label: 'Region band nether', detail: 'added (mid)' },
       { label: 'Structure family bastion', detail: 'added' },
-      { label: 'Structure family watchtower', detail: 'label Watchtower → Tower' },
+      { label: 'Structure family watchtower', detail: 'label Watchtower → Tower, short label (none) → Tower' },
     ])
   })
 

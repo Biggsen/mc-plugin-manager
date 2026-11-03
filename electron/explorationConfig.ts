@@ -3,6 +3,15 @@ const yaml = require('yaml')
 import { STRUCTURE_DISCOVERY_CLAIM_BLOCKS, STRUCTURE_DISCOVERY_XP } from './shared/structureDiscoveryRewards'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
+function renderMessages(): string {
+  return `
+# Prefix for player-facing exploration chat notifications.
+# Leave blank to disable.
+messages:
+  prefix: "§6⌖ §r"
+`
+}
+
 function renderStructureDiscoveryRewards(): string {
   const keys = Object.keys(STRUCTURE_DISCOVERY_XP).sort()
   const lines = [
@@ -78,5 +87,5 @@ database:
 
 # Logs each recorded discovery and each ignored duplicate.
 debug: false
-${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}`
+${renderMessages()}${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}`
 }

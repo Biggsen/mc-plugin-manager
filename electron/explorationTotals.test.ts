@@ -18,7 +18,7 @@ function region(overrides: Partial<RegionRecord> & Pick<RegionRecord, 'id' | 'ki
 }
 
 const families = {
-  ocean_ruin: { label: 'Ocean Ruins', counter: 'ocean_ruins' },
+  ocean_ruin: { label: 'Ocean Ruins', shortLabel: 'Ruins', counter: 'ocean_ruins' },
   Ancient_City: { label: 'Ancient Cities', counter: 'ancient_cities' },
 }
 
@@ -95,7 +95,7 @@ describe('buildExplorationTotals', () => {
 
     expect(totals.overworld.structures).toEqual({
       ancient_city: { name: 'Ancient Cities', total: 1 },
-      ocean_ruin: { name: 'Ocean Ruins', total: 2 },
+      ocean_ruin: { name: 'Ocean Ruins', short: 'Ruins', total: 2 },
     })
     expect(JSON.stringify(totals.overworld.structures)).not.toContain('counter')
   })
@@ -106,6 +106,18 @@ describe('buildExplorationTotals', () => {
         region({ id: 'bad', kind: 'structure', structureType: 'ocean ruin' }),
       ])
     ).toThrow(/bad/)
+  })
+
+  it('rejects two short labels for one structure type', () => {
+    expect(() =>
+      buildExplorationTotals(
+        [region({ id: 'city', kind: 'structure', structureType: 'ancient_city' })],
+        {
+          ancient_city: { label: 'Ancient Cities', shortLabel: 'Cities', counter: 'ancient_cities_found' },
+          Ancient_City: { label: 'Ancient Cities', shortLabel: 'Ruins', counter: 'ancient_cities_found' },
+        }
+      )
+    ).toThrow(/more than one short label/)
   })
 
   it('rejects a counted structure with no label', () => {
@@ -130,7 +142,9 @@ describe('renderExplorationTotalsYaml', () => {
     )
     const parsed = yaml.parse(text)
     expect(parsed.overworld.regions.total).toBe(0)
-    expect(parsed.overworld.structures.ocean_ruin).toEqual({ name: 'Ocean Ruins', total: 1 })
+    expect(parsed.overworld.structures.ocean_ruin).toEqual({ name: 'Ocean Ruins', short: 'Ruins', total: 1 })
+    expect(parsed.overworld.structures.ancient_city).toEqual({ name: 'Ancient Cities', total: 1 })
+    expect(text).toContain('short: Ruins')
     expect(Object.keys(parsed.overworld.structures)).toEqual(['ancient_city', 'ocean_ruin'])
     expect(text.indexOf('ancient_city')).toBeLessThan(text.indexOf('ocean_ruin'))
     expect(text).not.toContain('ocean_ruins')

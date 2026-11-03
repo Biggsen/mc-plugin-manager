@@ -127,6 +127,7 @@ world: overworld
 structureFamilies:
   ancient_city:
     label: Ancient Cities
+    shortLabel: Ancient Cities
     counter: ancient_cities_found
 regions:
   - id: good_poi
@@ -153,6 +154,7 @@ regions:
       const result = importRegionsMeta(filePath, 'overworld')
       expect(result.structureFamilies?.ancient_city).toEqual({
         label: 'Ancient Cities',
+        shortLabel: 'Ancient Cities',
         counter: 'ancient_cities_found',
       })
       expect(result.regions.map((r) => r.id)).toEqual(['good_poi'])

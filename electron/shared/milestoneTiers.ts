@@ -90,7 +90,7 @@ export interface MilestoneCategory {
   rows: MilestoneRow[]
 }
 
-export type StructureFamiliesMap = Record<string, { label: string; counter: string }>
+export type StructureFamiliesMap = Record<string, { label: string; counter: string; shortLabel?: string }>
 
 /** Category order of the ExplorationCore milestones document. Family counters follow these. */
 export const MILESTONE_CATEGORY_ORDER = [

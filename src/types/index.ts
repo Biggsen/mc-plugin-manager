@@ -88,7 +88,7 @@ export interface ServerProfile {
       regionBands?: Record<string, string>
     }
     /** Merged from regions-meta root `structureFamilies`. Keys = structureType. */
-    structureFamilies?: Record<string, { label: string; counter: string }>
+    structureFamilies?: Record<string, { label: string; counter: string; shortLabel?: string }>
   }
   build: {
     lastBuildId?: string

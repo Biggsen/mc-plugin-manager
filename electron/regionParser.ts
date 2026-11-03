@@ -69,7 +69,7 @@ type RegionsMetaExport = {
     villageBandStrategy?: string
     regionBands?: Record<string, string>
   }
-  structureFamilies?: Record<string, { label: string; counter: string }>
+  structureFamilies?: Record<string, { label: string; counter: string; shortLabel?: string }>
 }
 
 /**
@@ -77,13 +77,13 @@ type RegionsMetaExport = {
  */
 function parseStructureFamilies(
   raw: unknown
-): Record<string, { label: string; counter: string }> | undefined {
+): Record<string, { label: string; counter: string; shortLabel?: string }> | undefined {
   if (raw === undefined || raw === null) return undefined
   if (typeof raw !== 'object' || Array.isArray(raw)) {
     console.warn('structureFamilies: expected object, ignoring')
     return undefined
   }
-  const out: Record<string, { label: string; counter: string }> = {}
+  const out: Record<string, { label: string; counter: string; shortLabel?: string }> = {}
   for (const [typeKey, entry] of Object.entries(raw as Record<string, unknown>)) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
       console.warn(`structureFamilies[${typeKey}]: expected object, skipping`)
@@ -96,7 +96,18 @@ function parseStructureFamilies(
       console.warn(`structureFamilies[${typeKey}]: missing label or counter, skipping`)
       continue
     }
-    out[typeKey] = { label: label.trim(), counter: counter.trim() }
+    const family: { label: string; counter: string; shortLabel?: string } = {
+      label: label.trim(),
+      counter: counter.trim(),
+    }
+    if (e.shortLabel !== undefined && e.shortLabel !== null) {
+      if (typeof e.shortLabel !== 'string' || !e.shortLabel.trim()) {
+        console.warn(`structureFamilies[${typeKey}]: shortLabel must be a non-blank string, ignoring`)
+      } else {
+        family.shortLabel = e.shortLabel.trim()
+      }
+    }
+    out[typeKey] = family
   }
   return Object.keys(out).length > 0 ? out : undefined
 }
@@ -421,7 +432,7 @@ export function importRegionsMeta(
   onboarding?: OnboardingConfig
   spawnCenter?: { world: string; x: number; y?: number; z: number }
   levelledMobs?: { villageBandStrategy?: string; regionBands?: Record<string, string> }
-  structureFamilies?: Record<string, { label: string; counter: string }>
+  structureFamilies?: Record<string, { label: string; counter: string; shortLabel?: string }>
 } {
   // Read and parse YAML
   let parsed: RegionsMetaExport
@@ -589,7 +600,7 @@ export function importRegionsMeta(
     onboarding?: OnboardingConfig
     spawnCenter?: { world: string; x: number; y?: number; z: number }
     levelledMobs?: { villageBandStrategy?: string; regionBands?: Record<string, string> }
-    structureFamilies?: Record<string, { label: string; counter: string }>
+    structureFamilies?: Record<string, { label: string; counter: string; shortLabel?: string }>
   } = {
     regions,
     world: mappedWorld,
