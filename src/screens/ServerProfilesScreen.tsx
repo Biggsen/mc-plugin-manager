@@ -28,6 +28,7 @@ import {
   IconStack,
 } from '@tabler/icons-react'
 import type { ServerProfile, ServerSummaryWithStats } from '../types'
+import { ChangelogModal } from './ChangelogModal'
 import classes from './ServerProfilesScreen.module.css'
 
 const SERVER_SORT_STORAGE_KEY = 'mcpm.serverListSort.v1'
@@ -160,6 +161,7 @@ export function ServerProfilesScreen({
   const [addServerModalOpen, setAddServerModalOpen] = useState(false)
   const [serverToDelete, setServerToDelete] = useState<ServerSummaryWithStats | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [changelogOpen, setChangelogOpen] = useState(false)
 
   useEffect(() => {
     loadServers()
@@ -424,6 +426,13 @@ export function ServerProfilesScreen({
           ))}
         </SimpleGrid>
       )}
+
+      <Group justify="center">
+        <Button variant="subtle" color="gray" size="compact-sm" onClick={() => setChangelogOpen(true)}>
+          Changelog
+        </Button>
+      </Group>
+      <ChangelogModal opened={changelogOpen} onClose={() => setChangelogOpen(false)} />
     </Stack>
   )
 }
