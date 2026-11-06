@@ -1,5 +1,5 @@
 import type { AAMilestoneCategorySlots, RegionRecord } from '../types'
-import { toRomanLevel } from './ceRewardTokens'
+import { toRomanLevel } from './stringFormatters'
 import {
   EXPLORATION_MILESTONE_TEMPLATES,
   type ExplorationTemplateEntry,

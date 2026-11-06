@@ -1,10 +1,8 @@
 const yaml = require('yaml')
 
 import type { AAMilestoneCategorySlots, RegionRecord } from './types'
-import { liftClaimblocks } from './shared/claimblocksReward'
-import { claimblocksFromAcbLine } from './shared/claimblocksReward'
-import { extractCeCallToken } from './shared/ceRewardTokens'
-import { ceRewardCatalogLookup } from './shared/ceRewardValue'
+import { claimblocksFromAcbLine, liftClaimblocks } from './shared/claimblocksReward'
+import { isRetiredCeRewardCall } from './shared/retiredCeRewardCalls'
 import {
   assembleMilestoneCategories,
   type MilestoneCategory,
@@ -33,8 +31,6 @@ const PROMOTE_LINE = /^lp\s+user\s+PLAYER\s+promote\s+explorer\s*$/i
 
 export interface MilestonesRenderResult {
   yaml: string
-  /** CE book/potion commands whose catalog id is absent from the item list. Informational. */
-  missingCeRewards: string[]
   /** Unrecognised special item ids and other execute lines left out of the file. */
   warnings: string[]
 }
@@ -159,31 +155,6 @@ export function expandMilestoneItems(
   return { items: expanded, warnings }
 }
 
-function quantityOfCatalogId(items: string | string[] | undefined, catalogId: string): number {
-  const want = catalogId.toLowerCase()
-  let sum = 0
-  for (const line of itemLines(items)) {
-    const parsed = splitItemLine(line)
-    if (parsed && parsed.id === want) sum += parsed.amount
-  }
-  return sum
-}
-
-function missingCeLines(row: MilestoneRow, reward: MilestoneRewardParts): string[] {
-  const notes: string[] = []
-  for (const line of reward.execute) {
-    const token = extractCeCallToken(line)
-    if (!token || (!token.startsWith('get_book_') && !token.startsWith('get_potion_'))) continue
-    const lookup = ceRewardCatalogLookup(token)
-    const covered =
-      lookup != null && quantityOfCatalogId(reward.items, lookup.catalogId) >= lookup.quantity
-    if (!covered) {
-      notes.push(`Milestones: ${row.id} is missing an item for ${token}`)
-    }
-  }
-  return notes
-}
-
 function consumeExecute(
   row: MilestoneRow,
   reward: MilestoneRewardParts
@@ -200,8 +171,7 @@ function consumeExecute(
       if (claimblocks == null) claimblocks = acb
       continue
     }
-    const token = extractCeCallToken(trimmed)
-    if (token && (token.startsWith('get_book_') || token.startsWith('get_potion_'))) continue
+    if (isRetiredCeRewardCall(trimmed)) continue
     if (/^say\s+/i.test(trimmed)) {
       if (!broadcast) {
         broadcast = trimmed.replace(/^say\s+/i, '').replace(/PLAYER/g, '{player}')
@@ -235,11 +205,9 @@ function resolveReward(
 function milestoneNode(
   row: MilestoneRow,
   slots: AAMilestoneCategorySlots | undefined,
-  notices: ItemNotice,
-  missingCeRewards: string[]
+  notices: ItemNotice
 ): Record<string, unknown> {
   const reward = resolveReward(row, slots)
-  missingCeRewards.push(...missingCeLines(row, reward))
   const expanded = expandMilestoneItems(reward.items, row.id)
   notices.warnings.push(...expanded.warnings)
   const consumed = consumeExecute(row, reward)
@@ -271,14 +239,11 @@ export function renderExplorationMilestonesYaml(
   slotsByCategory?: Partial<Record<string, AAMilestoneCategorySlots>>
 ): MilestonesRenderResult {
   const notices: ItemNotice = { warnings: [] }
-  const missingCeRewards: string[] = []
   const milestones: Record<string, unknown[]> = {}
   for (const category of categories) {
     if (category.rows.length === 0) continue
     const slots = slotsByCategory?.[category.key]
-    milestones[category.key] = category.rows.map((row) =>
-      milestoneNode(row, slots, notices, missingCeRewards)
-    )
+    milestones[category.key] = category.rows.map((row) => milestoneNode(row, slots, notices))
   }
 
   const name = serverName.replace(/[\r\n]/g, ' ').trim() || 'Server'
@@ -286,7 +251,7 @@ export function renderExplorationMilestonesYaml(
   const yamlText = `# ${name} milestones. A player already past a threshold is not paid again.
 # Claim blocks use rewards.claimblocks-command from config.yml.
 ${body.endsWith('\n') ? body : `${body}\n`}`
-  return { yaml: yamlText, missingCeRewards, warnings: notices.warnings }
+  return { yaml: yamlText, warnings: notices.warnings }
 }
 
 export function renderMilestonesDocument(args: {

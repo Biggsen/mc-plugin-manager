@@ -1,4 +1,4 @@
-import { ceRewardKindFromToken, extractCeCallToken, labelFromCeCallToken } from '@shared/ceRewardTokens'
+import { isRetiredCeRewardCall } from '@shared/retiredCeRewardCalls'
 import type {
   AAMilestoneCategoryKey,
   AAMilestoneCategorySlots,
@@ -22,8 +22,6 @@ export interface MilestoneSlotSummary {
   experience: number | undefined
   claimblocks: number | undefined
   items: string[]
-  enchantments: string[]
-  potions: string[]
   otherCommands: string[]
   isEmpty: boolean
 }
@@ -45,35 +43,14 @@ function formatItemLines(
   })
 }
 
-function parseCommandBreakdown(execute: string[] | undefined): {
-  enchantments: string[]
-  potions: string[]
-  otherCommands: string[]
-} {
-  const enchantments: string[] = []
-  const potions: string[] = []
+function otherCommandLines(execute: string[] | undefined): string[] {
   const otherCommands: string[] = []
-
   for (const line of execute ?? []) {
     const trimmed = line.trim()
-    if (!trimmed) continue
-    const token = extractCeCallToken(trimmed)
-    if (token) {
-      const kind = ceRewardKindFromToken(token)
-      const label = labelFromCeCallToken(token) ?? token
-      if (kind === 'enchantment') {
-        if (!enchantments.includes(label)) enchantments.push(label)
-        continue
-      }
-      if (kind === 'potion') {
-        if (!potions.includes(label)) potions.push(label)
-        continue
-      }
-    }
+    if (!trimmed || isRetiredCeRewardCall(trimmed)) continue
     if (!otherCommands.includes(trimmed)) otherCommands.push(trimmed)
   }
-
-  return { enchantments, potions, otherCommands }
+  return otherCommands
 }
 
 export function summarizeMilestoneSlot(
@@ -84,8 +61,6 @@ export function summarizeMilestoneSlot(
   const itemById = new Map<string, ItemIndexEntry>()
   for (const it of itemsIndex) itemById.set(it.id, it)
 
-  const { enchantments, potions, otherCommands } = parseCommandBreakdown(reward?.command?.execute)
-
   return {
     slotKey,
     slotLabel: MILESTONE_SLOT_LABELS[slotKey],
@@ -93,9 +68,7 @@ export function summarizeMilestoneSlot(
     experience: reward?.experience,
     claimblocks: reward?.claimblocks,
     items: formatItemLines(reward, itemById),
-    enchantments,
-    potions,
-    otherCommands,
+    otherCommands: otherCommandLines(reward?.command?.execute),
     isEmpty: milestoneRewardIsEmpty(reward),
   }
 }

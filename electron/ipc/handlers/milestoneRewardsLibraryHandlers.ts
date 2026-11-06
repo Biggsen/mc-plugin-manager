@@ -13,7 +13,6 @@ import {
   sanitizeMilestoneCategories,
 } from '../../milestoneRewardsLibrary'
 import { removeMilestoneProfileIdFromAllServers } from '../../milestoneRewardsResolve'
-import { loadCeRewardCatalog } from '../../ceRewardCatalog'
 
 function nameTaken(profiles: MilestoneRewardsLibraryEntry[], name: string, exceptId?: string): boolean {
   const n = name.trim().toLowerCase()
@@ -23,10 +22,6 @@ function nameTaken(profiles: MilestoneRewardsLibraryEntry[], name: string, excep
 export function registerMilestoneRewardsLibraryHandlers(): void {
   ipcMain.handle('list-milestone-rewards-library', async () => {
     return loadMilestoneRewardsLibrary()
-  })
-
-  ipcMain.handle('list-ce-reward-catalog', async () => {
-    return loadCeRewardCatalog()
   })
 
   ipcMain.handle(

@@ -101,7 +101,6 @@ interface ElectronAPI {
     payload: { voteSites?: import('./types').VotingPluginVoteSite[]; includeTestSite?: boolean }
   ) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<import('./types').MilestoneRewardsLibraryEntry[]>
-  listCeRewardCatalog: () => Promise<import('./types').CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: {
     name?: string
   }) => Promise<import('./types').MilestoneRewardsLibraryEntry>

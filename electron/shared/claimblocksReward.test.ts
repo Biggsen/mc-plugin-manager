@@ -18,9 +18,8 @@ describe('liftClaimblocks', () => {
       liftClaimblocks({
         command: {
           execute: [
-            'ce call get_book_mending player:PLAYER',
-            'acb PLAYER +1000',
             'say §6PLAYER§7 has become a §6STRUCTURE LEGEND§7!',
+            'acb PLAYER +1000',
           ],
           display: 'Mending and 1000 claimblocks',
         },
@@ -28,10 +27,7 @@ describe('liftClaimblocks', () => {
     ).toEqual({
       claimblocks: 1000,
       command: {
-        execute: [
-          'ce call get_book_mending player:PLAYER',
-          'say §6PLAYER§7 has become a §6STRUCTURE LEGEND§7!',
-        ],
+        execute: ['say §6PLAYER§7 has become a §6STRUCTURE LEGEND§7!'],
         display: 'Mending',
       },
     })

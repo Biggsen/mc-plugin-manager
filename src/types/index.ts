@@ -549,16 +549,6 @@ export interface AAMilestoneReward {
   command?: { execute: string[]; display?: string }
 }
 
-export type CeRewardKind = 'enchantment' | 'potion'
-
-/** One CE call reward from bundled CE Events (get_book_* / get_potion_*). */
-export interface CeRewardCatalogEntry {
-  token: string
-  kind: CeRewardKind
-  label: string
-  executeLine: string
-}
-
 export interface AAMilestoneCategorySlots {
   first?: AAMilestoneReward
   half?: AAMilestoneReward

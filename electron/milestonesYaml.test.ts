@@ -94,28 +94,7 @@ describe('ExplorationCore milestone items', () => {
     expect(rendered.yaml).not.toContain('enchanted_book_bogus')
   })
 
-  it('reports a CE book or potion command that has no matching item and does not convert it', () => {
-    const missing = render([
-      row({
-        id: 'villages_discovered_10',
-        fallbackReward: {
-          experience: 50,
-          execute: [
-            'ce call get_book_protection_4 player:PLAYER',
-            'ce call get_potion_fire_resistance_long player:PLAYER',
-          ],
-          items: ['diamond 1'],
-        },
-      }),
-    ])
-    expect(missing.missingCeRewards).toEqual([
-      'Milestones: villages_discovered_10 is missing an item for get_book_protection_4',
-      'Milestones: villages_discovered_10 is missing an item for get_potion_fire_resistance_long',
-    ])
-    expect(missing.yaml).not.toContain('get_book_')
-    expect(missing.yaml).not.toContain('get_potion_')
-    expect(yaml.parse(missing.yaml).milestones.villages_discovered[0].rewards.items).toEqual(['diamond 1'])
-
+  it('drops retired CE book and potion calls and still writes the items', () => {
     const covered = render([
       row({
         id: 'villages_discovered_10',
@@ -128,7 +107,10 @@ describe('ExplorationCore milestone items', () => {
         },
       }),
     ])
-    expect(covered.missingCeRewards).toEqual([])
+    expect(covered.warnings).toEqual([])
+    expect(covered.yaml).not.toContain('ce call')
+    expect(covered.yaml).not.toContain('get_book_')
+    expect(covered.yaml).not.toContain('get_potion_')
     const coveredItems = yaml.parse(covered.yaml).milestones.villages_discovered[0].rewards.items
     expect(coveredItems).toEqual([
       { material: 'enchanted_book', amount: 1, enchantments: { protection: 4 } },
@@ -207,7 +189,8 @@ describe('ExplorationCore milestone items', () => {
       { material: 'enchanted_book', amount: 1, enchantments: { mending: 1 } },
     ])
     expect(milestone.broadcast).toBe('§6{player}§7 has become a §6VILLAGE LEGEND§7!')
-    expect(rendered.missingCeRewards).toEqual([])
+    expect(rendered.warnings).toEqual([])
+    expect(rendered.yaml).not.toContain('ce call')
     expect(rendered.yaml).not.toContain('dirt')
     expect(rendered.yaml).not.toContain('fortune')
   })
@@ -321,12 +304,6 @@ describe('Charidh milestones', () => {
     if (stableJson(generatedKeys) !== stableJson(handKeys)) {
       diffs.push(`categories generated=${generatedKeys.join(',')} hand=${handKeys.join(',')}`)
     }
-    const isBookOrPotion = (item: unknown) =>
-      typeof item === 'object' &&
-      item != null &&
-      /^(enchanted_book|potion|splash_potion|lingering_potion)$/.test(
-        String((item as { material?: string }).material)
-      )
     for (const key of handKeys) {
       const left = generated[key] ?? []
       const right = hand[key] ?? []
@@ -354,16 +331,10 @@ describe('Charidh milestones', () => {
         const extraGenerated = aItems.filter(
           (item: unknown) => !bItems.some((other: unknown) => stableJson(other) === stableJson(item))
         )
-        if (extraGenerated.length > 0 || extraHand.some((item: unknown) => !isBookOrPotion(item))) {
+        if (extraGenerated.length > 0 || extraHand.length > 0) {
           diffs.push(
             `${key}[${i}] items\n  generated ${stableJson(aItems)}\n  hand      ${stableJson(bItems)}`
           )
-        } else if (extraHand.length > 0) {
-          const id = left[i]?.id ?? right[i]?.id
-          const reported = rendered.missingCeRewards.some((line) => line.includes(` ${id} `))
-          if (!reported) {
-            diffs.push(`${id} has a hand-only book or potion and no CE gap report`)
-          }
         }
       }
     }

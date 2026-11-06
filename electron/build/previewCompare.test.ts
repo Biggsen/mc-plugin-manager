@@ -31,8 +31,8 @@ describe('previewOutputRelative', () => {
   it('uses the flat name unless files are propagated into plugin folders', () => {
     expect(previewOutputRelative(false, 'srv-tab-config.yml', 'TAB/config.yml')).toBe('srv-tab-config.yml')
     expect(previewOutputRelative(true, 'srv-tab-config.yml', 'TAB/config.yml')).toBe('TAB/config.yml')
-    expect(previewOutputRelative(true, 'flat.yml', 'ConditionalEvents\\events\\potions.yml')).toBe(
-      'ConditionalEvents/events/potions.yml'
+    expect(previewOutputRelative(true, 'flat.yml', 'ConditionalEvents\\events\\nether-hearts.yml')).toBe(
+      'ConditionalEvents/events/nether-hearts.yml'
     )
   })
 })

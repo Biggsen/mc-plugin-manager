@@ -257,7 +257,7 @@ describe('partitionOwnedCEEventsForFragments', () => {
 })
 
 describe('buildCEConfigBundle', () => {
-  it('keeps call event packs only in their CE fragments', () => {
+  it('keeps relocated server-core events out of the main file', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ce-bundle-'))
     const tpl = path.join(dir, 'tpl.yml')
     fs.writeFileSync(
@@ -268,14 +268,6 @@ describe('buildCEConfigBundle', () => {
         'Messages:',
         '  p: hi',
         'Events:',
-        '  get_book_mending:',
-        '    type: call',
-        '    actions:',
-        '      default: []',
-        '  get_potion_fire_resistance:',
-        '    type: call',
-        '    actions:',
-        '      default: []',
         '  world_change:',
         '    type: player_world_change',
         '    actions:',
@@ -297,15 +289,13 @@ describe('buildCEConfigBundle', () => {
     const owned = generateOwnedCEEvents(regions, onboarding)
     const bundle = buildCEConfigBundle(tpl, owned, regions)
     expect(bundle.mainYaml).toContain('keep_me')
-    expect(bundle.mainYaml).not.toContain('get_book_mending')
-    expect(bundle.mainYaml).not.toContain('get_potion_fire_resistance')
     expect(bundle.mainYaml).not.toContain('world_change')
     expect(bundle.mainYaml).not.toContain('store_reminder_on_join')
-    expect(bundle.eventFragmentYamls.enchantments).toContain('get_book_mending')
-    expect(bundle.eventFragmentYamls.potions).toContain('get_potion_fire_resistance')
     expect(bundle.eventFragmentYamls['server-core']).toContain('world_change')
     expect(bundle.eventFragmentYamls['server-core']).toContain('store_reminder_on_join')
     expect(bundle.eventFragmentYamls['server-core']).toContain('first_join')
+    expect(bundle.eventFragmentYamls).not.toHaveProperty('enchantments')
+    expect(bundle.eventFragmentYamls).not.toHaveProperty('potions')
   })
 
   it('keeps the template quote style and list layout in the main file', () => {

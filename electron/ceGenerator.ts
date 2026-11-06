@@ -291,7 +291,7 @@ function generateFirstJoinEvent(
   }
 }
 
-/** Generator-owned splits under `plugins/ConditionalEvents/events/<name>.yml` (excludes enchantments). */
+/** Generator-owned splits under `plugins/ConditionalEvents/events/<name>.yml`. */
 export const CE_OWNED_FRAGMENT_BASENAMES = [
   'server-core',
   'overworld-regions',
@@ -305,22 +305,10 @@ export const CE_OWNED_FRAGMENT_BASENAMES = [
 
 export type CEOwnedFragmentBasename = (typeof CE_OWNED_FRAGMENT_BASENAMES)[number]
 
-/** All event fragment files written on CE build (includes preserved call-event packs from template keys). */
-export const CE_EVENT_FRAGMENT_BASENAMES = [
-  ...CE_OWNED_FRAGMENT_BASENAMES,
-  'enchantments',
-  'potions',
-] as const
+/** Event fragment files written on CE build. */
+export const CE_EVENT_FRAGMENT_BASENAMES = CE_OWNED_FRAGMENT_BASENAMES
 
 export type CEEventFragmentBasename = (typeof CE_EVENT_FRAGMENT_BASENAMES)[number]
-
-export function isEnchantmentCallEventKey(key: string): boolean {
-  return key.startsWith('get_book_')
-}
-
-export function isPotionCallEventKey(key: string): boolean {
-  return key.startsWith('get_potion_')
-}
 
 export function isServerCoreRelocatedEventKey(key: string): boolean {
   return key === 'world_change' || key === 'store_reminder_on_join'
@@ -374,9 +362,7 @@ function classifyOwnedEventFragment(key: string, regions: RegionRecord[]): CEOwn
   return region.world === 'nether' ? 'nether-regions' : 'overworld-regions'
 }
 
-/**
- * Splits generator-owned events into `events/*.yml` buckets (not including enchantment call events).
- */
+/** Splits generator-owned events into `events/*.yml` buckets. */
 export function partitionOwnedCEEventsForFragments(
   owned: CEEventsSection,
   regions: RegionRecord[]
@@ -488,22 +474,12 @@ export function buildCEConfigBundle(
   const config = yaml.parse(content) || {}
 
   const ownedByFragment = partitionOwnedCEEventsForFragments(ownedEvents, regions)
-  const enchantmentEvents: Record<string, CEEvent> = {}
-  const potionEvents: Record<string, CEEvent> = {}
 
   const existingEvents = (config.Events || {}) as Record<string, unknown>
   const preservedMain: Record<string, unknown> = {}
 
   for (const key of Object.keys(existingEvents).sort()) {
     if (isOwnedEventKey(key)) {
-      continue
-    }
-    if (isEnchantmentCallEventKey(key)) {
-      enchantmentEvents[key] = existingEvents[key] as CEEvent
-      continue
-    }
-    if (isPotionCallEventKey(key)) {
-      potionEvents[key] = existingEvents[key] as CEEvent
       continue
     }
     if (isServerCoreRelocatedEventKey(key)) {
@@ -517,20 +493,12 @@ export function buildCEConfigBundle(
     templateBeforeEvents(content) + yaml.stringify({ Events: preservedMain }, YAML_STRINGIFY_OPTIONS)
 
   const eventFragmentYamls = {} as Record<CEEventFragmentBasename, string>
-  for (const basename of CE_OWNED_FRAGMENT_BASENAMES) {
+  for (const basename of CE_EVENT_FRAGMENT_BASENAMES) {
     eventFragmentYamls[basename] = yaml.stringify(
       { Events: sortEventsKeys(ownedByFragment[basename]) },
       YAML_STRINGIFY_OPTIONS
     )
   }
-  eventFragmentYamls.enchantments = yaml.stringify(
-    { Events: sortEventsKeys(enchantmentEvents) },
-    YAML_STRINGIFY_OPTIONS
-  )
-  eventFragmentYamls.potions = yaml.stringify(
-    { Events: sortEventsKeys(potionEvents) },
-    YAML_STRINGIFY_OPTIONS
-  )
 
   return { mainYaml, eventFragmentYamls }
 }
@@ -551,8 +519,6 @@ module.exports = {
   partitionOwnedCEEventsForFragments,
   CE_EVENT_FRAGMENT_BASENAMES,
   CE_OWNED_FRAGMENT_BASENAMES,
-  isEnchantmentCallEventKey,
-  isPotionCallEventKey,
   isServerCoreRelocatedEventKey,
   isOwnedEventKey,
 }

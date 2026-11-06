@@ -3,7 +3,6 @@ import type { MilestoneRewardParts } from './milestoneTiers'
 export interface ExplorationTemplateEntry {
   message: string
   displayName: string
-  commandDisplay?: string
   reward: MilestoneRewardParts
 }
 
@@ -26,9 +25,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 10 villages!",
       "displayName": "Village Scout",
       "reward": {
-        "execute": [
-          "ce call get_book_protection_4 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "diamond 8",
@@ -41,9 +38,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 20 villages!",
       "displayName": "Village Pathfinder",
       "reward": {
-        "execute": [
-          "ce call get_book_respiration_3 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "diamond 8",
@@ -56,9 +51,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 30 villages!",
       "displayName": "Village Pioneer",
       "reward": {
-        "execute": [
-          "ce call get_book_blast_protection_4 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "diamond 10",
@@ -71,9 +64,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 40 villages!",
       "displayName": "Village Wayfarer",
       "reward": {
-        "execute": [
-          "ce call get_book_fire_protection_4 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "diamond 12",
@@ -86,9 +77,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 50 villages!",
       "displayName": "Village Seeker",
       "reward": {
-        "execute": [
-          "ce call get_book_depth_strider_3 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "diamond 12",
@@ -101,9 +90,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered 60 villages!",
       "displayName": "Village Vanguard",
       "reward": {
-        "execute": [
-          "ce call get_book_efficiency_5 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 100,
         "items": [
           "iron_ingot 32",
@@ -117,10 +104,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered all the villages!",
       "displayName": "Village Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER",
-          "ce call get_book_efficiency_5 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 300,
         "items": [
           "diamond 32",
@@ -136,9 +120,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered half of all the villages!",
       "displayName": "Village Trailblazer",
       "reward": {
-        "execute": [
-          "ce call get_book_fortune_3 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 200,
         "items": [
           "diamond 16",
@@ -163,9 +145,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered half of all the regions!",
       "displayName": "Region Trailblazer",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER"
-        ],
+        "execute": [],
         "experience": 200,
         "items": [
           "netherite_ingot 2",
@@ -178,10 +158,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered all the regions!",
       "displayName": "Region Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER",
-          "ce call get_book_unbreaking_3 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 300,
         "items": [
           "elytra 1",
@@ -225,9 +202,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered all the Hearts of regions!",
       "displayName": "Heart Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER"
-        ],
+        "execute": [],
         "experience": 500,
         "items": [
           "diamond 64",
@@ -270,9 +245,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered all the Nerves of regions!",
       "displayName": "Nerve Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER"
-        ],
+        "execute": [],
         "experience": 500,
         "items": [
           "diamond 64",
@@ -297,10 +270,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered half of all Nether regions!",
       "displayName": "Nether Trailblazer",
       "reward": {
-        "execute": [
-          "ce call get_book_soul_speed_3 player:PLAYER",
-          "ce call get_potion_fire_resistance_long player:PLAYER"
-        ],
+        "execute": [],
         "experience": 400,
         "items": [
           "crying_obsidian 16",
@@ -308,17 +278,13 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
           "enchanted_book_soul_speed_3 1",
           "potion_of_fire_resistance_extended 1"
         ]
-      },
-      "commandDisplay": "Soul Speed III and Potion of Fire Resistance"
+      }
     },
     "8": {
       "message": "You discovered all Nether regions!",
       "displayName": "Nether Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER",
-          "ce call get_book_fire_protection_4 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 800,
         "items": [
           "netherite_ingot 2",
@@ -328,8 +294,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
           "enchanted_book_mending_1 1",
           "enchanted_book_fire_protection_4 1"
         ]
-      },
-      "commandDisplay": "Mending and Fire Protection IV"
+      }
     }
   },
   "nether_hearts_discovered": {
@@ -337,9 +302,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       "message": "You discovered a Heart of a Nether region!",
       "displayName": "Nether Heart Wanderer",
       "reward": {
-        "execute": [
-          "ce call get_potion_fire_resistance player:PLAYER"
-        ],
+        "execute": [],
         "experience": 500,
         "items": [
           "diamond 6",
@@ -347,17 +310,13 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
           "crying_obsidian 6",
           "potion_of_fire_resistance_1 1"
         ]
-      },
-      "commandDisplay": "Potion of Fire Resistance"
+      }
     },
     "4": {
       "message": "You discovered half of all Nether Hearts!",
       "displayName": "Nether Heart Trailblazer",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER",
-          "ce call get_potion_fire_resistance_2 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 1000,
         "items": [
           "netherite_boots 1",
@@ -366,18 +325,13 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
           "enchanted_book_mending_1 1",
           "potion_of_fire_resistance_1 2"
         ]
-      },
-      "commandDisplay": "Mending and 2 Potions of Fire Resistance"
+      }
     },
     "8": {
       "message": "You discovered all Nether Hearts!",
       "displayName": "Nether Heart Legend",
       "reward": {
-        "execute": [
-          "ce call get_book_mending player:PLAYER",
-          "ce call get_book_unbreaking_3 player:PLAYER",
-          "ce call get_book_efficiency_5 player:PLAYER"
-        ],
+        "execute": [],
         "experience": 1500,
         "items": [
           "netherite_boots 1",
@@ -388,8 +342,7 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
           "enchanted_book_unbreaking_3 1",
           "enchanted_book_efficiency_5 1"
         ]
-      },
-      "commandDisplay": "Mending, Unbreaking III and Efficiency V"
+      }
     }
   }
 }

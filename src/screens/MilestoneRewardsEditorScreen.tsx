@@ -110,7 +110,6 @@ function SlotEditor({
         />
         <MilestoneRewardCommandsEditor
           command={r.command}
-          itemsIndex={itemsIndex}
           onChange={(command) => patch({ command })}
         />
         <Button

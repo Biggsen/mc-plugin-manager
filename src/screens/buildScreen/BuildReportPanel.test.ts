@@ -34,7 +34,7 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
       warnings: [],
       errors: [],
       generatorVersionsSnapshot: { ce: 30 },
-      ceFileVersionsSnapshot: { 'overworld-regions': 31, potions: 4 },
+      ceFileVersionsSnapshot: { 'overworld-regions': 31, 'nether-hearts': 4 },
     }
     const server = { generatorVersions: { ce: 30 } } as ServerProfile
     const markup = renderToStaticMarkup(
@@ -49,7 +49,7 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
         })
       )
     )
-    expect(markup).toContain('ConditionalEvents (Overworld regions v31, Potions v4)')
+    expect(markup).toContain('ConditionalEvents (Overworld regions v31, Nether hearts v4)')
     expect(markup).not.toContain('ConditionalEvents (v30)')
   })
 

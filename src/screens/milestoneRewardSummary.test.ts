@@ -7,14 +7,14 @@ describe('summarizeMilestoneSlot', () => {
     { id: 'ENCHANTED_BOOK_MENDING_1', rawKey: 'enchanted_book_mending_1', name: 'enchanted book (mending)', unitBuy: 1400 },
   ]
 
-  it('breaks down items, enchantments, and other commands', () => {
+  it('breaks down items and other commands', () => {
     const summary = summarizeMilestoneSlot(
       'half',
       {
         experience: 200,
         items: 'netherite_ingot 2',
         command: {
-          execute: ['ce call get_book_mending player:PLAYER', 'acb PLAYER +500'],
+          execute: ['ce call get_book_mending player:PLAYER', 'lp user PLAYER promote explorer'],
           display: 'Mending',
         },
       },
@@ -24,10 +24,8 @@ describe('summarizeMilestoneSlot', () => {
     expect(summary.experience).toBe(200)
     expect(summary.claimblocks).toBeUndefined()
     expect(summary.items).toEqual(['netherite ingot ×2'])
-    expect(summary.enchantments).toEqual(['Mending'])
-    expect(summary.potions).toEqual([])
-    expect(summary.otherCommands).toEqual(['acb PLAYER +500'])
-    expect(summary.value).toBe(1680 + 1400)
+    expect(summary.otherCommands).toEqual(['lp user PLAYER promote explorer'])
+    expect(summary.value).toBe(1680)
   })
 
   it('keeps a claimblocks-only slot and does not price the blocks', () => {

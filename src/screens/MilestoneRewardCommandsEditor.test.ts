@@ -8,18 +8,18 @@ describe('commandSnapshot', () => {
 
   it('includes execute and display for comparison', () => {
     const cmd = {
-      execute: ['ce call get_book_mending player:PLAYER'],
-      display: 'Mending',
+      execute: ['lp user PLAYER promote explorer'],
+      display: 'Explorer',
     }
     expect(commandSnapshot(cmd)).toBe(JSON.stringify(cmd))
   })
 
-  it('differs when enchant execute lines change', () => {
+  it('differs when execute lines change', () => {
     const a = commandSnapshot({
-      execute: ['ce call get_book_mending player:PLAYER'],
+      execute: ['lp user PLAYER promote explorer'],
     })
     const b = commandSnapshot({
-      execute: ['ce call get_book_mending player:PLAYER', 'acb PLAYER +500'],
+      execute: ['lp user PLAYER promote explorer', 'say hello PLAYER'],
     })
     expect(a).not.toBe(b)
   })

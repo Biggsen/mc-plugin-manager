@@ -11,7 +11,7 @@ const current: PreviewSelectionState = {
     bookgui: { generate: false },
     explorationcore: { generate: false },
   },
-  ceFiles: { config: true, 'overworld-regions': true, potions: true },
+  ceFiles: { config: true, 'overworld-regions': true, 'nether-hearts': true },
   guideBooks: { 'guide_regions.yml': true, 'guide_lore.yml': true },
   ecoreFiles: { config: true, totals: true, milestones: true },
 }
@@ -37,7 +37,7 @@ describe('applyPreviewToSelection', () => {
         ]),
         plugin('bookgui', 'unchanged'),
       ],
-      ['config', 'overworld-regions', 'potions'],
+      ['config', 'overworld-regions', 'nether-hearts'],
       ['guide_regions.yml', 'guide_lore.yml'],
       ['config', 'totals', 'milestones']
     )
@@ -47,7 +47,7 @@ describe('applyPreviewToSelection', () => {
     expect(next.plugins.mc.generate).toBe(true)
     expect(next.plugins.ce.generate).toBe(true)
     expect(next.plugins.bookgui.generate).toBe(false)
-    expect(next.ceFiles).toEqual({ config: false, 'overworld-regions': true, potions: false })
+    expect(next.ceFiles).toEqual({ config: false, 'overworld-regions': true, 'nether-hearts': false })
     expect(next.guideBooks).toEqual(current.guideBooks)
     expect(next.ecoreFiles).toEqual(current.ecoreFiles)
   })

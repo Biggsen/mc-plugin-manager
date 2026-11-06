@@ -29,7 +29,6 @@ import type {
   MilestoneRewardsLibraryDeleteResult,
   AAMilestoneCategoryKey,
   AAMilestoneCategorySlots,
-  CeRewardCatalogEntry,
   OutputPathPreset,
 } from './types'
 
@@ -131,7 +130,6 @@ export interface ElectronAPI {
     payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
   ) => Promise<ServerProfile | null>
   listMilestoneRewardsLibrary: () => Promise<MilestoneRewardsLibraryEntry[]>
-  listCeRewardCatalog: () => Promise<CeRewardCatalogEntry[]>
   createMilestoneRewardsProfile: (input?: { name?: string }) => Promise<MilestoneRewardsLibraryEntry>
   updateMilestoneRewardsProfile: (input: {
     id: string
@@ -290,7 +288,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     payload: { voteSites?: { siteId?: string; serviceSite: string; voteUrl: string }[]; includeTestSite?: boolean }
   ) => ipcRenderer.invoke('update-server-voting-plugin', serverId, payload),
   listMilestoneRewardsLibrary: () => ipcRenderer.invoke('list-milestone-rewards-library'),
-  listCeRewardCatalog: () => ipcRenderer.invoke('list-ce-reward-catalog'),
   createMilestoneRewardsProfile: (input?: { name?: string }) =>
     ipcRenderer.invoke('create-milestone-rewards-profile', input),
   updateMilestoneRewardsProfile: (input: {

@@ -57,8 +57,6 @@ export type {
   MilestoneRewardsLibraryEntry,
   MilestoneRewardsLibraryDeleteResult,
   ResolvedMilestoneRewards,
-  CeRewardKind,
-  CeRewardCatalogEntry,
   VotingPluginVoteSite,
   OutputPathPreset,
 } from '@shared/types'

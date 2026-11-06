@@ -65,7 +65,6 @@ function slotFromTemplate(entry: ExplorationTemplateEntry): AAMilestoneReward | 
   }
   if (entry.reward.execute.length > 0) {
     reward.command = { execute: [...entry.reward.execute] }
-    if (entry.commandDisplay) reward.command.display = entry.commandDisplay
   }
   if (milestoneRewardIsEmpty(reward)) return undefined
   return reward

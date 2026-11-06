@@ -12,8 +12,6 @@ export const CE_FILES = [
   { id: 'overworld-structures', label: 'Overworld structures' },
   { id: 'nether-regions', label: 'Nether regions' },
   { id: 'nether-hearts', label: 'Nether hearts' },
-  { id: 'enchantments', label: 'Enchantments' },
-  { id: 'potions', label: 'Potions' },
 ] as const
 
 export type CeFileId = (typeof CE_FILES)[number]['id']

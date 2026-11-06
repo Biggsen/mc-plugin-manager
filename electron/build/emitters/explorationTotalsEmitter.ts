@@ -43,7 +43,7 @@ function renderEcoreBodies(
       slotsByCategory: milestoneResolved?.categories,
     })
     bodies.milestones = milestones.yaml
-    warnings.push(...milestones.missingCeRewards, ...milestones.warnings)
+    warnings.push(...milestones.warnings)
   }
 
   for (const id of ECORE_FILE_IDS) {

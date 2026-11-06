@@ -2,6 +2,13 @@
  * String formatters shared by the Electron main process and the renderer (generators + UI).
  */
 
+/** Roman numerals I–X. Larger numbers stay decimal. */
+export function toRomanLevel(n: number): string {
+  const r = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+  if (n >= 1 && n <= 10) return r[n]
+  return String(n)
+}
+
 /**
  * Split region-style ids on underscores and hyphens (e.g. inner-core, inner_core, inner-mid-core).
  */

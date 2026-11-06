@@ -5,7 +5,17 @@ import {
   formatRegionLabel,
   formatStructureTypeLabel,
   sanitizeServerName,
+  toRomanLevel,
 } from './stringFormatters'
+
+describe('toRomanLevel', () => {
+  it('uses Roman numerals through ten and digits after that', () => {
+    expect(toRomanLevel(1)).toBe('I')
+    expect(toRomanLevel(4)).toBe('IV')
+    expect(toRomanLevel(10)).toBe('X')
+    expect(toRomanLevel(11)).toBe('11')
+  })
+})
 
 describe('snakeToTitleCase', () => {
   it('single word capitalizes', () => {

@@ -3,7 +3,6 @@ import { tmpdir } from 'os'
 import path from 'path'
 import { describe, it, expect } from 'vitest'
 import { mergeAAConfig } from './aaMerge'
-import { rewardDisplayFromCeExecuteLine } from './shared/ceRewardTokens'
 import {
   calculateTiers,
   HEARTS_TEMPLATE,
@@ -63,34 +62,6 @@ describe('structureTypeToSingularTitle', () => {
     expect(structureTypeToSingularTitle('ancient_city')).toBe('Ancient City')
     expect(structureTypeToSingularTitle('trail_ruins')).toBe('Trail Ruin')
     expect(structureTypeToSingularTitle('pillager_outpost')).toBe('Pillager Outpost')
-  })
-})
-
-describe('rewardDisplayFromCeExecuteLine', () => {
-  it('maps get_book_* to enchant labels with Roman levels', () => {
-    expect(rewardDisplayFromCeExecuteLine('ce call get_book_respiration_3 player:PLAYER')).toBe('Respiration III')
-    expect(rewardDisplayFromCeExecuteLine('ce call get_book_blast_protection_4 player:PLAYER')).toBe('Blast Protection IV')
-    expect(rewardDisplayFromCeExecuteLine('ce call get_book_protection_4 player:PLAYER')).toBe('Protection IV')
-  })
-
-  it('maps get_book_* without a numeric level', () => {
-    expect(rewardDisplayFromCeExecuteLine('ce call get_book_mending player:PLAYER')).toBe('Mending')
-  })
-
-  it('maps get_potion_*', () => {
-    expect(rewardDisplayFromCeExecuteLine('ce call get_potion_fire_resistance_long player:PLAYER')).toBe(
-      'Potion of Fire Resistance Long'
-    )
-    expect(rewardDisplayFromCeExecuteLine('ce call get_potion_fire_resistance player:PLAYER')).toBe(
-      'Potion of Fire Resistance'
-    )
-    expect(rewardDisplayFromCeExecuteLine('ce call get_potion_fire_resistance_2 player:PLAYER')).toBe(
-      '2 Potions of Fire Resistance'
-    )
-  })
-
-  it('returns null for non-ce lines', () => {
-    expect(rewardDisplayFromCeExecuteLine('acb PLAYER +10')).toBeNull()
   })
 })
 
