@@ -189,6 +189,7 @@ village
 heart
 nerve
 structure
+water
 ```
 
 The value should be stored as a stable lowercase identifier.
@@ -377,7 +378,7 @@ Retain the current exploration difficulty semantics:
 ```
 
 Currently meaningful difficulty values apply to normal region
-discoveries.
+discoveries and to water regions.
 
 Villages, hearts, nerves and structures normally use `0`.
 
@@ -1079,8 +1080,8 @@ running.
 3.  Start the server and verify that the plugin creates its
     configuration and SQLite database.
 4.  Run representative `explorationcore record` commands manually from
-    the server console for a region, village, heart, nerve, and
-    structure. Pass display names as base64url tokens.
+    the server console for a region, village, heart, nerve, structure,
+    and water region. Pass display names as base64url tokens.
 5.  Inspect `exploration.db` and verify player UUID/name, server, world,
     entity type, entity ID, decoded display name, difficulty, and
     timestamp.
@@ -1121,7 +1122,7 @@ Only after Stage 1 passes:
 1.  Add ExplorationCore command generation to `electron/ceGenerator.ts`.
 2.  Generate a fresh Lowothra ConditionalEvents configuration.
 3.  Inspect representative generated events for region, village, heart,
-    nerve, structure, Nether region, and Nether heart.
+    nerve, structure, water, Nether region, and Nether heart.
 4.  Verify each generated command contains the correct world, entity
     type, entity ID, display name, and difficulty.
 5.  Verify the record command is the first action after the discovery

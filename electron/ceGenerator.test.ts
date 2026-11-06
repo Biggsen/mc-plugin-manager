@@ -60,6 +60,27 @@ describe('generateOwnedCEEvents', () => {
     expect(events.region_nerve_discover_once?.conditions).toEqual(['%region% startsWith nerve'])
   })
 
+  it('records an on_enter water region as entity type water', () => {
+    const coldSea: RegionRecord = {
+      world: 'overworld',
+      id: 'cold_sea',
+      kind: 'water',
+      discover: { method: 'on_enter', recipeId: 'none' },
+    }
+    const events = generateOwnedCEEvents(
+      [region('cherrybrook', 'region', 'overworld', 'first_join'), coldSea],
+      onboarding,
+      { cold_sea: 'hard' }
+    )
+    const actions = events.cold_sea_discover_once!.actions.default as string[]
+    expect(actions[0]).toBe(
+      'console_command: explorationcore record %player% overworld water cold_sea Q29sZCBTZWE 3'
+    )
+    expect(actions.some((a) => a.includes('entity=heart'))).toBe(false)
+    expect(actions.some((a) => a.includes('entity=water'))).toBe(true)
+    expect(actions.some((a) => a.includes('%explorationcore_water_regions_discovered%'))).toBe(true)
+  })
+
   it('discover_once for nerve keeps the nerve metric lines', () => {
     const regions: RegionRecord[] = [
       region('cherrybrook', 'region', 'overworld', 'first_join'),

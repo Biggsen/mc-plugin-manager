@@ -77,12 +77,12 @@ describe('computeRegionCounts', () => {
     expect(counts.total).toBe(2)
   })
 
-  it('excludes passive and water from TAB exploration total', () => {
+  it('adds on_enter water to the exploration total and leaves land regions unchanged', () => {
     const water: RegionRecord = {
       world: 'overworld',
       id: 'cold_sea',
       kind: 'water',
-      discover: { method: 'passive', recipeId: 'none' },
+      discover: { method: 'on_enter', recipeId: 'none' },
     }
     const passiveRegion: RegionRecord = {
       world: 'overworld',
@@ -92,7 +92,7 @@ describe('computeRegionCounts', () => {
     }
     const counts = computeRegionCounts([region('region'), water, passiveRegion])
     expect(counts.overworldRegions).toBe(1)
-    expect(counts.total).toBe(1)
+    expect(counts.total).toBe(2)
   })
 })
 

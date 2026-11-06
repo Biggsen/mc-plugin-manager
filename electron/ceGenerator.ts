@@ -43,7 +43,7 @@ function difficultyToDiff(difficulty: string | undefined): number {
   return DIFFICULTY_TO_DIFF[difficulty.toLowerCase()] ?? 0
 }
 
-const RECORDABLE_KINDS = new Set(['region', 'village', 'heart', 'nerve', 'structure'])
+const RECORDABLE_KINDS = new Set(['region', 'village', 'heart', 'nerve', 'structure', 'water'])
 
 function encodeExplorationDisplayName(displayName: string): string {
   return Buffer.from(displayName, 'utf8').toString('base64url')
@@ -95,7 +95,7 @@ function prependRecordCommand(
   difficulty: number
 ): string[] {
   if (!isRecordableWorld(region.world)) return actions
-  if (region.kind === 'system' || region.kind === 'water') return actions
+  if (region.kind === 'system') return actions
   if (!RECORDABLE_KINDS.has(region.kind)) return actions
   return [explorationCoreRecordCommand(region, entityType, displayName, difficulty), ...actions]
 }
@@ -129,6 +129,14 @@ function generateDiscoverOnceEvent(
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% nerves=%explorationcore_nerves_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
+  } else if (region.kind === 'water') {
+    const diff = difficultyToDiff(regionBands?.[region.id])
+    const displayName = formatRegionDisplayName(region)
+    actions = [
+      `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=water player=%player% uuid=%player_uuid% region=${displayName} diff=${diff}`,
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=water player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% water_regions=%explorationcore_water_regions_discovered%',
+    ]
+    actions = prependRecordCommand(actions, region, 'water', displayName, diff)
   } else {
     const parentRegionId = region.id.startsWith('heart_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
@@ -412,8 +420,7 @@ export function generateOwnedCEEvents(
     (r) =>
       r.discover.method === 'on_enter' &&
       r.id !== startId &&
-      r.kind !== 'structure' &&
-      r.kind !== 'water'
+      r.kind !== 'structure'
   )
 
   const structureDiscoverRegions = regions.filter(

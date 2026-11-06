@@ -55,7 +55,18 @@ describe('buildExplorationTotals', () => {
     expect(totals.nether).not.toHaveProperty('structures')
   })
 
-  it('leaves out other methods, system, water, the end, and nether structures', () => {
+  it('counts on_enter water as water_regions and leaves land regions unchanged', () => {
+    const totals = buildExplorationTotals([
+      region({ id: 'monkvos', kind: 'region' }),
+      region({ id: 'cold_sea', kind: 'water', discover: { method: 'on_enter', recipeId: 'none' } }),
+      region({ id: 'quiet_lake', kind: 'water', discover: { method: 'passive', recipeId: 'none' } }),
+    ])
+
+    expect(totals.overworld.regions.total).toBe(1)
+    expect(totals.overworld.water_regions.total).toBe(1)
+  })
+
+  it('leaves out other methods, system, passive water, the end, and nether structures', () => {
     const totals = buildExplorationTotals([
       region({ id: 'spawn', kind: 'system', discover: { method: 'disabled', recipeId: 'none' } }),
       region({ id: 'cold_sea', kind: 'water', discover: { method: 'passive', recipeId: 'none' } }),
@@ -77,6 +88,7 @@ describe('buildExplorationTotals', () => {
     ])
 
     expect(totals.overworld.regions.total).toBe(0)
+    expect(totals.overworld.water_regions.total).toBe(0)
     expect(totals.overworld.villages.total).toBe(0)
     expect(totals.nether.regions.total).toBe(0)
     expect(totals.nether.hearts.total).toBe(0)

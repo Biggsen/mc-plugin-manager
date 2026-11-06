@@ -1,5 +1,9 @@
 Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. The server list shows these notes newest first.
 
+## 2026-11-06
+
+- Record on-enter water regions in ExplorationCore, so seas and lakes count toward the discovery total.
+
 ## 2026-11-03
 
 - Generate structure counters and the chat prefix, and pass Region Forge short labels through to ExplorationCore totals.

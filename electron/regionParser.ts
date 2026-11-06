@@ -518,21 +518,10 @@ export function importRegionsMeta(
       }
     }
 
-    if (region.kind === 'water') {
-      if (discoverMethod === 'disabled') {
-        console.warn(
-          `Water region ${region.id}: discover.method disabled is discouraged; use passive for live water without discovery`
-        )
-      }
-      if (discoverMethod === 'on_enter') {
-        console.warn(
-          `Water region ${region.id}: on_enter is not yet implemented in generators; prefer passive until supported`
-        )
-      }
-    }
-
-    if (discoverMethod === 'passive' && region.kind !== 'water') {
-      console.warn(`Region ${region.id}: discover.method passive is intended for kind: water`)
+    if (region.kind === 'water' && (discoverMethod === 'disabled' || discoverMethod === 'passive')) {
+      console.warn(
+        `Water region ${region.id}: discover.method ${discoverMethod} is discouraged; use on_enter`
+      )
     }
 
     if (region.kind === 'nerve' && mappedWorld !== 'overworld') {

@@ -183,7 +183,12 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
     if (region.discover.method === 'disabled') continue
     if (region.discover.method === 'passive') continue
     if (region.kind === 'structure') continue
-    if (region.kind === 'water') continue
+    if (region.kind === 'water') {
+      if (region.world === 'overworld' && region.discover.method === 'on_enter') {
+        exploration.total++
+      }
+      continue
+    }
 
     if (region.kind === 'village') {
       exploration.villages++

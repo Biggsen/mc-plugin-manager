@@ -119,7 +119,6 @@ lodestone tips. They are not one entity. The per-id
 
 Do not emit a record command for:
 
--   `kind: water`
 -   `kind: system`
 -   `discover.method` other than `on_enter`, except the start region
     inside `first_join`
@@ -133,8 +132,8 @@ the write. Do not rewrite `end` as `overworld`.
 
 `kind: system` must not fall through the heart branch into a record
 command. The current `else` branch treats anything that is not a
-village, region, or nerve as a heart. The record command uses `kind`
-directly and only emits the five supported types.
+village, region, nerve, or water as a heart. The record command uses
+`kind` directly and only emits the six supported types.
 
 ------------------------------------------------------------------------
 
@@ -161,8 +160,8 @@ world.
 
 ### Entity type
 
-`region.kind`, when it is `region`, `village`, `heart`, `nerve`, or
-`structure`.
+`region.kind`, when it is `region`, `village`, `heart`, `nerve`,
+`structure`, or `water`.
 
 `first_join` is the exception. Its entity type is `region`, not
 `region.kind`. Its display string is `formatRegionLabel` of the start
@@ -175,7 +174,7 @@ Use the display string that event already computes, then encode it.
 
 | Kind | Display string, before encoding |
 | --- | --- |
-| `region`, `village`, `structure`, and the `first_join` start region | `formatRegionLabel(region)` |
+| `region`, `village`, `structure`, `water`, and the `first_join` start region | `formatRegionLabel(region)` |
 | `heart` | `formatRegionTitle` of the id with the `heart_of_` prefix removed |
 | `nerve` | `formatRegionTitle` of the id with the `nerve_of_` prefix removed |
 
@@ -190,7 +189,7 @@ regions, villages, structures, and the start region.
 
 | Kind | Value |
 | --- | --- |
-| `region`, including the `first_join` start region | `difficultyToDiff(regionBands?.[region.id])` |
+| `region`, `water`, including the `first_join` start region | `difficultyToDiff(regionBands?.[region.id])` |
 | `village`, `heart`, `nerve`, `structure` | `0` |
 
 `difficultyToDiff` already maps `easy` through `deadly` to `1` through
@@ -255,9 +254,11 @@ no record command, and that skip does not fail the build.
 Do not change `formatRegionLabel`. An empty `displayNameOverride` stays
 empty, and that blank string fails the build.
 
-`world: end`, `kind: system`, `kind: water`, and the other events in
+`world: end`, `kind: system`, and the other events in
 section 4 do not throw. They emit as they do today, without a record
-command. Do not rewrite `end` as `overworld`.
+command. Do not rewrite `end` as `overworld`. `kind: water` with
+`discover.method: on_enter` emits a record command whose entity type is
+`water`.
 
 `runPluginBuild` turns that throw into a failed ConditionalEvents emit
 and does not write ConditionalEvents files.

@@ -20,6 +20,7 @@ export interface ExplorationTotals {
     villages: ExplorationTotal
     hearts: ExplorationTotal
     nerves: ExplorationTotal
+    water_regions: ExplorationTotal
     structures?: Record<string, ExplorationStructureTotal>
   }
   nether: {
@@ -29,8 +30,11 @@ export interface ExplorationTotals {
 }
 
 function isCounted(region: RegionRecord): boolean {
-  if (region.kind === 'system' || region.kind === 'water') return false
+  if (region.kind === 'system') return false
   if (region.world !== 'overworld' && region.world !== 'nether') return false
+  if (region.kind === 'water') {
+    return region.world === 'overworld' && region.discover.method === 'on_enter'
+  }
   if (region.discover.method === 'on_enter') return true
   // The start region is recorded on first join and belongs in regions.total.
   return region.discover.method === 'first_join' && region.kind === 'region'
@@ -85,6 +89,7 @@ export function buildExplorationTotals(
     villages: 0,
     hearts: 0,
     nerves: 0,
+    waterRegions: 0,
   }
   const nether = {
     regions: 0,
@@ -112,6 +117,7 @@ export function buildExplorationTotals(
       else if (region.kind === 'village') overworld.villages += 1
       else if (region.kind === 'heart') overworld.hearts += 1
       else if (region.kind === 'nerve') overworld.nerves += 1
+      else if (region.kind === 'water') overworld.waterRegions += 1
       continue
     }
 
@@ -134,6 +140,7 @@ export function buildExplorationTotals(
       villages: { total: overworld.villages },
       hearts: { total: overworld.hearts },
       nerves: { total: overworld.nerves },
+      water_regions: { total: overworld.waterRegions },
       ...(Object.keys(structureTotals).length > 0 ? { structures: structureTotals } : {}),
     },
     nether: {

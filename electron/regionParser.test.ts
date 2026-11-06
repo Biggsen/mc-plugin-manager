@@ -213,7 +213,8 @@ regions:
     }
   })
 
-  it('imports kind water with passive and derives recipeId none', () => {
+  it('imports kind water with on_enter and derives recipeId none', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
     const filePath = join(dir, 'w.yml')
     writeFileSync(
@@ -225,7 +226,7 @@ regions:
     world: overworld
     kind: water
     discover:
-      method: passive
+      method: on_enter
     biomes:
       - biome: cold_ocean
         percentage: 100
@@ -236,10 +237,41 @@ regions:
       const result = importRegionsMeta(filePath, 'overworld')
       const sea = result.regions.find((r) => r.id === 'northern_sea')
       expect(sea?.kind).toBe('water')
-      expect(sea?.discover.method).toBe('passive')
+      expect(sea?.discover.method).toBe('on_enter')
       expect(sea?.discover.recipeId).toBe('none')
       expect(sea?.biomes).toEqual([{ biome: 'cold_ocean', percentage: 100 }])
+      expect(warn.mock.calls.some((call) => String(call[0]).includes('northern_sea'))).toBe(false)
     } finally {
+      warn.mockRestore()
+      unlinkSync(filePath)
+    }
+  })
+
+  it('warns when a water region uses passive', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'w.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+regions:
+  - id: quiet_lake
+    world: overworld
+    kind: water
+    discover:
+      method: passive
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      const lake = result.regions.find((r) => r.id === 'quiet_lake')
+      expect(lake?.discover.method).toBe('passive')
+      expect(lake?.discover.recipeId).toBe('none')
+      expect(warn.mock.calls.some((call) => String(call[0]).includes('quiet_lake') && String(call[0]).includes('passive'))).toBe(true)
+    } finally {
+      warn.mockRestore()
       unlinkSync(filePath)
     }
   })
