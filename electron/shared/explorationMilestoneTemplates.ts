@@ -256,6 +256,49 @@ export const EXPLORATION_MILESTONE_TEMPLATES: Record<
       }
     }
   },
+  "souls_discovered": {
+    "1": {
+      "message": "You discovered a Soul of a region!",
+      "displayName": "Soul Wanderer",
+      "reward": {
+        "execute": [],
+        "experience": 100,
+        "items": [
+          "diamond 4",
+          "netherite_scrap 1",
+          "compass 1"
+        ]
+      }
+    },
+    "15": {
+      "message": "You discovered half of all the Souls of regions!",
+      "displayName": "Soul Trailblazer",
+      "reward": {
+        "execute": [],
+        "experience": 200,
+        "items": [
+          "diamond 16",
+          "netherite_sword 1",
+          "red_shulker_box 1",
+          "compass 1"
+        ]
+      }
+    },
+    "30": {
+      "message": "You discovered all the Souls of regions!",
+      "displayName": "Soul Legend",
+      "reward": {
+        "execute": [],
+        "experience": 500,
+        "items": [
+          "diamond 64",
+          "netherite_chestplate 1",
+          "red_shulker_box 2",
+          "enchanted_book_mending_1 1"
+        ]
+      }
+    }
+  },
   "nether_regions_discovered": {
     "1": {
       "message": "You discovered a Nether region!",

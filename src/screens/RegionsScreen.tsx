@@ -14,6 +14,7 @@ import {
   IconBuildingCommunity,
   IconHeart,
   IconBolt,
+  IconGhost,
   IconSettings,
   IconLeaf,
   IconList,
@@ -34,6 +35,7 @@ type RegionGroupKey =
   | 'villages'
   | 'hearts'
   | 'nerves'
+  | 'souls'
   | 'structures'
   | 'water'
   | 'nether_regions'
@@ -47,6 +49,7 @@ const REGION_GROUPS: { key: RegionGroupKey; label: string; icon: React.ReactNode
   { key: 'villages', label: 'Villages', icon: <IconBuildingCommunity size={18} /> },
   { key: 'hearts', label: 'Hearts', icon: <IconHeart size={18} /> },
   { key: 'nerves', label: 'Nerves', icon: <IconBolt size={18} /> },
+  { key: 'souls', label: 'Souls', icon: <IconGhost size={18} /> },
   { key: 'structures', label: 'Structures', icon: <IconBuilding size={18} /> },
   { key: 'water', label: 'Water', icon: <IconDroplet size={18} /> },
   { key: 'nether_regions', label: 'Nether Regions', icon: <IconMapPin size={18} /> },
@@ -60,6 +63,7 @@ function getRegionGroup(region: RegionRecord): RegionGroupKey | null {
   if (region.kind === 'system') return 'system'
   if (region.kind === 'structure') return 'structures'
   if (region.kind === 'water') return 'water'
+  if (region.kind === 'soul') return 'souls'
   if (region.world === 'nether') {
     return region.kind === 'heart' ? 'nether_hearts' : 'nether_regions'
   }
@@ -85,6 +89,8 @@ function kindIcon(kind: RegionRecord['kind']) {
       return <IconHeart size={16} />
     case 'nerve':
       return <IconBolt size={16} />
+    case 'soul':
+      return <IconGhost size={16} />
     case 'structure':
       return <IconBuilding size={16} />
     case 'water':
@@ -104,6 +110,8 @@ function kindColor(kind: RegionRecord['kind']): string {
       return 'red'
     case 'nerve':
       return 'violet'
+    case 'soul':
+      return 'grape'
     case 'structure':
       return 'orange'
     case 'water':

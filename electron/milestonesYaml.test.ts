@@ -202,6 +202,9 @@ describe('milestone document from the shared tier rows', () => {
       { world: 'overworld', id: 'nerve_of_a', kind: 'nerve', discover: { method: 'on_enter', recipeId: 'nerve' } },
       { world: 'overworld', id: 'nerve_of_b', kind: 'nerve', discover: { method: 'on_enter', recipeId: 'nerve' } },
       { world: 'overworld', id: 'nerve_of_c', kind: 'nerve', discover: { method: 'on_enter', recipeId: 'nerve' } },
+      { world: 'overworld', id: 'soul_of_a', kind: 'soul', discover: { method: 'on_enter', recipeId: 'soul' } },
+      { world: 'overworld', id: 'soul_of_b', kind: 'soul', discover: { method: 'on_enter', recipeId: 'soul' } },
+      { world: 'overworld', id: 'soul_of_c', kind: 'soul', discover: { method: 'on_enter', recipeId: 'soul' } },
       {
         world: 'overworld',
         id: 'city',
@@ -218,10 +221,14 @@ describe('milestone document from the shared tier rows', () => {
     const parsed = yaml.parse(rendered.yaml)
     expect(Object.keys(parsed.milestones)).toEqual([
       'nerves_discovered',
+      'souls_discovered',
       'total_discovered',
       'structures_found',
       'ancient_cities_found',
     ])
+    expect(parsed.milestones.souls_discovered.map((entry: { threshold: number }) => entry.threshold)).toEqual([1, 3])
+    expect(parsed.milestones.souls_discovered[1].message).toBe('You discovered all the Souls of regions!')
+    expect(parsed.milestones.souls_discovered[1]['display-name']).toBe('Soul Legend')
     expect(parsed.milestones.nerves_discovered.map((entry: { threshold: number }) => entry.threshold)).toEqual([1, 3])
     expect(parsed.milestones.nerves_discovered[1].message).toBe('You discovered all the Nerves of regions!')
     expect(parsed.milestones.nerves_discovered[1].broadcast).toContain('{player}')

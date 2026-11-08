@@ -26,6 +26,7 @@ const VALID_CATEGORY_KEYS = new Set<AAMilestoneCategoryKey>([
   'regions_discovered',
   'hearts_discovered',
   'nerves_discovered',
+  'souls_discovered',
   'nether_regions_discovered',
   'nether_hearts_discovered',
   'structures_found',
@@ -41,6 +42,7 @@ const LIBRARY_SLOT_KEYS: Record<
   regions_discovered: { first: '2', half: '_half', all: '_all' },
   hearts_discovered: { first: '1', half: '_half', all: '_all' },
   nerves_discovered: { first: '1', half: '_half', all: '_all' },
+  souls_discovered: { first: '1', half: '_half', all: '_all' },
   nether_regions_discovered: { first: '1', half: '4', all: '8' },
   nether_hearts_discovered: { first: '1', half: '4', all: '8' },
 }

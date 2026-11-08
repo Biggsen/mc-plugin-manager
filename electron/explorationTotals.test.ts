@@ -30,6 +30,7 @@ describe('buildExplorationTotals', () => {
       region({ id: 'cherrybrook', kind: 'village', discover: { method: 'on_enter', recipeId: 'village' } }),
       region({ id: 'heart_of_monkvos', kind: 'heart', discover: { method: 'on_enter', recipeId: 'heart' } }),
       region({ id: 'nerve_of_monkvos', kind: 'nerve', discover: { method: 'on_enter', recipeId: 'nerve' } }),
+      region({ id: 'soul_of_monkvos', kind: 'soul', discover: { method: 'on_enter', recipeId: 'soul' } }),
       region({
         id: 'nether_waste',
         kind: 'region',
@@ -48,6 +49,7 @@ describe('buildExplorationTotals', () => {
     expect(totals.overworld.villages.total).toBe(1)
     expect(totals.overworld.hearts.total).toBe(1)
     expect(totals.overworld.nerves.total).toBe(1)
+    expect(totals.overworld.souls.total).toBe(1)
     expect(totals.nether.regions.total).toBe(1)
     expect(totals.nether.hearts.total).toBe(1)
     expect(totals.overworld.structures).toBeUndefined()

@@ -26,6 +26,7 @@ export interface RegionTally {
   heartsOverworld: number
   heartsNether: number
   nervesOverworld: number
+  soulsOverworld: number
   system: number
   structures: number
   structuresOverworld: number
@@ -84,6 +85,7 @@ export interface RegionsByKindCounts {
   regions: number
   hearts: number
   nerves: number
+  souls: number
   netherRegions: number
   netherHearts: number
 }
@@ -122,6 +124,7 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
     heartsOverworld: 0,
     heartsNether: 0,
     nervesOverworld: 0,
+    soulsOverworld: 0,
     system: 0,
     structures: 0,
     structuresOverworld: 0,
@@ -160,6 +163,9 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
         tally.nerves++
         if (region.world === 'overworld') tally.nervesOverworld++
         break
+      case 'soul':
+        if (region.world === 'overworld') tally.soulsOverworld++
+        break
       case 'system':
         tally.system++
         break
@@ -197,6 +203,8 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
       else exploration.overworldHearts++
     } else if (region.kind === 'nerve') {
       if (region.world === 'overworld') exploration.overworldNerves++
+    } else if (region.kind === 'soul') {
+      if (region.world !== 'overworld') continue
     } else if (region.kind === 'region') {
       if (region.world === 'nether') exploration.netherRegions++
       else exploration.overworldRegions++
@@ -250,6 +258,7 @@ export function toRegionsByKindCounts(tally: RegionTally): RegionsByKindCounts {
     regions: tally.regionsOverworld,
     hearts: tally.heartsOverworld,
     nerves: tally.nervesOverworld,
+    souls: tally.soulsOverworld,
     netherRegions: tally.regionsNether,
     netherHearts: tally.heartsNether,
   }

@@ -20,6 +20,7 @@ export interface ExplorationTotals {
     villages: ExplorationTotal
     hearts: ExplorationTotal
     nerves: ExplorationTotal
+    souls: ExplorationTotal
     water_regions: ExplorationTotal
     structures?: Record<string, ExplorationStructureTotal>
   }
@@ -89,6 +90,7 @@ export function buildExplorationTotals(
     villages: 0,
     hearts: 0,
     nerves: 0,
+    souls: 0,
     waterRegions: 0,
   }
   const nether = {
@@ -117,6 +119,7 @@ export function buildExplorationTotals(
       else if (region.kind === 'village') overworld.villages += 1
       else if (region.kind === 'heart') overworld.hearts += 1
       else if (region.kind === 'nerve') overworld.nerves += 1
+      else if (region.kind === 'soul') overworld.souls += 1
       else if (region.kind === 'water') overworld.waterRegions += 1
       continue
     }
@@ -140,6 +143,7 @@ export function buildExplorationTotals(
       villages: { total: overworld.villages },
       hearts: { total: overworld.hearts },
       nerves: { total: overworld.nerves },
+      souls: { total: overworld.souls },
       water_regions: { total: overworld.waterRegions },
       ...(Object.keys(structureTotals).length > 0 ? { structures: structureTotals } : {}),
     },

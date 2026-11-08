@@ -38,6 +38,11 @@ export const NERVES_TEMPLATE: TierTemplate = {
   category: 'nerves_discovered',
 }
 
+export const SOULS_TEMPLATE: TierTemplate = {
+  tiers: [1, 'half', 'all'],
+  category: 'souls_discovered',
+}
+
 export const NETHER_REGIONS_TEMPLATE: TierTemplate = {
   tiers: [1, 'half', 'all'],
   category: 'nether_regions_discovered',
@@ -98,6 +103,7 @@ export const MILESTONE_CATEGORY_ORDER = [
   'regions_discovered',
   'hearts_discovered',
   'nerves_discovered',
+  'souls_discovered',
   'total_discovered',
   'structures_found',
   'nether_regions_discovered',
@@ -216,6 +222,7 @@ function adjustExplorationMessage(
   next = next.replace(/\d+ regions/g, `${tierValue} regions`)
   next = next.replace(/\d+ Hearts/g, `${tierValue} Hearts`)
   next = next.replace(/\d+ Nerves/g, `${tierValue} Nerves`)
+  next = next.replace(/\d+ Souls/g, `${tierValue} Souls`)
 
   if (isAllTier && !next.includes('all')) {
     if (categoryName === 'villages_discovered') {
@@ -226,6 +233,8 @@ function adjustExplorationMessage(
       next = 'You discovered all the Hearts of regions!'
     } else if (categoryName === 'nerves_discovered') {
       next = 'You discovered all the Nerves of regions!'
+    } else if (categoryName === 'souls_discovered') {
+      next = 'You discovered all the Souls of regions!'
     }
   }
 
@@ -238,6 +247,8 @@ function adjustExplorationMessage(
       next = 'You discovered half of all the Hearts of regions!'
     } else if (categoryName === 'nerves_discovered') {
       next = 'You discovered half of all the Nerves of regions!'
+    } else if (categoryName === 'souls_discovered') {
+      next = 'You discovered half of all the Souls of regions!'
     } else if (categoryName === 'nether_regions_discovered') {
       next = oddCeilHalf
         ? 'You discovered more than half of all Nether regions!'
@@ -673,6 +684,7 @@ const EXPLORATION_CATEGORIES: Array<{
   { key: 'regions_discovered', template: REGIONS_TEMPLATE, count: (c) => c.regions },
   { key: 'hearts_discovered', template: HEARTS_TEMPLATE, count: (c) => c.hearts },
   { key: 'nerves_discovered', template: NERVES_TEMPLATE, count: (c) => c.nerves },
+  { key: 'souls_discovered', template: SOULS_TEMPLATE, count: (c) => c.souls },
   {
     key: 'nether_regions_discovered',
     template: NETHER_REGIONS_TEMPLATE,

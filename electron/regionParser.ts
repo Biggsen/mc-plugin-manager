@@ -230,8 +230,21 @@ export function classifyRegion(
       },
     }
   }
+
+  // 4. Souls (overworld only)
+  if (canonicalId.startsWith('soul_of_') && world === 'overworld') {
+    return {
+      world,
+      id: canonicalId,
+      kind: 'soul',
+      discover: {
+        method: 'on_enter',
+        recipeId: 'soul',
+      },
+    }
+  }
   
-  // 4. First-join region
+  // 5. First-join region
   const isFirstJoin = onboarding.startRegionId && canonicalId === canonicalizeId(onboarding.startRegionId)
   if (isFirstJoin) {
     return {
@@ -245,7 +258,7 @@ export function classifyRegion(
     }
   }
   
-  // 5. Regular regions (check for village)
+  // 6. Regular regions (check for village)
   const greeting = regionData.flags?.greeting || ''
   const isVillage = greeting.toLowerCase().includes('village')
   
@@ -368,6 +381,8 @@ function deriveRecipeIdFromKindWorld(kind: RegionKind, world: 'overworld' | 'net
       return 'heart'
     case 'nerve':
       return 'nerve'
+    case 'soul':
+      return 'soul'
     case 'region':
       if (world === 'nether') return 'nether_region'
       if (world === 'end') return 'end_region'
@@ -401,6 +416,7 @@ function validateRecipeId(
     'end_region',
     'heart',
     'nerve',
+    'soul',
     'nether_heart',
     'end_heart',
     'village',
@@ -475,6 +491,7 @@ export function importRegionsMeta(
     'village',
     'heart',
     'nerve',
+    'soul',
     'structure',
     'water',
   ]
@@ -527,6 +544,13 @@ export function importRegionsMeta(
     if (region.kind === 'nerve' && mappedWorld !== 'overworld') {
       console.warn(
         `Skipping region ${region.id}: kind nerve is only valid when file world is overworld`
+      )
+      continue
+    }
+
+    if (region.kind === 'soul' && mappedWorld !== 'overworld') {
+      console.warn(
+        `Skipping region ${region.id}: kind soul is only valid when file world is overworld`
       )
       continue
     }

@@ -22,7 +22,9 @@ function region(
           : 'heart'
         : kind === 'nerve'
           ? 'nerve'
-          : kind === 'region'
+          : kind === 'soul'
+            ? 'soul'
+            : kind === 'region'
             ? world === 'nether'
               ? 'nether_region'
               : 'region'
@@ -81,6 +83,7 @@ describe('countRegionsByKind', () => {
       region('region'),
       region('heart'),
       region('nerve'),
+      region('soul'),
       region('region', 'nether'),
       region('heart', 'nether'),
     ]
@@ -89,6 +92,7 @@ describe('countRegionsByKind', () => {
       regions: 1,
       hearts: 1,
       nerves: 1,
+      souls: 1,
       netherRegions: 1,
       netherHearts: 1,
     })

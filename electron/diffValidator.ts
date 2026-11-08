@@ -21,6 +21,7 @@ function removeOwnedAASections(config: Record<string, unknown>): Record<string, 
     delete custom.regions_discovered
     delete custom.hearts_discovered
     delete custom.nerves_discovered
+    delete custom.souls_discovered
     delete custom.nether_regions_discovered
     delete custom.nether_hearts_discovered
     delete custom.total_discovered

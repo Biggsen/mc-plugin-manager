@@ -6,7 +6,7 @@ export type PluginType = 'aa' | 'ce' | 'tab' | 'lm' | 'lmcd' | 'mc' | 'cw'
 
 export const PLUGIN_TYPES: PluginType[] = ['aa', 'ce', 'tab', 'lm', 'lmcd', 'mc', 'cw']
 
-export type RegionKind = 'system' | 'region' | 'village' | 'heart' | 'nerve' | 'structure' | 'water'
+export type RegionKind = 'system' | 'region' | 'village' | 'heart' | 'nerve' | 'soul' | 'structure' | 'water'
 
 export type DiscoverMethod = 'disabled' | 'on_enter' | 'first_join' | 'passive'
 
@@ -14,6 +14,7 @@ export type RewardRecipeId =
   | 'region'
   | 'heart'
   | 'nerve'
+  | 'soul'
   | 'nether_region'
   | 'nether_heart'
   | 'end_region'
@@ -562,6 +563,7 @@ export type AAMilestoneCategoryKey =
   | 'regions_discovered'
   | 'hearts_discovered'
   | 'nerves_discovered'
+  | 'souls_discovered'
   | 'nether_regions_discovered'
   | 'nether_hearts_discovered'
   | 'structures_found'

@@ -35,6 +35,19 @@ describe('classifyRegion', () => {
     expect(result.discover.recipeId).toBe('nerve')
   })
 
+  it('soul_of_aurpeak -> soul, on_enter, soul (overworld)', () => {
+    const result = classifyRegion('soul_of_aurpeak', {}, 'overworld', noOnboarding)
+    expect(result.kind).toBe('soul')
+    expect(result.discover.method).toBe('on_enter')
+    expect(result.discover.recipeId).toBe('soul')
+  })
+
+  it('soul_of_x on nether is not classified as soul', () => {
+    const result = classifyRegion('soul_of_x', {}, 'nether', noOnboarding)
+    expect(result.kind).toBe('region')
+    expect(result.discover.recipeId).toBe('nether_region')
+  })
+
   it('nerve_of_x on nether is not classified as nerve', () => {
     const result = classifyRegion('nerve_of_x', {}, 'nether', noOnboarding)
     expect(result.kind).toBe('region')
@@ -158,6 +171,32 @@ regions:
         counter: 'ancient_cities_found',
       })
       expect(result.regions.map((r) => r.id)).toEqual(['good_poi'])
+    } finally {
+      unlinkSync(filePath)
+    }
+  })
+
+  it('imports kind soul and derives recipeId soul', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 's.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+regions:
+  - id: soul_of_aurpeak
+    world: overworld
+    kind: soul
+    discover:
+      method: on_enter
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      const soul = result.regions.find((r) => r.id === 'soul_of_aurpeak')
+      expect(soul?.kind).toBe('soul')
+      expect(soul?.discover.recipeId).toBe('soul')
     } finally {
       unlinkSync(filePath)
     }

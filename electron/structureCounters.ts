@@ -7,6 +7,7 @@ const MAIN_COUNTERS = new Set([
   'villages_discovered',
   'hearts_discovered',
   'nerves_discovered',
+  'souls_discovered',
   'nether_regions_discovered',
   'nether_hearts_discovered',
   'structures_found',
