@@ -4,6 +4,7 @@ import {
   Group,
   Modal,
   NumberInput,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -41,6 +42,13 @@ type ModalsSlice = Pick<
   | 'keyValuesModalError'
   | 'keyValuesSaving'
   | 'applyKeyValuesModal'
+  | 'copyFromOpen'
+  | 'setCopyFromOpen'
+  | 'copyFromCrates'
+  | 'copyFromSourceId'
+  | 'setCopyFromSourceId'
+  | 'copyFromError'
+  | 'applyCopyFromCrate'
 >
 
 export function CrateEditorModals(props: ModalsSlice) {
@@ -71,6 +79,13 @@ export function CrateEditorModals(props: ModalsSlice) {
     keyValuesModalError,
     keyValuesSaving,
     applyKeyValuesModal,
+    copyFromOpen,
+    setCopyFromOpen,
+    copyFromCrates,
+    copyFromSourceId,
+    setCopyFromSourceId,
+    copyFromError,
+    applyCopyFromCrate,
   } = props
 
   return (
@@ -226,6 +241,47 @@ export function CrateEditorModals(props: ModalsSlice) {
             </Group>
           </Stack>
         )}
+      </Modal>
+
+      <Modal
+        title="Copy prizes from another crate"
+        opened={copyFromOpen}
+        onClose={() => setCopyFromOpen(false)}
+        size="sm"
+      >
+        <Stack gap="sm">
+          <Text size="sm" c="dimmed">
+            Appends that crate&apos;s prizes to this one, including weight, amount, and enchantments.
+          </Text>
+          {copyFromCrates.length === 0 ? (
+            <Text size="sm">No other crates yet.</Text>
+          ) : (
+            <Select
+              label="Crate"
+              placeholder="Pick a crate"
+              searchable
+              data={copyFromCrates.map((c) => ({
+                value: c.id,
+                label: `${c.name} (${c.selectedPrizeEntries?.length ?? 0} prizes)`,
+              }))}
+              value={copyFromSourceId}
+              onChange={setCopyFromSourceId}
+            />
+          )}
+          {copyFromError && (
+            <Text size="sm" c="red">
+              {copyFromError}
+            </Text>
+          )}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setCopyFromOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={applyCopyFromCrate} disabled={!copyFromSourceId}>
+              Copy prizes
+            </Button>
+          </Group>
+        </Stack>
       </Modal>
 
       <Modal

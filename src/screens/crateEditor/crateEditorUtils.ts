@@ -3,6 +3,7 @@ import {
   getVirtualKeyPreset,
   getVirtualKeyPrizeValue,
   isVirtualKeyPrize,
+  normalizeVirtualKeyPrizeEntry,
   resolveVirtualKeyId,
 } from '@shared/crateKeyPresets'
 import type {
@@ -47,6 +48,26 @@ export function parseAverageAmount(rawAmount: string | undefined): number | unde
   const b = Number(m[2])
   if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return undefined
   return (a + b) / 2
+}
+
+/** Copy prize rows for another crate. New entry ids, and override objects that do not alias the source. */
+export function cloneCratePrizeEntries(entries: CratePrizeEntry[]): CratePrizeEntry[] {
+  const stamp = Date.now()
+  return entries.map((row, index) => {
+    const normalized = normalizeVirtualKeyPrizeEntry(row)
+    const cloned: CratePrizeEntry = {
+      ...normalized,
+      entryId: `${normalized.itemId}_${stamp}_${index}_${Math.random().toString(36).slice(2, 8)}`,
+    }
+    if (normalized.override) {
+      const enchantments = normalized.override.enchantments
+      cloned.override = {
+        ...normalized.override,
+        ...(enchantments ? { enchantments: { ...enchantments } } : {}),
+      }
+    }
+    return cloned
+  })
 }
 
 export function getEntryWeight(row: CratePrizeEntry): number {

@@ -8,6 +8,7 @@ import {
 } from '@shared/crateKeyPresets'
 import type {
   CrateLibraryDeleteResult,
+  CrateLibraryEntry,
   CratePrizeEntry,
   CratePrizeOverride,
   CrateVirtualKeyId,
@@ -23,6 +24,7 @@ import {
   buildPrizesCopyListText,
   catalogStackSize,
   clamp,
+  cloneCratePrizeEntries,
   computePrizePoolStats,
   emptyKeyValuesDraft,
   enchantConflictsWithSet,
@@ -83,6 +85,11 @@ export function useCrateEditor({ crateId, onBack, onSaved }: UseCrateEditorOptio
   const [keyValuesModalError, setKeyValuesModalError] = useState<string | null>(null)
   const [keyValuesSaving, setKeyValuesSaving] = useState(false)
   const [copyListError, setCopyListError] = useState<string | null>(null)
+  const [copyFromOpen, setCopyFromOpen] = useState(false)
+  const [copyFromLoading, setCopyFromLoading] = useState(false)
+  const [copyFromCrates, setCopyFromCrates] = useState<CrateLibraryEntry[]>([])
+  const [copyFromSourceId, setCopyFromSourceId] = useState<string | null>(null)
+  const [copyFromError, setCopyFromError] = useState<string | null>(null)
   const [deletePrizeEntryId, setDeletePrizeEntryId] = useState<string | null>(null)
   const [editingWeightEntryId, setEditingWeightEntryId] = useState<string | null>(null)
   const [editingWeightDraft, setEditingWeightDraft] = useState('')
@@ -543,6 +550,42 @@ export function useCrateEditor({ crateId, onBack, onSaved }: UseCrateEditorOptio
     setKeyValuesModalOpen(true)
   }
 
+  async function openCopyFromModal() {
+    setCopyFromError(null)
+    setCopyFromSourceId(null)
+    setCopyFromLoading(true)
+    try {
+      const lib = await window.electronAPI.listCrateLibrary()
+      const currentId = crateIdRef.current
+      setCopyFromCrates(lib.filter((c) => c.id !== currentId))
+      setCopyFromOpen(true)
+    } catch (e: unknown) {
+      setCopyFromError(e instanceof Error ? e.message : String(e))
+      setCopyFromCrates([])
+      setCopyFromOpen(true)
+    } finally {
+      setCopyFromLoading(false)
+    }
+  }
+
+  function applyCopyFromCrate() {
+    setCopyFromError(null)
+    const source = copyFromCrates.find((c) => c.id === copyFromSourceId)
+    if (!source) {
+      setCopyFromError('Pick a crate')
+      return
+    }
+    const prizes = source.selectedPrizeEntries ?? []
+    if (prizes.length === 0) {
+      setCopyFromError('That crate has no prizes')
+      return
+    }
+    const cloned = cloneCratePrizeEntries(prizes)
+    setSelectedEntriesDraft((prev) => [...prev, ...cloned])
+    setCopyFromOpen(false)
+    setCopyFromSourceId(null)
+  }
+
   async function copyPrizesList() {
     setCopyListError(null)
     if (sortedSelectedEntries.length === 0) return
@@ -782,6 +825,15 @@ export function useCrateEditor({ crateId, onBack, onSaved }: UseCrateEditorOptio
     prizeSortButtonLabel,
     copyListError,
     copyPrizesList,
+    copyFromOpen,
+    setCopyFromOpen,
+    copyFromLoading,
+    copyFromCrates,
+    copyFromSourceId,
+    setCopyFromSourceId,
+    copyFromError,
+    openCopyFromModal,
+    applyCopyFromCrate,
     itemById,
     enchantsById,
     virtualKeyValues,

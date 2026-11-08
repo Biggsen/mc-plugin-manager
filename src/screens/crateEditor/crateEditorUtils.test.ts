@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { normalizeItemId } from '@shared/itemIds'
 import {
+  cloneCratePrizeEntries,
   getEntryWeight,
   formatWeightPercent,
   computePrizePoolStats,
@@ -8,6 +9,39 @@ import {
   parseAverageAmount,
 } from './crateEditorUtils'
 import type { CratePrizeEntry, ItemIndexEntry } from '../../types'
+
+describe('cloneCratePrizeEntries', () => {
+  it('mints new ids and copies overrides without sharing enchantment objects', () => {
+    const source: CratePrizeEntry[] = [
+      {
+        entryId: 'keep-me',
+        itemId: 'DIAMOND_SWORD',
+        override: { weight: 12, amount: '1', displayName: 'Shiny', enchantments: { sharpness: 3 } },
+      },
+      {
+        entryId: 'key-row',
+        itemId: 'CRATE_KEY_HEART',
+        prizeKind: 'virtual_key',
+        keyId: 'heart',
+        override: { weight: 4, amount: '2' },
+      },
+    ]
+    const cloned = cloneCratePrizeEntries(source)
+    expect(cloned).toHaveLength(2)
+    expect(cloned[0].entryId).not.toBe(source[0].entryId)
+    expect(cloned[1].entryId).not.toBe(source[1].entryId)
+    expect(cloned[0].entryId).not.toBe(cloned[1].entryId)
+    expect(cloned[0].itemId).toBe('DIAMOND_SWORD')
+    expect(cloned[0].override).toEqual(source[0].override)
+    expect(cloned[0].override?.enchantments).not.toBe(source[0].override?.enchantments)
+    cloned[0].override!.enchantments!.sharpness = 1
+    expect(source[0].override?.enchantments?.sharpness).toBe(3)
+    expect(cloned[1].prizeKind).toBe('virtual_key')
+    expect(cloned[1].keyId).toBe('heart')
+    expect(cloned[1].itemId).toBe('CRATE_KEY_HEART')
+    expect(cloned[1].override).toEqual({ weight: 4, amount: '2' })
+  })
+})
 
 describe('getEntryWeight', () => {
   it('defaults to 50 when override missing', () => {

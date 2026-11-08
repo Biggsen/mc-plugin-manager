@@ -36,6 +36,8 @@ type PrizeListSlice = Pick<
   | 'prizeSortButtonLabel'
   | 'copyListError'
   | 'copyPrizesList'
+  | 'copyFromLoading'
+  | 'openCopyFromModal'
   | 'itemById'
   | 'enchantsById'
   | 'virtualKeyValues'
@@ -61,6 +63,8 @@ export function CratePrizeList(props: PrizeListSlice) {
     prizeSortButtonLabel,
     copyListError,
     copyPrizesList,
+    copyFromLoading,
+    openCopyFromModal,
     itemById,
     enchantsById,
     virtualKeyValues,
@@ -163,6 +167,14 @@ export function CratePrizeList(props: PrizeListSlice) {
           onClick={() => void copyPrizesList()}
         >
           Copy list
+        </Button>
+        <Button
+          size="compact-sm"
+          variant="default"
+          loading={copyFromLoading}
+          onClick={() => void openCopyFromModal()}
+        >
+          Copy from crate
         </Button>
       </Group>
       <ScrollArea style={{ flex: 1, minHeight: 0 }}>
