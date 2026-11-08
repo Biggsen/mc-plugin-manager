@@ -1,3 +1,4 @@
+import { buildDetectionSites, renderDetectionSitesYaml } from '../../detectionSites'
 import { renderExplorationConfigYaml } from '../../explorationConfig'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../../locationIndex'
@@ -33,6 +34,11 @@ function renderEcoreBodies(
   }
   if (selected.has('structure-counters')) {
     bodies['structure-counters'] = renderStructureCountersYaml(ctx.profile.regionsMeta?.structureFamilies)
+  }
+  if (selected.has('detection-sites')) {
+    const detection = buildDetectionSites(regions)
+    bodies['detection-sites'] = renderDetectionSitesYaml(detection.sites)
+    warnings.push(...detection.warnings)
   }
   if (selected.has('milestones')) {
     const milestoneResolved = resolveMilestoneRewardsForServer(ctx.profile, ctx.buildSession)

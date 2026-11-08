@@ -5,6 +5,7 @@ export const ECORE_FILES = [
   { id: 'location-index', label: 'Location index' },
   { id: 'structure-counters', label: 'Structure counters' },
   { id: 'milestones', label: 'Milestones' },
+  { id: 'detection-sites', label: 'Detection sites' },
 ] as const
 
 export type EcoreFileId = (typeof ECORE_FILES)[number]['id']

@@ -15,5 +15,6 @@ describe('getPmGeneratedEntries', () => {
     expect(byId['explorationcore-location-index']).toBe('ExplorationCore/location/index.yml')
     expect(byId['explorationcore-structure-counters']).toBe('ExplorationCore/structure-counters.yml')
     expect(byId['explorationcore-milestones']).toBe('ExplorationCore/milestones.yml')
+    expect(byId['explorationcore-detection-sites']).toBe('ExplorationCore/detection-sites.yml')
   })
 })

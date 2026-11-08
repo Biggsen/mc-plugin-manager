@@ -46,6 +46,24 @@ describe('renderExplorationConfigYaml', () => {
     expect(parsed['region-books'].command).toBe(
       'lp user {player} permission set bookgui.book.{region} true'
     )
+
+    expect(text).toContain('# Sites are read from plugins/ExplorationCore/detection-sites.yml.')
+    expect(parsed.detection.enabled).toBe(true)
+    expect(parsed.detection['max-probability']).toBe(0.9)
+    expect(parsed.detection.falloff).toBe(1.5)
+    expect(parsed.detection.worlds).toEqual({ overworld: 'world' })
+    expect(parsed.detection.heart).toEqual({
+      'horizontal-radius': 256,
+      'vertical-radius': 64,
+      place: 'SHORT_GRASS',
+      become: 'POPPY',
+    })
+    expect(parsed.detection.nerve).toEqual({
+      'horizontal-radius': 256,
+      'vertical-radius': 32,
+      ores: ['REDSTONE_ORE', 'DEEPSLATE_REDSTONE_ORE'],
+      drop: 'COAL',
+    })
   })
 
   it('quotes a name that is not a plain YAML scalar', () => {

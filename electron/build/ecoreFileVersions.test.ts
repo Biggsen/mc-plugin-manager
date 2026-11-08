@@ -22,6 +22,7 @@ describe('ExplorationCore file versions', () => {
       'location-index',
       'structure-counters',
       'milestones',
+      'detection-sites',
     ])
   })
 

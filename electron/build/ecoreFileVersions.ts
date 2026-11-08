@@ -29,6 +29,10 @@ const ECORE_OUTPUT: Record<EcoreFileId, { flatSuffix: string; propagatedRelative
     flatSuffix: 'explorationcore-milestones.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'milestones.yml'),
   },
+  'detection-sites': {
+    flatSuffix: 'explorationcore-detection-sites.yml',
+    propagatedRelativePath: path.join('ExplorationCore', 'detection-sites.yml'),
+  },
 }
 
 export function ecoreFlatName(serverNameSanitized: string, id: EcoreFileId): string {

@@ -67,6 +67,39 @@ region-books:
 `
 }
 
+function renderDetection(): string {
+  return `
+# Short grass placed near a Heart can become a flower.
+# Redstone ore mined near a Nerve can drop coal.
+# The chance is highest at the site and falls to zero at the edge of its ellipsoid.
+# Horizontal radius is X and Z. Vertical radius is Y. Both are in blocks.
+# worlds.overworld is the Bukkit world folder.
+# Sites are read from plugins/ExplorationCore/detection-sites.yml.
+# A missing or bad site file leaves the grass and the ore alone.
+detection:
+  enabled: true
+  max-probability: 0.9
+  falloff: 1.5
+
+  worlds:
+    overworld: world
+
+  heart:
+    horizontal-radius: 256
+    vertical-radius: 64
+    place: SHORT_GRASS
+    become: POPPY
+
+  nerve:
+    horizontal-radius: 256
+    vertical-radius: 32
+    ores:
+      - REDSTONE_ORE
+      - DEEPSLATE_REDSTONE_ORE
+    drop: COAL
+`
+}
+
 /**
  * ExplorationCore config.yml. `serverName` is the resolved config name
  * (Charidh, Lowothra), written as a plain YAML scalar when it can be.
@@ -87,5 +120,5 @@ database:
 
 # Logs each recorded discovery and each ignored duplicate.
 debug: false
-${renderMessages()}${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}`
+${renderMessages()}${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}${renderDetection()}`
 }

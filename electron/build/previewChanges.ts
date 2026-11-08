@@ -9,6 +9,7 @@ import {
   readDiscordSrvMessagesContent,
   readDiscordSrvTemplatePaths,
 } from '../discordSrvGenerator'
+import { buildDetectionSites, renderDetectionSitesYaml } from '../detectionSites'
 import { renderExplorationConfigYaml } from '../explorationConfig'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../locationIndex'
@@ -291,6 +292,13 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
       ecorePropagatedRelativePath('milestones'),
       milestones.yaml,
       'milestones'
+    ),
+    placed(
+      ctx,
+      ecoreFlatName(ctx.serverName, 'detection-sites'),
+      ecorePropagatedRelativePath('detection-sites'),
+      renderDetectionSitesYaml(buildDetectionSites(ctx.profile.regions ?? []).sites),
+      'detection-sites'
     ),
   ]
 }

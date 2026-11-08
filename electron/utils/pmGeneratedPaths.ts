@@ -146,6 +146,11 @@ export function getPmGeneratedEntries(): {
       id: 'explorationcore-milestones',
       label: 'ExplorationCore (milestones.yml)',
       relativePath: path.join('ExplorationCore', 'milestones.yml'),
+    },
+    {
+      id: 'explorationcore-detection-sites',
+      label: 'ExplorationCore (detection-sites.yml)',
+      relativePath: path.join('ExplorationCore', 'detection-sites.yml'),
     }
   )
 
