@@ -37,6 +37,7 @@ describe('computeRegionCounts', () => {
       overworldRegions: 0,
       overworldHearts: 0,
       overworldNerves: 0,
+      overworldSouls: 0,
       netherRegions: 0,
       netherHearts: 0,
       villages: 0,

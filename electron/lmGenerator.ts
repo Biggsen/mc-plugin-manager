@@ -66,13 +66,18 @@ export function generateOwnedLMRules(
     }
   }
 
-  // 2. Generate region-band rules for regions, hearts, and water bodies (overworld + nether + end)
+  // 2. Generate region-band rules for regions, hearts, nerves, souls, and water bodies (overworld + nether + end)
   const validDifficulties = ['easy', 'normal', 'hard', 'severe', 'deadly']
   const defaultDifficulty = 'normal'
   const regionBands = levelledMobs?.regionBands ?? {}
 
   const bandRegions = regions.filter(
-    (r) => r.kind === 'region' || r.kind === 'heart' || r.kind === 'nerve' || r.kind === 'water'
+    (r) =>
+      r.kind === 'region' ||
+      r.kind === 'heart' ||
+      r.kind === 'nerve' ||
+      r.kind === 'soul' ||
+      r.kind === 'water'
   )
   for (const region of bandRegions) {
     const difficultyRaw = regionBands[region.id] ?? defaultDifficulty

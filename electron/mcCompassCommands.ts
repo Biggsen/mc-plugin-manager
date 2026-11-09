@@ -2,9 +2,9 @@ import type { OnboardingConfig, RegionRecord } from './types'
 import { Scalar } from 'yaml'
 import { formatRegionLabel } from './shared/stringFormatters'
 
-export type CompassTargetKind = 'village' | 'heart' | 'nerve' | 'structure'
+export type CompassTargetKind = 'village' | 'heart' | 'nerve' | 'soul' | 'structure'
 
-const COMPASS_KINDS: readonly CompassTargetKind[] = ['village', 'heart', 'nerve', 'structure']
+const COMPASS_KINDS: readonly CompassTargetKind[] = ['village', 'heart', 'nerve', 'soul', 'structure']
 
 /** Order used when expanding weighted vote_compass runcmd lines. */
 const COMPASS_VOTE_KIND_ORDER: readonly CompassTargetKind[] = [
@@ -12,6 +12,7 @@ const COMPASS_VOTE_KIND_ORDER: readonly CompassTargetKind[] = [
   'village',
   'heart',
   'nerve',
+  'soul',
 ]
 
 export const VILLAGE_COMPASS_NAMES = [
@@ -44,6 +45,16 @@ export const NERVE_COMPASS_NAMES = [
   'Forgotten Compass',
 ] as const
 
+export const SOUL_COMPASS_NAMES = [
+  'Pale Compass',
+  'Hollow Compass',
+  'Quiet Compass',
+  'Drifting Compass',
+  'Ashen Compass',
+  'Lingering Compass',
+  'Dim Compass',
+] as const
+
 export const STRUCTURE_COMPASS_NAMES = [
   'Curious Compass',
   'Mysterious Compass',
@@ -71,15 +82,17 @@ const COMPASS_NAME_POOLS: Record<CompassTargetKind, readonly string[]> = {
   village: VILLAGE_COMPASS_NAMES,
   heart: HEART_COMPASS_NAMES,
   nerve: NERVE_COMPASS_NAMES,
+  soul: SOUL_COMPASS_NAMES,
   structure: STRUCTURE_COMPASS_NAMES,
 }
 
-/** vote_compass runcmd repeats per kind (structure : village : heart : nerve). */
+/** vote_compass runcmd repeats per kind (structure : village : heart : nerve : soul). */
 export const COMPASS_VOTE_WEIGHTS: Record<CompassTargetKind, number> = {
   structure: 4,
   village: 2,
   heart: 1,
   nerve: 1,
+  soul: 1,
 }
 
 export type StarterCompassKind = 'village' | 'structure' | 'heart'
@@ -303,7 +316,7 @@ function buildKindCompassCommand(
 
 /**
  * Build vote_compass and random_*_compass MyCommand blocks from regions with coords.
- * Returns undefined when no village/heart/nerve/structure has coords.
+ * Returns undefined when no village/heart/nerve/soul/structure has coords.
  */
 export function generateCompassCommands(
   regions: RegionRecord[],

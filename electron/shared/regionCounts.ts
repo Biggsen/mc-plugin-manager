@@ -9,6 +9,7 @@ export interface RegionExplorationCounts {
   overworldRegions: number
   overworldHearts: number
   overworldNerves: number
+  overworldSouls: number
   netherRegions: number
   netherHearts: number
   villages: number
@@ -45,6 +46,7 @@ export interface RegionCounts {
   overworldRegions: number
   overworldHearts: number
   overworldNerves: number
+  overworldSouls: number
   netherRegions: number
   netherHearts: number
   villages: number
@@ -68,6 +70,7 @@ export interface RegionDisplayStats {
   overworldVillages: number
   overworldHearts: number
   overworldNerves: number
+  overworldSouls: number
   overworldWater: number
   overworldStructures: number
   structureTypesOverworld: StructureTypeCount[]
@@ -107,6 +110,7 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
     overworldRegions: 0,
     overworldHearts: 0,
     overworldNerves: 0,
+    overworldSouls: 0,
     netherRegions: 0,
     netherHearts: 0,
     villages: 0,
@@ -205,6 +209,7 @@ export function tallyRegions(regions: RegionRecord[]): RegionTally {
       if (region.world === 'overworld') exploration.overworldNerves++
     } else if (region.kind === 'soul') {
       if (region.world !== 'overworld') continue
+      exploration.overworldSouls++
     } else if (region.kind === 'region') {
       if (region.world === 'nether') exploration.netherRegions++
       else exploration.overworldRegions++
@@ -239,6 +244,7 @@ export function toRegionDisplayStats(tally: RegionTally): RegionDisplayStats {
     overworldVillages: tally.villages,
     overworldHearts: tally.heartsOverworld,
     overworldNerves: tally.nervesOverworld,
+    overworldSouls: tally.soulsOverworld,
     overworldWater: tally.waterOverworld,
     overworldStructures: tally.structuresOverworld,
     structureTypesOverworld: structureMapToSortedArray(tally.structureByTypeOverworld),

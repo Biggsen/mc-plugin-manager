@@ -1,47 +1,88 @@
 const fs = require('fs')
-const path = require('path')
 const {
   CRAZY_CRATES_MAIN_TEMPLATE,
   getCrazyCratesBundledTemplatePath,
 } = require('../../utils/crazyCratesBundledConfig')
-const { resolveCrazyCratesForServer } = require('../../crateResolve')
-const { buildCrateYamlFromTemplate } = require('../../crateYamlFromTemplate')
+import { resolveCrazyCratesForServer } from '../../crateResolve'
+import { buildCrateYamlFromTemplate } from '../../crateYamlFromTemplate'
 import type { BuildEmitContext } from '../buildEmitContext'
-import { flatArtifactName, runVersionedEmit, writeVersionedText } from '../emitPipeline'
+import { ensureBuildDirectory } from '../../storage'
+import {
+  CRAZYCRATES_CONFIG_FILE_ID,
+  crazyCratesCrateFileId,
+} from '../../shared/crazyCratesFileCatalog'
+import { planCrazyCratesFileEmit, writePlannedCrazyCratesFiles } from '../crazyCratesFileVersions'
+import type { ResolvedCrazyCratesCrate } from '../../types'
 import type { EmitterResult } from './types'
 
-export function emitCrazyCrates(ctx: BuildEmitContext): EmitterResult {
-  return runVersionedEmit(ctx, 'crazycrates', 'CrazyCrates config copy failed', (session) => {
-    const warnings: string[] = []
-    const mainBundled = getCrazyCratesBundledTemplatePath(CRAZY_CRATES_MAIN_TEMPLATE)
-    writeVersionedText(ctx, session, {
-      body: fs.readFileSync(mainBundled, 'utf-8'),
-      flatName: flatArtifactName(ctx, 'crazycrates-config.yml'),
-      propagatedRelativePath: path.join('CrazyCrates', 'config.yml'),
-    })
+function renderCrazyCratesBodies(
+  ctx: BuildEmitContext,
+  versions: Record<string, number>,
+  crates: ResolvedCrazyCratesCrate[]
+): { bodies: Record<string, string>; warnings: string[] } {
+  const bodies: Record<string, string> = {}
+  const warnings: string[] = []
 
-    const { crates: resolvedCrates, warnings: crateResolveWarnings } = resolveCrazyCratesForServer(
-      ctx.profile
+  if (versions[CRAZYCRATES_CONFIG_FILE_ID] != null) {
+    bodies[CRAZYCRATES_CONFIG_FILE_ID] = fs.readFileSync(
+      getCrazyCratesBundledTemplatePath(CRAZY_CRATES_MAIN_TEMPLATE),
+      'utf-8'
     )
-    warnings.push(...crateResolveWarnings)
+  }
 
-    for (const row of resolvedCrates) {
-      const { yaml: crateYaml, warnings: crateTplWarnings } = buildCrateYamlFromTemplate({
-        libraryEntry: row.libraryEntry ?? null,
-        legacyStem: row.legacyStem,
-        itemIndex: ctx.buildSession.itemIndex,
-      })
-      warnings.push(...crateTplWarnings)
-      writeVersionedText(ctx, session, {
-        body: crateYaml,
-        flatName: flatArtifactName(ctx, `crazycrates-crate-${row.outputStem}.yml`),
-        propagatedRelativePath: path.join('CrazyCrates', 'crates', `${row.outputStem}.yml`),
-      })
+  for (const row of crates) {
+    const id = crazyCratesCrateFileId(row.outputStem)
+    if (versions[id] == null) continue
+    const { yaml: crateYaml, warnings: crateTplWarnings } = buildCrateYamlFromTemplate({
+      libraryEntry: row.libraryEntry ?? null,
+      legacyStem: row.legacyStem,
+      itemIndex: ctx.buildSession.itemIndex,
+    })
+    warnings.push(...crateTplWarnings)
+    bodies[id] = crateYaml
+  }
+
+  return { bodies, warnings }
+}
+
+export function emitCrazyCrates(ctx: BuildEmitContext): EmitterResult {
+  try {
+    const { crates, warnings: resolveWarnings } = resolveCrazyCratesForServer(ctx.profile)
+    const availableIds = [
+      CRAZYCRATES_CONFIG_FILE_ID,
+      ...crates.map((row) => crazyCratesCrateFileId(row.outputStem)),
+    ]
+    const plan = planCrazyCratesFileEmit(
+      ctx.profile,
+      ctx.inputs.crazyCratesFiles,
+      availableIds,
+      ctx.reuseStoredVersion
+    )
+    if ('error' in plan) {
+      return { success: false, error: plan.error }
     }
-
+    const rendered = renderCrazyCratesBodies(ctx, plan.versions, crates)
+    writePlannedCrazyCratesFiles({
+      versions: plan.versions,
+      bodies: rendered.bodies,
+      serverNameSanitized: ctx.serverNameSanitized,
+      buildDir: ensureBuildDirectory(ctx.serverId, ctx.buildId),
+      outDir: ctx.inputs.outDir,
+      propagate: ctx.propagate,
+      profileId: ctx.serverId,
+      buildId: ctx.buildId,
+      generatedAt: ctx.timestamp,
+      buildNote: ctx.headerStampNote,
+      testEmit: ctx.testBuild,
+    })
     return {
+      success: true,
       configSource: { path: 'Bundled CrazyCrates templates', isDefault: true },
-      warnings,
+      warnings: [...resolveWarnings, ...rendered.warnings],
+      crazyCratesFileVersions: plan.versions,
     }
-  })
+  } catch (error: unknown) {
+    const err = error as Error
+    return { success: false, error: err.message || 'CrazyCrates config copy failed' }
+  }
 }

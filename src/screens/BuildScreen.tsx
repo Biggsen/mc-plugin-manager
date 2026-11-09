@@ -52,6 +52,10 @@ export function BuildScreen({ server, onServerUpdate, onOpenSection, onOpenBuild
         ecoreFileSelection={build.ecoreFileSelection}
         setEcoreFileSelection={build.setEcoreFileSelection}
         getEcoreFileVersionLabel={build.getEcoreFileVersionLabel}
+        crazyCratesFiles={build.crazyCratesFiles}
+        crazyCratesFileSelection={build.crazyCratesFileSelection}
+        setCrazyCratesFileSelection={build.setCrazyCratesFileSelection}
+        getCrazyCratesFileVersionLabel={build.getCrazyCratesFileVersionLabel}
       />
       <BuildOutputPanel {...build} onOpenBuildSettings={onOpenBuildSettings} />
       <BuildReportPanel {...build} />

@@ -35,6 +35,10 @@ type PluginTogglesSlice = Pick<
   | 'ecoreFileSelection'
   | 'setEcoreFileSelection'
   | 'getEcoreFileVersionLabel'
+  | 'crazyCratesFiles'
+  | 'crazyCratesFileSelection'
+  | 'setCrazyCratesFileSelection'
+  | 'getCrazyCratesFileVersionLabel'
 >
 
 interface BuildPluginTogglesPanelProps extends PluginTogglesSlice {
@@ -93,6 +97,10 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
     ecoreFileSelection,
     setEcoreFileSelection,
     getEcoreFileVersionLabel,
+    crazyCratesFiles,
+    crazyCratesFileSelection,
+    setCrazyCratesFileSelection,
+    getCrazyCratesFileVersionLabel,
   } = props
 
   function handleCheckedChange(id: BuildPluginId, checked: boolean) {
@@ -174,6 +182,14 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
             ecoreFileVersionLabels={Object.fromEntries(
               ECORE_FILES.map((file) => [file.id, getEcoreFileVersionLabel(file.id)])
             ) as Record<EcoreFileId, string>}
+            crazyCratesFiles={crazyCratesFiles}
+            crazyCratesFileSelection={crazyCratesFileSelection}
+            onCrazyCratesFileSelectionChange={(id: string, checked: boolean) =>
+              setCrazyCratesFileSelection((prev) => ({ ...prev, [id]: checked }))
+            }
+            crazyCratesFileVersionLabels={Object.fromEntries(
+              (crazyCratesFiles ?? []).map((file) => [file.id, getCrazyCratesFileVersionLabel(file.id)])
+            )}
           />
         ))}
       </Stack>

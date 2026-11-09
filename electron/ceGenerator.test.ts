@@ -12,7 +12,7 @@ import type { RegionRecord, OnboardingConfig } from './types'
 
 function region(
   id: string,
-  kind: 'system' | 'region' | 'village' | 'heart' | 'nerve',
+  kind: 'system' | 'region' | 'village' | 'heart' | 'nerve' | 'soul',
   world: 'overworld' | 'nether' = 'overworld',
   method: 'disabled' | 'on_enter' | 'first_join' = 'on_enter',
   overrides: Partial<RegionRecord> = {}
@@ -26,7 +26,9 @@ function region(
           : 'heart'
         : kind === 'nerve'
           ? 'nerve'
-          : world === 'nether'
+          : kind === 'soul'
+            ? 'soul'
+            : world === 'nether'
             ? 'nether_region'
             : 'region'
   return {
@@ -58,6 +60,13 @@ describe('generateOwnedCEEvents', () => {
     expect(events.region_heart_discover_once?.type).toBe('wgevents_region_enter')
     expect(events.region_nerve_discover_once).toBeDefined()
     expect(events.region_nerve_discover_once?.conditions).toEqual(['%region% startsWith nerve'])
+    expect(events.region_soul_discover_once).toBeDefined()
+    expect(events.region_soul_discover_once?.conditions).toEqual(['%region% startsWith soul'])
+    expect(events.region_soul_discover_once?.actions.default).toEqual([
+      'wait: 13',
+      'message: &7Region souls have an unbreakable lodestone',
+      'message: &dBind a compass to it to be able to find it again',
+    ])
   })
 
   it('records an on_enter water region as entity type water', () => {
@@ -233,6 +242,7 @@ describe('partitionOwnedCEEventsForFragments', () => {
     expect(parts['server-core'].leave_log).toBeDefined()
     expect(parts['overworld-regions'].region_heart_discover_once).toBeDefined()
     expect(parts['overworld-regions'].region_nerve_discover_once).toBeDefined()
+    expect(parts['overworld-regions'].region_soul_discover_once).toBeDefined()
   })
 
   it('splits discover_once by kind and world', () => {
@@ -242,6 +252,7 @@ describe('partitionOwnedCEEventsForFragments', () => {
       region('h1', 'heart', 'overworld', 'on_enter'),
       region('h2', 'heart', 'nether', 'on_enter'),
       region('n1', 'nerve', 'overworld', 'on_enter'),
+      region('s1', 'soul', 'overworld', 'on_enter'),
       region('r1', 'region', 'overworld', 'on_enter'),
       region('r2', 'region', 'nether', 'on_enter'),
     ]
@@ -250,6 +261,7 @@ describe('partitionOwnedCEEventsForFragments', () => {
     expect(parts['overworld-villages'].v1_discover_once).toBeDefined()
     expect(parts['overworld-hearts'].h1_discover_once).toBeDefined()
     expect(parts['overworld-nerves'].n1_discover_once).toBeDefined()
+    expect(parts['overworld-souls'].s1_discover_once).toBeDefined()
     expect(parts['nether-hearts'].h2_discover_once).toBeDefined()
     expect(parts['overworld-regions'].r1_discover_once).toBeDefined()
     expect(parts['nether-regions'].r2_discover_once).toBeDefined()
@@ -368,6 +380,27 @@ describe('ExplorationCore record commands', () => {
     expect(nerve[0]).toBe(
       'console_command: explorationcore record %player% overworld nerve nerve_of_sakonotur U2Frb25vdHVy 0'
     )
+  })
+
+  it('records a soul under the parent title at difficulty 0', () => {
+    const events = generateWithRecording([
+      start,
+      region('soul_of_sakonotur', 'soul', 'overworld', 'on_enter', {
+        discover: {
+          method: 'on_enter',
+          recipeId: 'soul',
+          displayNameOverride: 'Not The Parent',
+        },
+      }),
+    ])
+    const soul = events.soul_of_sakonotur_discover_once!.actions.default as string[]
+    expect(soul[0]).toBe(
+      'console_command: explorationcore record %player% overworld soul soul_of_sakonotur U2Frb25vdHVy 0'
+    )
+    expect(soul[1]).toContain('type=discovery entity=soul')
+    expect(soul[1]).toContain('diff=0')
+    expect(soul.some((a) => a.includes('region=Sakonotur'))).toBe(true)
+    expect(soul.some((a) => a.includes('souls=%explorationcore_souls_discovered%'))).toBe(true)
   })
 
   it('prepends a structure command and leaves the later actions in place', () => {

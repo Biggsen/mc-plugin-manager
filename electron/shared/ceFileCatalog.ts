@@ -9,6 +9,7 @@ export const CE_FILES = [
   { id: 'overworld-villages', label: 'Overworld villages' },
   { id: 'overworld-hearts', label: 'Overworld hearts' },
   { id: 'overworld-nerves', label: 'Overworld nerves' },
+  { id: 'overworld-souls', label: 'Overworld souls' },
   { id: 'overworld-structures', label: 'Overworld structures' },
   { id: 'nether-regions', label: 'Nether regions' },
   { id: 'nether-hearts', label: 'Nether hearts' },

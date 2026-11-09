@@ -167,6 +167,21 @@ describe('generateCompassCommands', () => {
       )
     ).toEqual(runcmdLineValues(runcmd))
   })
+
+  it('weights a present soul once, after nerves', () => {
+    const runcmd = buildVoteCompassRuncmd(new Set(['structure', 'village', 'heart', 'nerve', 'soul']))
+    expect(runcmdLineValues(runcmd)).toEqual([
+      'random_structure_compass $arg1',
+      'random_structure_compass $arg1',
+      'random_structure_compass $arg1',
+      'random_structure_compass $arg1',
+      'random_village_compass $arg1',
+      'random_village_compass $arg1',
+      'random_heart_compass $arg1',
+      'random_nerve_compass $arg1',
+      'random_soul_compass $arg1',
+    ])
+  })
 })
 
 const starterOnboarding: OnboardingConfig = {
@@ -185,6 +200,7 @@ describe('starter compass', () => {
       compassRegion('too_far_village', 'village', { x: 2000, z: 200 }),
       compassRegion('heart_far', 'heart', { x: 600, z: 200 }),
       compassRegion('nerve_far', 'nerve', { x: 600, z: 200 }),
+      compassRegion('soul_far', 'soul', { x: 600, z: 200 }),
       compassRegion('nether_village', 'village', { x: 600, z: 200 }, 'nether'),
       {
         ...compassRegion('ancient_place', 'structure', { x: 600, z: 200 }),

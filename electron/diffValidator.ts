@@ -46,6 +46,7 @@ function removeOwnedCESections(config: Record<string, unknown>): Record<string, 
       // - *_discover_once
       // - region_heart_discover_once
       // - region_nerve_discover_once
+      // - region_soul_discover_once
       // - first_join
       // - join_log
       // - leave_log
@@ -55,6 +56,7 @@ function removeOwnedCESections(config: Record<string, unknown>): Record<string, 
         key.endsWith('_discover_once') ||
         key === 'region_heart_discover_once' ||
         key === 'region_nerve_discover_once' ||
+        key === 'region_soul_discover_once' ||
         key === 'first_join' ||
         key === 'join_log' ||
         key === 'leave_log'

@@ -34,6 +34,7 @@ describe('computeRegionDisplayStats', () => {
       overworldVillages: 0,
       overworldHearts: 0,
       overworldNerves: 0,
+      overworldSouls: 0,
       overworldWater: 0,
       overworldStructures: 0,
       structureTypesOverworld: [],
@@ -53,6 +54,7 @@ describe('computeRegionDisplayStats', () => {
       region('village', 'overworld'),
       region('heart', 'overworld'),
       region('nerve', 'overworld'),
+      region('soul', 'overworld'),
       region('region', 'nether'),
       region('heart', 'nether'),
       region('system', 'overworld'),
@@ -62,9 +64,10 @@ describe('computeRegionDisplayStats', () => {
     expect(stats.overworldVillages).toBe(1)
     expect(stats.overworldHearts).toBe(1)
     expect(stats.overworldNerves).toBe(1)
+    expect(stats.overworldSouls).toBe(1)
     expect(stats.netherRegions).toBe(1)
     expect(stats.netherHearts).toBe(1)
-    expect(stats.totalRegions).toBe(6)
+    expect(stats.totalRegions).toBe(7)
     expect(stats.overworldStructures).toBe(0)
     expect(stats.netherStructures).toBe(0)
     expect(stats.totalStructures).toBe(0)

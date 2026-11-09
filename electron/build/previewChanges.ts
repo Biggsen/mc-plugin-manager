@@ -55,7 +55,12 @@ import {
 } from '../utils/votingPluginBundledDir'
 import { generateVoteSitesYaml } from '../voteSitesGenerator'
 import { createBuildSession, type BuildSession } from './buildSession'
+import { crazyCratesFlatName, crazyCratesPropagatedRelativePath } from './crazyCratesFileVersions'
 import { ecoreFlatName, ecorePropagatedRelativePath } from './ecoreFileVersions'
+import {
+  CRAZYCRATES_CONFIG_FILE_ID,
+  crazyCratesCrateFileId,
+} from '../shared/crazyCratesFileCatalog'
 import { buildPluginContent, validatePluginDiff, type BuildInputs } from './buildPluginConfig'
 import {
   diffPlannedFiles,
@@ -307,13 +312,15 @@ function planCrazyCrates(ctx: PlanContext): PlannedPreviewFile[] {
   const files: PlannedPreviewFile[] = [
     placed(
       ctx,
-      `${ctx.serverName}-crazycrates-config.yml`,
-      path.join('CrazyCrates', 'config.yml'),
-      fs.readFileSync(getCrazyCratesBundledTemplatePath(CRAZY_CRATES_MAIN_TEMPLATE), 'utf-8')
+      crazyCratesFlatName(ctx.serverName, CRAZYCRATES_CONFIG_FILE_ID),
+      crazyCratesPropagatedRelativePath(CRAZYCRATES_CONFIG_FILE_ID),
+      fs.readFileSync(getCrazyCratesBundledTemplatePath(CRAZY_CRATES_MAIN_TEMPLATE), 'utf-8'),
+      CRAZYCRATES_CONFIG_FILE_ID
     ),
   ]
   const { crates } = resolveCrazyCratesForServer(ctx.profile)
   for (const row of crates) {
+    const fileId = crazyCratesCrateFileId(row.outputStem)
     const { yaml: crateYaml } = buildCrateYamlFromTemplate({
       libraryEntry: row.libraryEntry ?? null,
       legacyStem: row.legacyStem,
@@ -322,9 +329,10 @@ function planCrazyCrates(ctx: PlanContext): PlannedPreviewFile[] {
     files.push(
       placed(
         ctx,
-        `${ctx.serverName}-crazycrates-crate-${row.outputStem}.yml`,
-        path.join('CrazyCrates', 'crates', `${row.outputStem}.yml`),
-        crateYaml
+        crazyCratesFlatName(ctx.serverName, fileId),
+        crazyCratesPropagatedRelativePath(fileId),
+        crateYaml,
+        fileId
       )
     )
   }

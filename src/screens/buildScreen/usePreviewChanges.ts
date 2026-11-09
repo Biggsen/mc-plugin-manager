@@ -33,6 +33,9 @@ export interface UsePreviewChangesOptions {
   setGuideBookSelection: Dispatch<SetStateAction<Record<GuideBookFilename, boolean>>>
   ecoreFileSelection: Record<EcoreFileId, boolean>
   setEcoreFileSelection: Dispatch<SetStateAction<Record<EcoreFileId, boolean>>>
+  crazyCratesFileIds: readonly string[]
+  crazyCratesFileSelection: Record<string, boolean>
+  setCrazyCratesFileSelection: Dispatch<SetStateAction<Record<string, boolean>>>
   buildResult: BuildResult | null
   setValidationError: (message: string | null) => void
 }
@@ -54,6 +57,9 @@ export function usePreviewChanges({
   setGuideBookSelection,
   ecoreFileSelection,
   setEcoreFileSelection,
+  crazyCratesFileIds,
+  crazyCratesFileSelection,
+  setCrazyCratesFileSelection,
   buildResult,
   setValidationError,
 }: UsePreviewChangesOptions) {
@@ -152,16 +158,19 @@ export function usePreviewChanges({
         ceFiles: ceFileSelection,
         guideBooks: guideBookSelection,
         ecoreFiles: ecoreFileSelection,
+        crazyCratesFiles: crazyCratesFileSelection,
       },
       previewResult.plugins,
       CE_FILES.map((file) => file.id),
       GUIDE_BOOKS.map((book) => book.filename),
-      ECORE_FILES.map((file) => file.id)
+      ECORE_FILES.map((file) => file.id),
+      crazyCratesFileIds
     )
     setPluginOptions(next.plugins as Record<BuildPluginId, PluginOption>)
     setCeFileSelection(next.ceFiles as Record<CeFileId, boolean>)
     setGuideBookSelection(next.guideBooks as Record<GuideBookFilename, boolean>)
     setEcoreFileSelection(next.ecoreFiles as Record<EcoreFileId, boolean>)
+    setCrazyCratesFileSelection(next.crazyCratesFiles)
     setOpened(false)
   }, [
     previewResult,
@@ -169,10 +178,13 @@ export function usePreviewChanges({
     ceFileSelection,
     guideBookSelection,
     ecoreFileSelection,
+    crazyCratesFileIds,
+    crazyCratesFileSelection,
     setPluginOptions,
     setCeFileSelection,
     setGuideBookSelection,
     setEcoreFileSelection,
+    setCrazyCratesFileSelection,
   ])
 
   const loadFileDiff = useCallback(

@@ -38,7 +38,7 @@ function renderStructureDiscoveryRewards(): string {
 
 function renderDiscoveryCrates(): string {
   return `
-# A crate for a region, village, heart, or nerve the moment it is first recorded.
+# A crate for a region, village, heart, nerve, or soul the moment it is first recorded.
 # Turn this on to run command. {player} and {crate} are filled in when it is dispatched.
 # CrazyCrates presents the reward.
 discovery-crates:
@@ -52,6 +52,7 @@ discovery-crates:
     overworld_heart: HeartCrate
     nether_heart: HeartCrate
     overworld_nerve: NerveCrate
+    overworld_soul: SoulCrate
 `
 }
 
@@ -71,6 +72,7 @@ function renderDetection(): string {
   return `
 # Short grass placed near a Heart can become a flower.
 # Redstone ore mined near a Nerve can drop coal.
+# A soul section is required for detection to load. It sets the candle radius only.
 # The chance is highest at the site and falls to zero at the edge of its ellipsoid.
 # Horizontal radius is X and Z. Vertical radius is Y. Both are in blocks.
 # worlds.overworld is the Bukkit world folder.
@@ -97,6 +99,10 @@ detection:
       - REDSTONE_ORE
       - DEEPSLATE_REDSTONE_ORE
     drop: COAL
+
+  soul:
+    horizontal-radius: 256
+    vertical-radius: 128
 `
 }
 

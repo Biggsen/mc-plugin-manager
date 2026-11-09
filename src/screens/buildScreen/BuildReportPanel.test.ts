@@ -89,4 +89,41 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
     expect(markup).toContain('ExplorationCore (Config v2, Milestones v5)')
     expect(markup).not.toContain('ExplorationCore (v4)')
   })
+
+  it('names the CrazyCrates files written by the build', () => {
+    const report: BuildReport = {
+      buildId: 'build-1',
+      timestamp: '2026-10-16T00:00:00.000Z',
+      regionCounts,
+      generated: {
+        aa: false,
+        bookgui: false,
+        ce: false,
+        tab: false,
+        lm: false,
+        mc: false,
+        cw: false,
+        crazycrates: true,
+      },
+      warnings: [],
+      errors: [],
+      generatorVersionsSnapshot: { crazycrates: 1 },
+      crazyCratesFileVersionsSnapshot: { config: 2, 'crate:HeartCrate': 3 },
+    }
+    const server = { generatorVersions: { crazycrates: 1 } } as ServerProfile
+    const markup = renderToStaticMarkup(
+      createElement(
+        MantineProvider,
+        null,
+        createElement(BuildReportPanel, {
+          server,
+          buildReport: report,
+          pastBuilds: [],
+          loadBuildReport: async () => {},
+        })
+      )
+    )
+    expect(markup).toContain('CrazyCrates (Config v2, Heart crate v3)')
+    expect(markup).not.toContain('CrazyCrates (v1)')
+  })
 })

@@ -118,6 +118,8 @@ export interface ServerProfile {
   ceFileVersions?: Partial<Record<string, number>>
   /** Per ExplorationCore file emit serial. Absent entries fall back to `generatorVersions.explorationcore`. */
   ecoreFileVersions?: Partial<Record<string, number>>
+  /** Per CrazyCrates file emit serial. Absent entries fall back to `generatorVersions.crazycrates`. */
+  crazyCratesFileVersions?: Partial<Record<string, number>>
   /** DiscordSRV build inputs (legacy single-target shape). */
   discordSrv?: DiscordSrvSettings
   /** DiscordSRV build inputs keyed by build target. */
@@ -171,7 +173,7 @@ export interface RegionRecord {
   loreBookAnchors?: string[]
   /** Lore book description override: editable text for lore books. When set, used instead of description for export. Cleared on re-import. */
   loreBookDescription?: string
-  /** Block position from regions-meta `coords` (navigation anchors for villages, hearts, nerves, structures). */
+  /** Block position from regions-meta `coords` (navigation anchors for villages, hearts, nerves, souls, structures). */
   coords?: RegionCoords
 }
 
@@ -205,6 +207,7 @@ export interface ServerSummaryWithStats {
   villageCount: number
   heartCount: number
   nerveCount: number
+  soulCount: number
   netherRegionCount: number
   netherHeartCount: number
   structureCount: number
@@ -339,6 +342,7 @@ export interface BuildReport {
     overworldRegions: number
     overworldHearts: number
     overworldNerves: number
+    overworldSouls: number
     netherRegions: number
     netherHearts: number
     villages: number
@@ -397,6 +401,8 @@ export interface BuildReport {
   ceFileVersionsSnapshot?: Record<string, number>
   /** ExplorationCore files written by this build, with the serial stamped on each file. */
   ecoreFileVersionsSnapshot?: Record<string, number>
+  /** CrazyCrates files written by this build, with the serial stamped on each file. */
+  crazyCratesFileVersionsSnapshot?: Record<string, number>
   /** Short note; required for normal builds, optional for test builds. */
   buildNote?: string
   /** When true, generator versions were not bumped (test / iterative emit). */

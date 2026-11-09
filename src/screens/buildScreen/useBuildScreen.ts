@@ -1,9 +1,10 @@
-import { useCallback, useState, useEffect } from 'react'
+import { useCallback, useMemo, useState, useEffect } from 'react'
 import type {
   ServerProfile,
   BuildResult,
   BuildReport,
   BuildListItem,
+  CrateLibraryEntry,
   DiscordSrvSettings,
   BuildTarget,
   VotingPluginVoteSite,
@@ -28,6 +29,12 @@ import {
   initialEcoreFileSelection,
   type EcoreFileId,
 } from './ecoreFileCatalog'
+import {
+  crazyCratesFileChecked,
+  crazyCratesFileVersionLabel,
+  listCrazyCratesFileRows,
+  type CrazyCratesFileRow,
+} from './crazyCratesFileCatalog'
 import {
   GUIDE_BOOKS,
   guideBookVersionLabel,
@@ -87,6 +94,15 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
   const [ceFileSelection, setCeFileSelection] = useState(initialCeFileSelection)
   const [ecoreFileSelection, setEcoreFileSelection] = useState(initialEcoreFileSelection)
+  const [crazyCratesFileSelection, setCrazyCratesFileSelection] = useState<Record<string, boolean>>({})
+  const [crateLibrary, setCrateLibrary] = useState<CrateLibraryEntry[] | null>(null)
+  const [crateLibraryError, setCrateLibraryError] = useState<string | null>(null)
+  const assignedCrateIds = server.crazyCrates?.libraryCrateIds
+
+  const crazyCratesFiles = useMemo((): CrazyCratesFileRow[] | null => {
+    if ((assignedCrateIds?.length ?? 0) > 0 && crateLibrary == null) return null
+    return listCrazyCratesFileRows(assignedCrateIds, crateLibrary ?? [])
+  }, [assignedCrateIds, crateLibrary])
 
   async function handleBuild() {
     setValidationError(null)
@@ -145,6 +161,20 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       setValidationError('ExplorationCore requires at least one file')
       return
     }
+    if (pluginOptions.crazycrates.generate) {
+      if ((assignedCrateIds?.length ?? 0) > 0 && crateLibraryError) {
+        setValidationError(crateLibraryError)
+        return
+      }
+      if (!crazyCratesFiles) {
+        setValidationError('CrazyCrates crate list is still loading')
+        return
+      }
+      if (!crazyCratesFiles.some((file) => crazyCratesFileChecked(crazyCratesFileSelection, file.id))) {
+        setValidationError('CrazyCrates requires at least one file')
+        return
+      }
+    }
 
     if (!testBuild && !buildNote.trim()) {
       setValidationError('Enter a build note (or enable Test build for optional note and no version bump).')
@@ -189,6 +219,11 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
       if (pluginOptions.explorationcore.generate) {
         payload.ecoreFiles = ECORE_FILES.filter((file) => ecoreFileSelection[file.id]).map((file) => file.id)
+      }
+      if (pluginOptions.crazycrates.generate && crazyCratesFiles) {
+        payload.crazyCratesFiles = crazyCratesFiles
+          .filter((file) => crazyCratesFileChecked(crazyCratesFileSelection, file.id))
+          .map((file) => file.id)
       }
       const result = await window.electronAPI.buildConfigs(
         server.id,
@@ -245,6 +280,23 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   useEffect(() => {
     loadPastBuilds()
   }, [server.id])
+
+  useEffect(() => {
+    let cancelled = false
+    setCrateLibrary(null)
+    setCrateLibraryError(null)
+    void window.electronAPI
+      .listCrateLibrary()
+      .then((rows) => {
+        if (!cancelled) setCrateLibrary(rows)
+      })
+      .catch(() => {
+        if (!cancelled) setCrateLibraryError('Could not load the CrazyCrates crate list')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [server.id, assignedCrateIds])
 
   async function loadPastBuilds() {
     try {
@@ -314,6 +366,16 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     [server.ecoreFileVersions, server.generatorVersions?.explorationcore]
   )
 
+  const getCrazyCratesFileVersionLabel = useCallback(
+    (id: string): string => {
+      return crazyCratesFileVersionLabel(
+        server.crazyCratesFileVersions?.[id],
+        server.generatorVersions?.crazycrates
+      )
+    },
+    [server.crazyCratesFileVersions, server.generatorVersions?.crazycrates]
+  )
+
   const getLastGeneratedVersionLabel = useCallback(
     (id: BuildPluginId): string => {
       const versionKey = PLUGIN_VERSION_KEY_BY_ID[id]
@@ -365,6 +427,10 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     ecoreFileSelection,
     setEcoreFileSelection,
     getEcoreFileVersionLabel,
+    crazyCratesFiles,
+    crazyCratesFileSelection,
+    setCrazyCratesFileSelection,
+    getCrazyCratesFileVersionLabel,
     handleOpenOutputFolder,
     handleBuild,
     persistDiscordSrv,

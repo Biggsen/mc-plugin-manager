@@ -9,6 +9,7 @@ import {
   type BuildPluginId,
 } from './buildScreenConstants'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
+import { crazyCratesFileChecked, type CrazyCratesFileRow } from './crazyCratesFileCatalog'
 import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
 import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 
@@ -40,6 +41,10 @@ export interface BuildPluginRowProps {
   ecoreFileSelection: Record<EcoreFileId, boolean>
   onEcoreFileSelectionChange: (id: EcoreFileId, checked: boolean) => void
   ecoreFileVersionLabels: Record<EcoreFileId, string>
+  crazyCratesFiles: CrazyCratesFileRow[] | null
+  crazyCratesFileSelection: Record<string, boolean>
+  onCrazyCratesFileSelectionChange: (id: string, checked: boolean) => void
+  crazyCratesFileVersionLabels: Record<string, string>
 }
 
 function discordSrvIncomplete(d: DiscordSrvSettings): boolean {
@@ -198,6 +203,10 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     ecoreFileSelection,
     onEcoreFileSelectionChange,
     ecoreFileVersionLabels,
+    crazyCratesFiles,
+    crazyCratesFileSelection,
+    onCrazyCratesFileSelectionChange,
+    crazyCratesFileVersionLabels,
   } = props
 
   const hasBuildConfig = 'hasBuildConfig' in plugin && plugin.hasBuildConfig
@@ -217,7 +226,10 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
         <Stack gap={2} flex={1} miw={0}>
           <Group gap={8} wrap="wrap">
             <Text size="sm">{plugin.label}</Text>
-            {plugin.id !== 'bookgui' && plugin.id !== 'ce' && plugin.id !== 'explorationcore' && (
+            {plugin.id !== 'bookgui' &&
+              plugin.id !== 'ce' &&
+              plugin.id !== 'explorationcore' &&
+              plugin.id !== 'crazycrates' && (
               <Text size="xs" c="dimmed">
                 Last generated: {lastGeneratedLabel}
               </Text>
@@ -336,6 +348,33 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                   </Text>
                 </Group>
               ))}
+            </Stack>
+          )}
+
+          {checked && plugin.id === 'crazycrates' && (
+            <Stack gap={4} mt={4}>
+              <Text fz="xs" c="dimmed">
+                Only checked files are written. The others keep their current version.
+              </Text>
+              {crazyCratesFiles == null ? (
+                <Text fz="xs" c="dimmed">
+                  Loading crates...
+                </Text>
+              ) : (
+                crazyCratesFiles.map((file) => (
+                  <Group key={file.id} gap={8} wrap="nowrap">
+                    <Checkbox
+                      size="xs"
+                      label={file.label}
+                      checked={crazyCratesFileChecked(crazyCratesFileSelection, file.id)}
+                      onChange={(e) => onCrazyCratesFileSelectionChange(file.id, e.currentTarget.checked)}
+                    />
+                    <Text size="xs" c="dimmed">
+                      Last generated: {crazyCratesFileVersionLabels[file.id] ?? 'not generated yet'}
+                    </Text>
+                  </Group>
+                ))
+              )}
             </Stack>
           )}
 

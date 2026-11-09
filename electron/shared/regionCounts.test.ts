@@ -43,6 +43,7 @@ describe('computeRegionCounts', () => {
       overworldRegions: 0,
       overworldHearts: 0,
       overworldNerves: 0,
+      overworldSouls: 0,
       netherRegions: 0,
       netherHearts: 0,
       villages: 0,
@@ -73,6 +74,16 @@ describe('computeRegionCounts', () => {
     expect(counts.overworldRegions).toBe(1)
     expect(counts.total).toBe(2)
     expect(countRegionsByKind([region('region'), water]).regions).toBe(1)
+  })
+
+  it('counts an enabled overworld soul toward its own total and the exploration total', () => {
+    const counts = computeRegionCounts([
+      region('soul'),
+      region('soul', 'overworld', 'disabled'),
+      region('region'),
+    ])
+    expect(counts.overworldSouls).toBe(1)
+    expect(counts.total).toBe(2)
   })
 })
 

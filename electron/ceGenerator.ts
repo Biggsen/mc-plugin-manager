@@ -43,7 +43,7 @@ function difficultyToDiff(difficulty: string | undefined): number {
   return DIFFICULTY_TO_DIFF[difficulty.toLowerCase()] ?? 0
 }
 
-const RECORDABLE_KINDS = new Set(['region', 'village', 'heart', 'nerve', 'structure', 'water'])
+const RECORDABLE_KINDS = new Set(['region', 'village', 'heart', 'nerve', 'soul', 'structure', 'water'])
 
 function encodeExplorationDisplayName(displayName: string): string {
   return Buffer.from(displayName, 'utf8').toString('base64url')
@@ -129,6 +129,14 @@ function generateDiscoverOnceEvent(
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% nerves=%explorationcore_nerves_discovered%',
     ]
     actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
+  } else if (region.kind === 'soul') {
+    const parentRegionId = region.id.startsWith('soul_of_') ? region.id.slice(8) : region.id
+    const parentDisplayName = formatRegionTitle(parentRegionId)
+    actions = [
+      `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=soul player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
+      'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=soul player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% souls=%explorationcore_souls_discovered%',
+    ]
+    actions = prependRecordCommand(actions, region, 'soul', parentDisplayName, 0)
   } else if (region.kind === 'water') {
     const diff = difficultyToDiff(regionBands?.[region.id])
     const displayName = formatRegionDisplayName(region)
@@ -228,6 +236,21 @@ function generateRegionNerveDiscoverOnce(): CEEvent {
   }
 }
 
+function generateRegionSoulDiscoverOnce(): CEEvent {
+  return {
+    type: 'wgevents_region_enter',
+    one_time: true,
+    conditions: ['%region% startsWith soul'],
+    actions: {
+      default: [
+        'wait: 13',
+        'message: &7Region souls have an unbreakable lodestone',
+        'message: &dBind a compass to it to be able to find it again',
+      ],
+    },
+  }
+}
+
 function generateFirstJoinEvent(
   onboarding: OnboardingConfig,
   regions: RegionRecord[],
@@ -247,7 +270,8 @@ function generateFirstJoinEvent(
     Boolean(startRegion.description?.trim()) &&
     startRegion.kind !== 'village' &&
     startRegion.kind !== 'heart' &&
-    startRegion.kind !== 'nerve'
+    startRegion.kind !== 'nerve' &&
+    startRegion.kind !== 'soul'
 
   const startRegionId = startRegion.id
   const startDisplayName = formatRegionDisplayName(startRegion)
@@ -298,6 +322,7 @@ export const CE_OWNED_FRAGMENT_BASENAMES = [
   'overworld-villages',
   'overworld-hearts',
   'overworld-nerves',
+  'overworld-souls',
   'overworld-structures',
   'nether-regions',
   'nether-hearts',
@@ -332,7 +357,11 @@ function classifyOwnedEventFragment(key: string, regions: RegionRecord[]): CEOwn
   if (key === 'first_join' || key === 'join_log' || key === 'leave_log') {
     return 'server-core'
   }
-  if (key === 'region_heart_discover_once' || key === 'region_nerve_discover_once') {
+  if (
+    key === 'region_heart_discover_once' ||
+    key === 'region_nerve_discover_once' ||
+    key === 'region_soul_discover_once'
+  ) {
     return 'overworld-regions'
   }
 
@@ -357,6 +386,9 @@ function classifyOwnedEventFragment(key: string, regions: RegionRecord[]): CEOwn
   }
   if (region.kind === 'nerve') {
     return 'overworld-nerves'
+  }
+  if (region.kind === 'soul') {
+    return 'overworld-souls'
   }
 
   return region.world === 'nether' ? 'nether-regions' : 'overworld-regions'
@@ -399,6 +431,7 @@ export function generateOwnedCEEvents(
   owned.leave_log = generateLeaveLogEvent()
   owned.region_heart_discover_once = generateRegionHeartDiscoverOnce()
   owned.region_nerve_discover_once = generateRegionNerveDiscoverOnce()
+  owned.region_soul_discover_once = generateRegionSoulDiscoverOnce()
 
   // on-enter discoveries (skip start region — it's discovered in first_join, not on enter)
   const startId = onboarding.startRegionId
@@ -449,6 +482,7 @@ export function isOwnedEventKey(key: string): boolean {
     key === 'leave_log' ||
     key === 'region_heart_discover_once' ||
     key === 'region_nerve_discover_once' ||
+    key === 'region_soul_discover_once' ||
     key.endsWith('_discover_once')
   )
 }

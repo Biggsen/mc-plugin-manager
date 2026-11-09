@@ -1,11 +1,26 @@
 Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. The server list shows these notes newest first.
 
+## 2026-11-09
+
+- Record overworld soul regions in ExplorationCore, so a soul counts toward the discovery total and pays SoulCrate.
+- Add the soul candle radius and soul detection sites, so detection can load and find souls.
+- Add soul compasses and soul counts, and give souls the same LevelledMobs rules as hearts and nerves.
+- Let each CrazyCrates file be built on its own, so config and each crate keep separate versions.
+
+## 2026-11-08
+
+- Add a Souls discovered milestone category, so overworld soul regions can pay first, half, and all rewards.
+- Let a crate copy another crate's prizes, so a new reward list can start from an existing one.
+- Generate ExplorationCore detection sites from overworld heart and nerve coordinates, so a build supplies the site list and keeps the detection settings.
+
 ## 2026-11-06
 
+- Drop ConditionalEvents enchantment and potion call rewards, so milestone rewards no longer depend on those generated call events.
 - Record on-enter water regions in ExplorationCore, so seas and lakes count toward the discovery total.
 
 ## 2026-11-03
 
+- Remove leftover Advanced Achievements discovery events from the ConditionalEvents template.
 - Generate structure counters and the chat prefix, and pass Region Forge short labels through to ExplorationCore totals.
 
 ## 2026-11-01

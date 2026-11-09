@@ -32,6 +32,9 @@ type OutputSlice = Pick<
   | 'setGuideBookSelection'
   | 'ecoreFileSelection'
   | 'setEcoreFileSelection'
+  | 'crazyCratesFiles'
+  | 'crazyCratesFileSelection'
+  | 'setCrazyCratesFileSelection'
   | 'outDir'
   | 'handleOpenOutputFolder'
   | 'openFolderError'
@@ -91,6 +94,9 @@ export function BuildOutputPanel({
     setGuideBookSelection,
     ecoreFileSelection,
     setEcoreFileSelection,
+    crazyCratesFiles,
+    crazyCratesFileSelection,
+    setCrazyCratesFileSelection,
   } = props
 
   const preview = usePreviewChanges({
@@ -110,6 +116,9 @@ export function BuildOutputPanel({
     setGuideBookSelection,
     ecoreFileSelection,
     setEcoreFileSelection,
+    crazyCratesFileIds: (crazyCratesFiles ?? []).map((file) => file.id),
+    crazyCratesFileSelection,
+    setCrazyCratesFileSelection,
     buildResult,
     setValidationError,
   })

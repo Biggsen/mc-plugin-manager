@@ -5,7 +5,7 @@ import type { RegionRecord } from './types'
 
 function region(
   id: string,
-  kind: 'region' | 'village' | 'heart' | 'nerve' | 'water',
+  kind: 'region' | 'village' | 'heart' | 'nerve' | 'soul' | 'water',
   world: 'overworld' | 'nether' | 'end' = 'overworld'
 ): RegionRecord {
   const recipeId =
@@ -17,6 +17,8 @@ function region(
           : 'heart'
         : kind === 'nerve'
           ? 'nerve'
+          : kind === 'soul'
+            ? 'soul'
         : kind === 'water'
           ? 'none'
           : world === 'nether'
@@ -74,6 +76,14 @@ describe('generateOwnedLMRules', () => {
     expect(desert?.['use-preset']).toBe('lvlstrategy-normal')
     expect(heart).toBeDefined()
     expect(nerve).toBeDefined()
+  })
+
+  it('a soul gets the same default band lookup as a nerve', () => {
+    const regions: RegionRecord[] = [region('soul_of_monkvos', 'soul')]
+    const result = generateOwnedLMRules(regions, { regionBands: { soul_of_monkvos: 'hard' } })
+    expect(result.regionBandRules).toHaveLength(1)
+    expect(result.regionBandRules[0]?.conditions['worldguard-regions']).toBe('soul_of_monkvos')
+    expect(result.regionBandRules[0]?.['use-preset']).toBe('lvlstrategy-hard')
   })
 
   it('nether region has world_nether', () => {

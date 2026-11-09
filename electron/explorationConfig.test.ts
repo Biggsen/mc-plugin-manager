@@ -39,7 +39,14 @@ describe('renderExplorationConfigYaml', () => {
       overworld_heart: 'HeartCrate',
       nether_heart: 'HeartCrate',
       overworld_nerve: 'NerveCrate',
+      overworld_soul: 'SoulCrate',
     })
+    expect(parsed.detection.soul).toEqual({
+      'horizontal-radius': 256,
+      'vertical-radius': 128,
+    })
+    expect(parsed.detection.soul.place).toBeUndefined()
+    expect(parsed.detection.soul.ores).toBeUndefined()
 
     expect(text).toContain('# The player is not notified.')
     expect(parsed['region-books'].enabled).toBe(true)

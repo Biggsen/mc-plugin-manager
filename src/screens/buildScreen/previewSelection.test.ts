@@ -10,10 +10,12 @@ const current: PreviewSelectionState = {
     mc: { generate: true },
     bookgui: { generate: false },
     explorationcore: { generate: false },
+    crazycrates: { generate: false },
   },
   ceFiles: { config: true, 'overworld-regions': true, 'nether-hearts': true },
   guideBooks: { 'guide_regions.yml': true, 'guide_lore.yml': true },
   ecoreFiles: { config: true, totals: true, milestones: true },
+  crazyCratesFiles: { config: true, 'crate:HeartCrate': true },
 }
 
 function plugin(
@@ -39,7 +41,8 @@ describe('applyPreviewToSelection', () => {
       ],
       ['config', 'overworld-regions', 'nether-hearts'],
       ['guide_regions.yml', 'guide_lore.yml'],
-      ['config', 'totals', 'milestones']
+      ['config', 'totals', 'milestones'],
+      ['config', 'crate:HeartCrate']
     )
 
     expect(next.plugins.aa.generate).toBe(true)
@@ -50,6 +53,7 @@ describe('applyPreviewToSelection', () => {
     expect(next.ceFiles).toEqual({ config: false, 'overworld-regions': true, 'nether-hearts': false })
     expect(next.guideBooks).toEqual(current.guideBooks)
     expect(next.ecoreFiles).toEqual(current.ecoreFiles)
+    expect(next.crazyCratesFiles).toEqual(current.crazyCratesFiles)
   })
 
   it('narrows guide books to the files that differ', () => {
@@ -62,13 +66,15 @@ describe('applyPreviewToSelection', () => {
       ],
       ['config'],
       ['guide_regions.yml', 'guide_lore.yml'],
-      ['config', 'totals']
+      ['config', 'totals'],
+      ['config', 'crate:HeartCrate']
     )
 
     expect(next.plugins.bookgui.generate).toBe(true)
     expect(next.guideBooks).toEqual({ 'guide_regions.yml': false, 'guide_lore.yml': true })
     expect(next.ceFiles).toEqual(current.ceFiles)
     expect(next.ecoreFiles).toEqual(current.ecoreFiles)
+    expect(next.crazyCratesFiles).toEqual(current.crazyCratesFiles)
   })
 
   it('narrows ExplorationCore files to the files that differ', () => {
@@ -81,12 +87,33 @@ describe('applyPreviewToSelection', () => {
       ],
       ['config'],
       ['guide_regions.yml'],
-      ['config', 'totals', 'milestones']
+      ['config', 'totals', 'milestones'],
+      ['config', 'crate:HeartCrate']
     )
 
     expect(next.plugins.explorationcore.generate).toBe(true)
     expect(next.ecoreFiles).toEqual({ config: false, totals: false, milestones: true })
     expect(next.ceFiles).toEqual(current.ceFiles)
     expect(next.guideBooks).toEqual(current.guideBooks)
+    expect(next.crazyCratesFiles).toEqual(current.crazyCratesFiles)
+  })
+
+  it('narrows CrazyCrates files to the files that differ', () => {
+    const next = applyPreviewToSelection(
+      current,
+      [
+        plugin('crazycrates', 'changed', [
+          { relativePath: 'CrazyCrates/crates/HeartCrate.yml', fileId: 'crate:HeartCrate', kind: 'changed' },
+        ]),
+      ],
+      ['config'],
+      ['guide_regions.yml'],
+      ['config'],
+      ['config', 'crate:HeartCrate']
+    )
+
+    expect(next.plugins.crazycrates).toEqual({ generate: true })
+    expect(next.crazyCratesFiles).toEqual({ config: false, 'crate:HeartCrate': true })
+    expect(next.ecoreFiles).toEqual(current.ecoreFiles)
   })
 })

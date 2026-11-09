@@ -11,6 +11,7 @@ import {
 } from '@mantine/core'
 import { BUILD_PLUGINS, PLUGIN_VERSION_KEY_BY_ID } from './buildScreenConstants'
 import { CE_FILES } from './ceFileCatalog'
+import { crazyCratesFileLabel } from './crazyCratesFileCatalog'
 import { ECORE_FILES } from './ecoreFileCatalog'
 import { GUIDE_BOOKS } from './guideBookCatalog'
 import type { BuildScreenModel } from './useBuildScreen'
@@ -128,6 +129,20 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                       return `✓ ${p.label} (${files})`
                     }
                   }
+                  if (p.id === 'crazycrates') {
+                    const written = buildReport.crazyCratesFileVersionsSnapshot
+                    if (written && Object.keys(written).length > 0) {
+                      const files = Object.keys(written)
+                        .sort((a, b) => {
+                          if (a === 'config') return -1
+                          if (b === 'config') return 1
+                          return crazyCratesFileLabel(a).localeCompare(crazyCratesFileLabel(b))
+                        })
+                        .map((id) => `${crazyCratesFileLabel(id)} v${written[id]}`)
+                        .join(', ')
+                      return `✓ ${p.label} (${files})`
+                    }
+                  }
                   const versionKey = PLUGIN_VERSION_KEY_BY_ID[p.id]
                   const version =
                     buildReport.generatorVersionsSnapshot?.[versionKey] ?? server.generatorVersions?.[versionKey]
@@ -179,6 +194,7 @@ export function BuildReportPanel({ server, buildReport, pastBuilds, loadBuildRep
                   { label: 'Overworld Regions', value: buildReport.computedCounts.overworldRegions },
                   { label: 'Overworld Hearts', value: buildReport.computedCounts.overworldHearts },
                   { label: 'Overworld Nerves', value: buildReport.computedCounts.overworldNerves },
+                  { label: 'Overworld Souls', value: buildReport.computedCounts.overworldSouls },
                   { label: 'Nether Regions', value: buildReport.computedCounts.netherRegions },
                   { label: 'Nether Hearts', value: buildReport.computedCounts.netherHearts },
                   { label: 'Villages', value: buildReport.computedCounts.villages },

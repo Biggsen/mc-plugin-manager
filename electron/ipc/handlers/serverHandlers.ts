@@ -57,6 +57,7 @@ export function registerServerHandlers(): void {
       const villageCount = regions.filter((r) => r.world === 'overworld' && r.kind === 'village').length
       const heartCount = regions.filter((r) => r.world === 'overworld' && r.kind === 'heart').length
       const nerveCount = regions.filter((r) => r.world === 'overworld' && r.kind === 'nerve').length
+      const soulCount = regions.filter((r) => r.world === 'overworld' && r.kind === 'soul').length
       const netherRegionCount = regions.filter((r) => r.world === 'nether' && r.kind === 'region').length
       const netherHeartCount = regions.filter((r) => r.world === 'nether' && r.kind === 'heart').length
       const structureCount = regions.filter((r) => r.kind === 'structure').length
@@ -75,6 +76,7 @@ export function registerServerHandlers(): void {
         villageCount,
         heartCount,
         nerveCount,
+        soulCount,
         netherRegionCount,
         netherHeartCount,
         structureCount,

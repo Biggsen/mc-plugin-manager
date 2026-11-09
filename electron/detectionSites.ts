@@ -5,7 +5,7 @@ import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
 export interface DetectionSite {
   id: string
-  type: 'heart' | 'nerve'
+  type: 'heart' | 'nerve' | 'soul'
   world: 'overworld'
   x: number
   y: number
@@ -22,7 +22,7 @@ function wholeBlock(value: number): boolean {
 }
 
 /**
- * Overworld hearts and nerves that already have whole block coordinates.
+ * Overworld hearts, nerves, and souls that already have whole block coordinates.
  * A missing or fractional coordinate is skipped. Nether and End rows are left out.
  */
 export function buildDetectionSites(regions: RegionRecord[]): DetectionSitesDocument {
@@ -30,7 +30,7 @@ export function buildDetectionSites(regions: RegionRecord[]): DetectionSitesDocu
   const warnings: string[] = []
 
   for (const region of regions) {
-    if (region.kind !== 'heart' && region.kind !== 'nerve') continue
+    if (region.kind !== 'heart' && region.kind !== 'nerve' && region.kind !== 'soul') continue
     if (region.world !== 'overworld') continue
 
     const coords = region.coords

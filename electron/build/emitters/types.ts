@@ -12,6 +12,8 @@ export type EmitterSuccess = {
   ceFileVersions?: Record<string, number>
   /** ExplorationCore files written by this emit, file id to serial. */
   ecoreFileVersions?: Record<string, number>
+  /** CrazyCrates files written by this emit, file id to serial. */
+  crazyCratesFileVersions?: Record<string, number>
 }
 
 export type EmitterResult = EmitterSuccess | EmitterFailure

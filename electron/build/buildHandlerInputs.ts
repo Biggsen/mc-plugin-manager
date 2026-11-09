@@ -19,6 +19,8 @@ export interface BuildHandlerInputs extends BuildInputs {
   generateDiscordSRV?: boolean
   generateGriefPrevention?: boolean
   generateCrazyCrates?: boolean
+  /** When set, only these CrazyCrates file ids are written (`config` and `crate:<outputStem>`). */
+  crazyCratesFiles?: string[]
   generateLuckPerms?: boolean
   generatePlaceholderAPI?: boolean
   generateVotingPlugin?: boolean

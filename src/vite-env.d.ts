@@ -138,6 +138,7 @@ interface ElectronAPI {
       generateDiscordSRV?: boolean
       generateGriefPrevention?: boolean
       generateCrazyCrates?: boolean
+      crazyCratesFiles?: string[]
       generateLuckPerms?: boolean
       generatePlaceholderAPI?: boolean
       generateVotingPlugin?: boolean

@@ -165,6 +165,7 @@ export function registerBuildHandlers(): void {
         let guideBookVersionsWritten: Record<string, number> | undefined
         let ceFileVersionsWritten: Record<string, number> | undefined
         let ecoreFileVersionsWritten: Record<string, number> | undefined
+        let crazyCratesFileVersionsWritten: Record<string, number> | undefined
         let fail =
           run(inputs.generateAA, 'aa', () => emitRunPluginBuild('aa', ctx)) ??
           run(inputs.generateCE, 'ce', () => {
@@ -196,7 +197,13 @@ export function registerBuildHandlers(): void {
             return result
           }) ??
           run(inputs.generateGriefPrevention, 'griefprevention', () => emitGriefPrevention(ctx)) ??
-          run(inputs.generateCrazyCrates, 'crazycrates', () => emitCrazyCrates(ctx)) ??
+          run(inputs.generateCrazyCrates, 'crazycrates', () => {
+            const result = emitCrazyCrates(ctx)
+            if (result.success && result.crazyCratesFileVersions) {
+              crazyCratesFileVersionsWritten = result.crazyCratesFileVersions
+            }
+            return result
+          }) ??
           run(inputs.generateLuckPerms, 'luckperms', () => emitLuckPermsCopy(ctx)) ??
           run(inputs.generatePlaceholderAPI, 'placeholderapi', () => emitPlaceholderApiBundle(ctx)) ??
           run(inputs.generateVotingPlugin, 'votingplugin', () => emitVotingPlugin(ctx))
@@ -228,6 +235,9 @@ export function registerBuildHandlers(): void {
             : {}),
           ...(ecoreFileVersionsWritten && Object.keys(ecoreFileVersionsWritten).length > 0
             ? { ecoreFileVersionsSnapshot: { ...ecoreFileVersionsWritten } }
+            : {}),
+          ...(crazyCratesFileVersionsWritten && Object.keys(crazyCratesFileVersionsWritten).length > 0
+            ? { crazyCratesFileVersionsSnapshot: { ...crazyCratesFileVersionsWritten } }
             : {}),
         }
         saveBuildReport(serverId, buildId, report)
