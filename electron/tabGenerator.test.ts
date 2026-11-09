@@ -119,6 +119,13 @@ describe('location scoreboard', () => {
     expect(owned.scoreboards['main-overworld']).toBeUndefined()
     expect(owned.scoreboards['main-nether']).toBeUndefined()
     expect(owned.scoreboards['structures-overworld']).toBeUndefined()
+    expect(owned.topExplorersConditions['top-explorer-1'].true).toContain(
+      '{explorationcore_total_available}'
+    )
+    expect(owned.topExplorersConditions['top-explorer-5'].true).toBe(
+      '5. %ajlb_lb_explorationcore_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_5_alltime_value}/{explorationcore_total_available}*100,0)%%'
+    )
+    expect(String(owned.topExplorersConditions['top-explorer-1'].true)).not.toMatch(/\/\d+\*/)
     expect(owned.topExplorersConditions['village-label']).toEqual({
       conditions: ['%world%=world', '%exploration_current_village%!=-', '%exploration_current_village%!='],
       type: 'AND',

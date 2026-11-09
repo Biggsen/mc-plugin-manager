@@ -88,7 +88,13 @@ function generateLocationScoreboard(serverName: string): Record<string, unknown>
 /**
  * Generate top explorers conditions
  */
-function generateTopExplorersConditions(totalCount: number): Record<string, any> {
+function explorerPercentLine(rank: number): string {
+  const name = `%ajlb_lb_explorationcore_total_discovered_${rank}_alltime_name%`
+  const value = `{ajlb_lb_explorationcore_total_discovered_${rank}_alltime_value}`
+  return `${rank}. ${name} - %math_0_round(${value}/{explorationcore_total_available}*100,0)%%`
+}
+
+function generateTopExplorersConditions(): Record<string, any> {
   const conditions: Record<string, any> = {
     'top-explorers-title': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!="],
@@ -97,27 +103,27 @@ function generateTopExplorersConditions(totalCount: number): Record<string, any>
     },
     'top-explorer-1': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_1_alltime_name%!="],
-      true: `1. %ajlb_lb_explorationcore_total_discovered_1_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_1_alltime_value}/${totalCount}*100,0)%%`,
+      true: explorerPercentLine(1),
       false: '',
     },
     'top-explorer-2': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_2_alltime_name%!=---"],
-      true: `2. %ajlb_lb_explorationcore_total_discovered_2_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_2_alltime_value}/${totalCount}*100,0)%%`,
+      true: explorerPercentLine(2),
       false: '',
     },
     'top-explorer-3': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_3_alltime_name%!=---"],
-      true: `3. %ajlb_lb_explorationcore_total_discovered_3_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_3_alltime_value}/${totalCount}*100,0)%%`,
+      true: explorerPercentLine(3),
       false: '',
     },
     'top-explorer-4': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_4_alltime_name%!=---"],
-      true: `4. %ajlb_lb_explorationcore_total_discovered_4_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_4_alltime_value}/${totalCount}*100,0)%%`,
+      true: explorerPercentLine(4),
       false: '',
     },
     'top-explorer-5': {
       conditions: ["%ajlb_lb_explorationcore_total_discovered_5_alltime_name%!=---"],
-      true: `5. %ajlb_lb_explorationcore_total_discovered_5_alltime_name% - %math_0_round({ajlb_lb_explorationcore_total_discovered_5_alltime_value}/${totalCount}*100,0)%%`,
+      true: explorerPercentLine(5),
       false: '',
     },
   }
@@ -137,8 +143,6 @@ export function generateOwnedTABSections(
   scoreboards: Record<string, any>
   topExplorersConditions: Record<string, any>
 } {
-  const counts = computeRegionCounts(regions)
-
   return {
     headerFooter: {
       header: generateHeader(serverName),
@@ -148,7 +152,7 @@ export function generateOwnedTABSections(
       main: generateLocationScoreboard(serverName),
     },
     topExplorersConditions: {
-      ...generateTopExplorersConditions(counts.total),
+      ...generateTopExplorersConditions(),
       'location-worlds': LOCATION_WORLDS_CONDITION,
       'village-label': presentPlaceLine('%exploration_current_village%', VILLAGE_LABEL),
       'village-line': presentPlaceLine('%exploration_current_village%', VILLAGE_VALUE),
