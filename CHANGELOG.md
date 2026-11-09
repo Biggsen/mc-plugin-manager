@@ -2,6 +2,7 @@ Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. 
 
 ## 2026-11-09
 
+- Rewrite the first-join welcome, so a new player gets the journal and compass before the crate and a clickable link to explorationmc.com.
 - Remove the `/exploration` line from the TAB scoreboard, so the board only shows the current location.
 - Count land and water regions together for the regions discovered milestone, so half and all use the combined total.
 - Record overworld soul regions in ExplorationCore, so a soul counts toward the discovery total and pays SoulCrate.

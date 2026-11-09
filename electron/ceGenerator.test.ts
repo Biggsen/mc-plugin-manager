@@ -159,9 +159,20 @@ describe('generateOwnedCEEvents', () => {
     expect(actions[4]).toBe(
       `console_command: explorationcore record %player% overworld region cherrybrook ${token} 0 nocrate`
     )
+    const stateIdx = actions.findIndex((a) => a.includes('type=state entity=region'))
+    expect(actions.slice(stateIdx + 1, stateIdx + 5)).toEqual([
+      'message: &6⌖ &fYour journey has only just begun, Wanderer %player%. There is much more to discover...',
+      'wait: 5',
+      'console_command: exploration book %player%',
+      'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.',
+    ])
     expect(actions.some((a) => a.includes('Welcome to {SERVER_NAME}'))).toBe(true)
     expect(actions.some((a) => a.includes('aach give'))).toBe(false)
     expect(actions.some((a) => a.includes('starter_compass'))).toBe(false)
+    expect(actions.slice(-2)).toEqual([
+      'wait: 30',
+      'json_message: {"text":"","extra":[{"text":"⌖ ","color":"gold"},{"text":"Charidh is an ExplorationMC server, where discovering the world is a way to progress. Learn more at ","color":"white"},{"text":"explorationmc.com","underlined":true,"color":"white","clickEvent":{"action":"open_url","value":"https://explorationmc.com"}}]}',
+    ])
   })
 
   it('first_join includes starter compass actions when eligible targets exist near spawn', () => {
@@ -177,13 +188,20 @@ describe('generateOwnedCEEvents', () => {
     ]
     const events = generateOwnedCEEvents(regions, onboarding, undefined, undefined, { x: 100, z: 200 })
     const actions = events.first_join!.actions!.default as string[]
-    const crateIdx = actions.indexOf('console_command: cc give virtual RegionCrate 1 %player%')
-    expect(actions[crateIdx - 1]).toBe('title: 20;100;20;Your first reward!;Open crates with /cc')
-    expect(actions[crateIdx + 1]).toBe('wait: 20')
-    expect(actions[crateIdx + 2]).toBe('message: &6A mysterious compass has been placed in your inventory...')
-    expect(actions[crateIdx + 3]).toBe('console_command: starter_compass %player%')
-    expect(actions[crateIdx + 4]).toBe('wait: 30')
-    expect(actions[crateIdx + 5]).toBe('message: &bFor help on how to play use &e/guides')
+    const journalIdx = actions.indexOf(
+      'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.'
+    )
+    expect(actions.slice(journalIdx + 1, journalIdx + 10)).toEqual([
+      'wait: 10',
+      'message: §6⌖ §rAmong your belongings, you find a mysterious compass... Where might it lead?',
+      'console_command: starter_compass %player%',
+      'wait: 20',
+      'title: 20;100;20;Your first reward!;Open crates with /cc',
+      'console_command: cc give virtual RegionCrate 1 %player%',
+      'message: §6⌖ §rDiscovering new places earns you crate rewards! Open yours with /cc',
+      'wait: 30',
+      'message: §6⌖ §rFor help on how to play use /guides',
+    ])
   })
 
   it('does not emit structure discover_once without structureFamilies', () => {

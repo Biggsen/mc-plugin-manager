@@ -289,24 +289,39 @@ function generateFirstJoinEvent(
   actions.push(
     `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${startDisplayName} diff=${startDiff}`,
     'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% regions=%explorationcore_regions_discovered%',
-    'wait: 10',
-    'title: 20;100;20;Your first reward!;Open crates with /cc',
-    'console_command: cc give virtual RegionCrate 1 %player%'
+    'message: &6⌖ &fYour journey has only just begun, Wanderer %player%. There is much more to discover...',
+    'wait: 5',
+    'console_command: exploration book %player%',
+    'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.',
   )
 
   if (includeStarterCompass) {
     actions.push(
-      'wait: 20',
-      'message: &6A mysterious compass has been placed in your inventory...',
-      'console_command: starter_compass %player%'
+      'wait: 10',
+      'message: §6⌖ §rAmong your belongings, you find a mysterious compass... Where might it lead?',
+      'console_command: starter_compass %player%',
+      'wait: 20'
     )
+  } else {
+    actions.push('wait: 10')
   }
 
-  actions.push('wait: 30', 'message: &bFor help on how to play use &e/guides')
+  actions.push(
+    'title: 20;100;20;Your first reward!;Open crates with /cc',
+    'console_command: cc give virtual RegionCrate 1 %player%',
+    'message: §6⌖ §rDiscovering new places earns you crate rewards! Open yours with /cc'
+  )
+
+  actions.push('wait: 30', 'message: §6⌖ §rFor help on how to play use /guides')
 
   if (hasStartRegionWithDescription) {
-    actions.push('wait: 30', `message: &bCurious about ${startDisplayName}? &e/lore ${startRegion.id}`)
+    actions.push('wait: 30', `message: §6⌖ §rCurious about ${startDisplayName}? /lore ${startRegion.id}`)
   }
+
+  actions.push(
+    'wait: 30',
+    'json_message: {"text":"","extra":[{"text":"⌖ ","color":"gold"},{"text":"Charidh is an ExplorationMC server, where discovering the world is a way to progress. Learn more at ","color":"white"},{"text":"explorationmc.com","underlined":true,"color":"white","clickEvent":{"action":"open_url","value":"https://explorationmc.com"}}]}'
+  )
 
   return {
     type: 'player_join',
