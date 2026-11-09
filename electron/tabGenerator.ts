@@ -40,8 +40,6 @@ function generateFooter(discordInvite: string = ''): string[] {
 
 const COMPASS_COORDS_LINE = '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%'
 const SCOREBOARD_DIVIDER_LINE = '%animation:MyAnimation1%'
-/** Scoreboard lines are left-aligned; the spaces sit this under the divider. */
-const EXPLORATION_HINT_LINE = '&7   /exploration'
 const REGION_CURRENT_LINE = '&eRegion&7:||%exploration_current_region%'
 const VILLAGE_LABEL = '&eVillage&7:'
 const STRUCTURE_LABEL = '&eStructure&7:'
@@ -80,7 +78,6 @@ function generateLocationScoreboard(serverName: string): Record<string, unknown>
       ' ',
       COMPASS_COORDS_LINE,
       SCOREBOARD_DIVIDER_LINE,
-      EXPLORATION_HINT_LINE,
     ],
   }
 }

@@ -2,6 +2,7 @@ Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. 
 
 ## 2026-11-09
 
+- Remove the `/exploration` line from the TAB scoreboard, so the board only shows the current location.
 - Count land and water regions together for the regions discovered milestone, so half and all use the combined total.
 - Record overworld soul regions in ExplorationCore, so a soul counts toward the discovery total and pays SoulCrate.
 - Add the soul candle radius and soul detection sites, so detection can load and find souls.

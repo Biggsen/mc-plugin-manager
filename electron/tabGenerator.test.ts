@@ -86,7 +86,6 @@ describe('location scoreboard', () => {
     ' ',
     '&2🧭 %player_direction%||&7%player_x% %player_y% %player_z%',
     '%animation:MyAnimation1%',
-    '&7   /exploration',
   ]
 
   it('uses one board for the overworld and the nether', () => {
@@ -182,7 +181,8 @@ describe('structures TAB section', () => {
     )
     expect(mainLines.some((l) => l.includes('Structures') || l.includes('explorationcore_'))).toBe(false)
     expect(mainLines.some((l) => l.includes('region-name') || l.includes('structure-name'))).toBe(false)
-    expect(mainLines[mainLines.length - 1]).toBe('&7   /exploration')
+    expect(mainLines[mainLines.length - 1]).toBe('%animation:MyAnimation1%')
+    expect(mainLines.some((l) => l.includes('/exploration'))).toBe(false)
     expect(owned).not.toHaveProperty('structureConditions')
     expect(owned).not.toHaveProperty('regionNameDifficultyConditions')
   })
