@@ -681,7 +681,7 @@ const EXPLORATION_CATEGORIES: Array<{
   options?: TierCalculationOptions
 }> = [
   { key: 'villages_discovered', template: VILLAGES_TEMPLATE, count: (c) => c.villages },
-  { key: 'regions_discovered', template: REGIONS_TEMPLATE, count: (c) => c.regions },
+  { key: 'regions_discovered', template: REGIONS_TEMPLATE, count: (c) => c.regions + c.water },
   { key: 'hearts_discovered', template: HEARTS_TEMPLATE, count: (c) => c.hearts },
   { key: 'nerves_discovered', template: NERVES_TEMPLATE, count: (c) => c.nerves },
   { key: 'souls_discovered', template: SOULS_TEMPLATE, count: (c) => c.souls },

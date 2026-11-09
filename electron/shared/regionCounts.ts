@@ -86,6 +86,8 @@ export interface RegionDisplayStats {
 export interface RegionsByKindCounts {
   villages: number
   regions: number
+  /** Overworld water regions. The regions milestone adds these to `regions`. */
+  water: number
   hearts: number
   nerves: number
   souls: number
@@ -262,6 +264,7 @@ export function toRegionsByKindCounts(tally: RegionTally): RegionsByKindCounts {
   return {
     villages: tally.villages,
     regions: tally.regionsOverworld,
+    water: tally.waterOverworld,
     hearts: tally.heartsOverworld,
     nerves: tally.nervesOverworld,
     souls: tally.soulsOverworld,

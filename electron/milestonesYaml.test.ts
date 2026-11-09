@@ -196,6 +196,35 @@ describe('ExplorationCore milestone items', () => {
   })
 })
 
+describe('regions_discovered counts land and water', () => {
+  it('sets half and all from the combined total', () => {
+    const regions: RegionRecord[] = []
+    for (let i = 1; i <= 30; i++) {
+      regions.push({
+        world: 'overworld',
+        id: `region_${i}`,
+        kind: 'region',
+        discover: { method: 'on_enter', recipeId: 'region' },
+      })
+    }
+    for (let i = 1; i <= 20; i++) {
+      regions.push({
+        world: 'overworld',
+        id: `sea_${i}`,
+        kind: 'water',
+        discover: { method: 'on_enter', recipeId: 'none' },
+      })
+    }
+    const rendered = renderMilestonesDocument({ regions, serverName: 'Charidh' })
+    const parsed = yaml.parse(rendered.yaml)
+    const rows = parsed.milestones.regions_discovered
+    expect(rows.map((entry: { threshold: number }) => entry.threshold)).toEqual([2, 25, 50])
+    expect(rows[1].message).toBe('You discovered half of all the regions!')
+    expect(rows[2].message).toBe('You discovered all the regions!')
+    expect(rows[2].id).toBe('regions_discovered_50')
+  })
+})
+
 describe('milestone document from the shared tier rows', () => {
   it('covers category thresholds, structure families, and total-discovered promotion', () => {
     const regions: RegionRecord[] = [

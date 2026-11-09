@@ -73,7 +73,9 @@ describe('computeRegionCounts', () => {
     const counts = computeRegionCounts([region('region'), water, passiveWater, passiveRegion])
     expect(counts.overworldRegions).toBe(1)
     expect(counts.total).toBe(2)
-    expect(countRegionsByKind([region('region'), water]).regions).toBe(1)
+    const byKind = countRegionsByKind([region('region'), water])
+    expect(byKind.regions).toBe(1)
+    expect(byKind.water).toBe(1)
   })
 
   it('counts an enabled overworld soul toward its own total and the exploration total', () => {
@@ -101,6 +103,7 @@ describe('countRegionsByKind', () => {
     expect(countRegionsByKind(regions)).toEqual({
       villages: 1,
       regions: 1,
+      water: 0,
       hearts: 1,
       nerves: 1,
       souls: 1,
