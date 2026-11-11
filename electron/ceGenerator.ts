@@ -289,7 +289,7 @@ function generateFirstJoinEvent(
   actions.push(
     `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=region player=%player% uuid=%player_uuid% region=${startDisplayName} diff=${startDiff}`,
     'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=region player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% regions=%explorationcore_regions_discovered%',
-    'message: &6⌖ &fYour journey has only just begun, Wanderer %player%. There is much more to discover...',
+    'message: &6⌖ &fYour journey has only just begun, Roamer %player%. There is much more to discover...',
     'wait: 5',
     'console_command: exploration book %player%',
     'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.',

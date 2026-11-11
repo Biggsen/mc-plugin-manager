@@ -161,7 +161,7 @@ describe('generateOwnedCEEvents', () => {
     )
     const stateIdx = actions.findIndex((a) => a.includes('type=state entity=region'))
     expect(actions.slice(stateIdx + 1, stateIdx + 5)).toEqual([
-      'message: &6⌖ &fYour journey has only just begun, Wanderer %player%. There is much more to discover...',
+      'message: &6⌖ &fYour journey has only just begun, Roamer %player%. There is much more to discover...',
       'wait: 5',
       'console_command: exploration book %player%',
       'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.',
