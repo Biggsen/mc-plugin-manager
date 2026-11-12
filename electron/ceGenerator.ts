@@ -214,8 +214,8 @@ function generateRegionHeartDiscoverOnce(): CEEvent {
     actions: {
       default: [
         'wait: 13',
-        'message: &7Region hearts have an unbreakable lodestone',
-        'message: &dBind a compass to it to always find this region again',
+        'message: &6⌖ &fRegion hearts have an unbreakable lodestone',
+        'message: &6⌖ &fBind a compass to it to always find this region again',
       ],
     },
   }
@@ -229,8 +229,8 @@ function generateRegionNerveDiscoverOnce(): CEEvent {
     actions: {
       default: [
         'wait: 13',
-        'message: &7Region nerves have an unbreakable lodestone',
-        'message: &dBind a compass to it to be able to find it again',
+        'message: &6⌖ &fRegion nerves have an unbreakable lodestone',
+        'message: &6⌖ &fBind a compass to it to be able to find it again',
       ],
     },
   }
@@ -244,8 +244,8 @@ function generateRegionSoulDiscoverOnce(): CEEvent {
     actions: {
       default: [
         'wait: 13',
-        'message: &7Region souls have an unbreakable lodestone',
-        'message: &dBind a compass to it to be able to find it again',
+        'message: &6⌖ &fRegion souls have an unbreakable lodestone',
+        'message: &6⌖ &fBind a compass to it to be able to find it again',
       ],
     },
   }

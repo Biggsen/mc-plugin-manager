@@ -64,8 +64,8 @@ describe('generateOwnedCEEvents', () => {
     expect(events.region_soul_discover_once?.conditions).toEqual(['%region% startsWith soul'])
     expect(events.region_soul_discover_once?.actions.default).toEqual([
       'wait: 13',
-      'message: &7Region souls have an unbreakable lodestone',
-      'message: &dBind a compass to it to be able to find it again',
+      'message: &6⌖ &fRegion souls have an unbreakable lodestone',
+      'message: &6⌖ &fBind a compass to it to be able to find it again',
     ])
   })
 
