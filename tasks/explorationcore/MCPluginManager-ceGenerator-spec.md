@@ -165,8 +165,8 @@ world.
 
 `first_join` is the exception. Its entity type is `region`, not
 `region.kind`. Its display string is `formatRegionLabel` of the start
-record, not the heart or nerve parent-title rule. Its difficulty is
-`difficultyToDiff` of that record's band.
+record, not `formatRegionTitle` of a heart, nerve, or soul id. Its
+difficulty is `difficultyToDiff` of that record's band.
 
 ### Display name
 
@@ -175,12 +175,15 @@ Use the display string that event already computes, then encode it.
 | Kind | Display string, before encoding |
 | --- | --- |
 | `region`, `village`, `structure`, `water`, and the `first_join` start region | `formatRegionLabel(region)` |
-| `heart` | `formatRegionTitle` of the id with the `heart_of_` prefix removed |
-| `nerve` | `formatRegionTitle` of the id with the `nerve_of_` prefix removed |
+| `heart` | `formatRegionTitle` of the full id, prefix included |
+| `nerve` | `formatRegionTitle` of the full id, prefix included |
+| `soul` | `formatRegionTitle` of the full id, prefix included |
 
-Hearts and nerves keep that parent-title rule. A display-name override
-on the parent region does not change the heart or nerve label. That
-matches the EXPMETRIC `region=` value those events already emit.
+Hearts, nerves, and souls record that discovery title. A
+`displayNameOverride` on the discovery does not change it.
+`heart_of_sakonotur` encodes as `Heart of Sakonotur`. The EXPMETRIC
+`region=` value stays the parent title: `formatRegionTitle` of the id
+with the `heart_of_`, `nerve_of_`, or `soul_of_` prefix removed.
 
 `formatRegionLabel` still honours `discover.displayNameOverride` for
 regions, villages, structures, and the start region.
@@ -273,10 +276,10 @@ Region, difficulty from bands, display name `Sakonotur`:
 console_command: explorationcore record %player% overworld region sakonotur U2Frb25vdHVy 2
 ```
 
-Heart. The stored display name is still `Sakonotur`. The id is not:
+Heart. The stored display name is `Heart of Sakonotur`. The EXPMETRIC `region=` value stays `Sakonotur`:
 
 ``` text
-console_command: explorationcore record %player% overworld heart heart_of_sakonotur U2Frb25vdHVy 0
+console_command: explorationcore record %player% overworld heart heart_of_sakonotur SGVhcnQgb2YgU2Frb25vdHVy 0
 ```
 
 Structure whose label is `Inner Core`:

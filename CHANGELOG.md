@@ -1,5 +1,9 @@
 Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. The server list shows these notes newest first.
 
+## 2026-11-13
+
+- Record hearts, nerves, and souls under their own discovery titles, so ExplorationCore stores Heart of Sakonotur and the discovery metric still names the parent region.
+
 ## 2026-11-09
 
 - Rewrite the first-join welcome, so a new player gets the journal and compass before the crate and a clickable link to explorationmc.com.

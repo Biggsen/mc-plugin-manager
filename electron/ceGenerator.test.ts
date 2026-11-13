@@ -191,7 +191,7 @@ describe('generateOwnedCEEvents', () => {
     const journalIdx = actions.indexOf(
       'message: &6⌖ &fEvery great journey has a story. Your Exploration Journal will tell yours.'
     )
-    expect(actions.slice(journalIdx + 1, journalIdx + 10)).toEqual([
+    expect(actions.slice(journalIdx + 1, journalIdx + 11)).toEqual([
       'wait: 10',
       'message: §6⌖ §rAmong your belongings, you find a mysterious compass... Where might it lead?',
       'console_command: starter_compass %player%',
@@ -200,7 +200,8 @@ describe('generateOwnedCEEvents', () => {
       'console_command: cc give virtual RegionCrate 1 %player%',
       'message: §6⌖ §rDiscovering new places earns you crate rewards! Open yours with /cc',
       'wait: 30',
-      'message: §6⌖ §rFor help on how to play use /guides',
+      'console_command: guides book %player%',
+      'message: §6⌖ §rYour Exploration Field Guide offers guidance for the journey ahead.',
     ])
   })
 
@@ -376,7 +377,7 @@ describe('ExplorationCore record commands', () => {
     expect(actions[1]).toContain('region=Sakonotur diff=2')
   })
 
-  it('records a heart and a nerve under the parent title at difficulty 0', () => {
+  it('records a heart and a nerve under their own titles at difficulty 0', () => {
     const events = generateWithRecording([
       start,
       region('heart_of_sakonotur', 'heart', 'overworld', 'on_enter', {
@@ -391,16 +392,16 @@ describe('ExplorationCore record commands', () => {
     const heart = events.heart_of_sakonotur_discover_once!.actions.default as string[]
     const nerve = events.nerve_of_sakonotur_discover_once!.actions.default as string[]
     expect(heart[0]).toBe(
-      'console_command: explorationcore record %player% overworld heart heart_of_sakonotur U2Frb25vdHVy 0'
+      'console_command: explorationcore record %player% overworld heart heart_of_sakonotur SGVhcnQgb2YgU2Frb25vdHVy 0'
     )
     expect(heart[1]).toContain('type=discovery entity=heart')
     expect(heart.some((a) => a.includes('region=Sakonotur'))).toBe(true)
     expect(nerve[0]).toBe(
-      'console_command: explorationcore record %player% overworld nerve nerve_of_sakonotur U2Frb25vdHVy 0'
+      'console_command: explorationcore record %player% overworld nerve nerve_of_sakonotur TmVydmUgb2YgU2Frb25vdHVy 0'
     )
   })
 
-  it('records a soul under the parent title at difficulty 0', () => {
+  it('records a soul under its own title at difficulty 0', () => {
     const events = generateWithRecording([
       start,
       region('soul_of_sakonotur', 'soul', 'overworld', 'on_enter', {
@@ -413,7 +414,7 @@ describe('ExplorationCore record commands', () => {
     ])
     const soul = events.soul_of_sakonotur_discover_once!.actions.default as string[]
     expect(soul[0]).toBe(
-      'console_command: explorationcore record %player% overworld soul soul_of_sakonotur U2Frb25vdHVy 0'
+      'console_command: explorationcore record %player% overworld soul soul_of_sakonotur U291bCBvZiBTYWtvbm90dXI 0'
     )
     expect(soul[1]).toContain('type=discovery entity=soul')
     expect(soul[1]).toContain('diff=0')

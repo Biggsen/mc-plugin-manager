@@ -124,19 +124,21 @@ function generateDiscoverOnceEvent(
   } else if (region.kind === 'nerve') {
     const parentRegionId = region.id.startsWith('nerve_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
+    const discoveryDisplayName = formatRegionTitle(region.id)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=nerve player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=nerve player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% nerves=%explorationcore_nerves_discovered%',
     ]
-    actions = prependRecordCommand(actions, region, 'nerve', parentDisplayName, 0)
+    actions = prependRecordCommand(actions, region, 'nerve', discoveryDisplayName, 0)
   } else if (region.kind === 'soul') {
     const parentRegionId = region.id.startsWith('soul_of_') ? region.id.slice(8) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
+    const discoveryDisplayName = formatRegionTitle(region.id)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=soul player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=soul player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% souls=%explorationcore_souls_discovered%',
     ]
-    actions = prependRecordCommand(actions, region, 'soul', parentDisplayName, 0)
+    actions = prependRecordCommand(actions, region, 'soul', discoveryDisplayName, 0)
   } else if (region.kind === 'water') {
     const diff = difficultyToDiff(regionBands?.[region.id])
     const displayName = formatRegionDisplayName(region)
@@ -148,12 +150,13 @@ function generateDiscoverOnceEvent(
   } else {
     const parentRegionId = region.id.startsWith('heart_of_') ? region.id.slice(9) : region.id
     const parentDisplayName = formatRegionTitle(parentRegionId)
+    const discoveryDisplayName = formatRegionTitle(region.id)
     actions = [
       `console_message: [EXPMETRIC] server={SERVER_NAME} type=discovery entity=heart player=%player% uuid=%player_uuid% region=${parentDisplayName} diff=0`,
       'console_message: [EXPMETRIC] server={SERVER_NAME} type=state entity=heart player=%player% uuid=%player_uuid% total=%explorationcore_total_discovered% hearts=%explorationcore_hearts_discovered%',
     ]
     if (region.kind === 'heart') {
-      actions = prependRecordCommand(actions, region, 'heart', parentDisplayName, 0)
+      actions = prependRecordCommand(actions, region, 'heart', discoveryDisplayName, 0)
     }
   }
 
@@ -312,7 +315,11 @@ function generateFirstJoinEvent(
     'message: §6⌖ §rDiscovering new places earns you crate rewards! Open yours with /cc'
   )
 
-  actions.push('wait: 30', 'message: §6⌖ §rFor help on how to play use /guides')
+  actions.push(
+    'wait: 30',
+    'console_command: guides book %player%',
+    'message: §6⌖ §rYour Exploration Field Guide offers guidance for the journey ahead.'
+  )
 
   if (hasStartRegionWithDescription) {
     actions.push('wait: 30', `message: §6⌖ §rCurious about ${startDisplayName}? /lore ${startRegion.id}`)
