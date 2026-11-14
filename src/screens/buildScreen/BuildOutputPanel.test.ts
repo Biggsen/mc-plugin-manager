@@ -6,7 +6,6 @@ import type { ServerProfile } from '../../types'
 import { getInitialPluginOptions } from './buildScreenConstants'
 import { initialCeFileSelection } from './ceFileCatalog'
 import { initialEcoreFileSelection } from './ecoreFileCatalog'
-import { initialGuideBookSelection } from './guideBookCatalog'
 import { BuildOutputPanel } from './BuildOutputPanel'
 
 function markup(mode: { testBuild?: boolean; regenerate?: boolean; buildNote?: string }) {
@@ -31,8 +30,6 @@ function markup(mode: { testBuild?: boolean; regenerate?: boolean; buildNote?: s
         setPluginOptions: () => {},
         ceFileSelection: initialCeFileSelection(),
         setCeFileSelection: () => {},
-        guideBookSelection: initialGuideBookSelection(),
-        setGuideBookSelection: () => {},
         ecoreFileSelection: initialEcoreFileSelection(),
         setEcoreFileSelection: () => {},
         crazyCratesFiles: [{ id: 'config', label: 'Config' }],

@@ -3,12 +3,10 @@
  * when "propagate to plugin folders" is enabled — used for folder-to-folder compare.
  */
 const path = require('path')
-const { readdirSync } = require('fs')
 import type { PluginType } from '../types'
 import { PLUGIN_TYPES } from '../types'
 import { PLUGIN_OUTPUT_RELATIVE, getCEEventFragmentPropagatedRelativePath } from './configPathResolver'
 import { CE_EVENT_FRAGMENT_BASENAMES } from '../ceGenerator'
-import { getGuideBooksSourceDir } from './guideBooksDir'
 import { listPlaceholderApiBundledRelativePaths } from './placeholderApiBundledDir'
 import { loadCrateLibrary } from '../crateLibrary'
 import { CRAZY_CRATES_BUNDLED_CRATE_STEMS } from './crazyCratesBundledConfig'
@@ -31,11 +29,9 @@ const PLUGIN_LABELS: Record<PluginType, string> = {
 
 /**
  * Ordered list of PM-generated files to compare between two plugin trees.
- * BookGUI entries come from bundled guide book filenames; if the bundle is missing, they are omitted.
  */
 export function getPmGeneratedEntries(): {
   entries: PmGeneratedEntry[]
-  bookGuiWarning?: string
   placeholderApiWarning?: string
 } {
   const entries: PmGeneratedEntry[] = []
@@ -128,6 +124,11 @@ export function getPmGeneratedEntries(): {
       relativePath: path.join('ExplorationCore', 'config.yml'),
     },
     {
+      id: 'explorationcore-guides',
+      label: 'ExplorationCore (guides.yml)',
+      relativePath: path.join('ExplorationCore', 'guides.yml'),
+    },
+    {
       id: 'explorationcore-totals',
       label: 'ExplorationCore (totals.yml)',
       relativePath: path.join('ExplorationCore', 'totals.yml'),
@@ -154,22 +155,6 @@ export function getPmGeneratedEntries(): {
     }
   )
 
-  let bookGuiWarning: string | undefined
-  try {
-    const guideDir = getGuideBooksSourceDir()
-    const files = readdirSync(guideDir).filter((f: string) => f.endsWith('.yml'))
-    for (const filename of files.sort()) {
-      entries.push({
-        id: `bookgui:${filename}`,
-        label: `BookGUI (${filename})`,
-        relativePath: path.join('BookGUI', 'books', filename),
-      })
-    }
-  } catch {
-    bookGuiWarning =
-      'BookGUI guide books could not be listed (bundled templates missing). BookGUI files are skipped from this compare.'
-  }
-
   let placeholderApiWarning: string | undefined
   try {
     const rels = listPlaceholderApiBundledRelativePaths()
@@ -187,5 +172,5 @@ export function getPmGeneratedEntries(): {
       'PlaceholderAPI bundled templates could not be listed (assets missing). PlaceholderAPI files are skipped from this compare.'
   }
 
-  return { entries, bookGuiWarning, placeholderApiWarning }
+  return { entries, placeholderApiWarning }
 }

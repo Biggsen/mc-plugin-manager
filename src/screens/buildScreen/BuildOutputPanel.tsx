@@ -28,8 +28,6 @@ type OutputSlice = Pick<
   | 'setPluginOptions'
   | 'ceFileSelection'
   | 'setCeFileSelection'
-  | 'guideBookSelection'
-  | 'setGuideBookSelection'
   | 'ecoreFileSelection'
   | 'setEcoreFileSelection'
   | 'crazyCratesFiles'
@@ -90,8 +88,6 @@ export function BuildOutputPanel({
     setPluginOptions,
     ceFileSelection,
     setCeFileSelection,
-    guideBookSelection,
-    setGuideBookSelection,
     ecoreFileSelection,
     setEcoreFileSelection,
     crazyCratesFiles,
@@ -112,8 +108,6 @@ export function BuildOutputPanel({
     setPluginOptions,
     ceFileSelection,
     setCeFileSelection,
-    guideBookSelection,
-    setGuideBookSelection,
     ecoreFileSelection,
     setEcoreFileSelection,
     crazyCratesFileIds: (crazyCratesFiles ?? []).map((file) => file.id),

@@ -27,7 +27,6 @@ export type GeneratorVersionKey =
   | PluginType
   | 'essentials'
   | 'discordsrv'
-  | 'bookgui'
   | 'griefprevention'
   | 'crazycrates'
   | 'luckperms'
@@ -112,8 +111,6 @@ export interface ServerProfile {
   votingPlugin?: VotingPluginServerConfig
   /** Per-plugin successful emit serial (1-based), keyed by plugin id. */
   generatorVersions?: Partial<Record<GeneratorVersionKey, number>>
-  /** Per guide-book emit serial. Absent entries fall back to `generatorVersions.bookgui`. */
-  guideBookVersions?: Partial<Record<string, number>>
   /** Per ConditionalEvents file emit serial. Absent entries fall back to `generatorVersions.ce`. */
   ceFileVersions?: Partial<Record<string, number>>
   /** Per ExplorationCore file emit serial. Absent entries fall back to `generatorVersions.explorationcore`. */
@@ -306,7 +303,6 @@ export interface BuildResult {
   error?: string
   configSources?: {
     aa?: { path: string; isDefault: boolean }
-    bookgui?: { path: string; isDefault: boolean }
     ce?: { path: string; isDefault: boolean }
     tab?: { path: string; isDefault: boolean }
     lm?: { path: string; isDefault: boolean }
@@ -350,7 +346,6 @@ export interface BuildReport {
   }
   generated: {
     aa: boolean
-    bookgui: boolean
     ce: boolean
     tab: boolean
     lm: boolean
@@ -375,7 +370,6 @@ export interface BuildReport {
   }
   configSources?: {
     aa?: { path: string; isDefault: boolean }
-    bookgui?: { path: string; isDefault: boolean }
     ce?: { path: string; isDefault: boolean }
     tab?: { path: string; isDefault: boolean }
     lm?: { path: string; isDefault: boolean }
@@ -395,8 +389,6 @@ export interface BuildReport {
   errors: string[]
   /** Counter values persisted on the profile after this build (plugins that were emitted). */
   generatorVersionsSnapshot?: Partial<Record<GeneratorVersionKey, number>>
-  /** Guide books written by this build, with the serial stamped on each file. */
-  guideBookVersionsSnapshot?: Record<string, number>
   /** ConditionalEvents files written by this build, with the serial stamped on each file. */
   ceFileVersionsSnapshot?: Record<string, number>
   /** ExplorationCore files written by this build, with the serial stamped on each file. */
@@ -640,8 +632,6 @@ export interface PluginFolderCompareFileResult {
 export interface PluginFolderCompareResult {
   leftRoot: string
   rightRoot: string
-  /** Set when bundled guide books could not be listed — BookGUI rows are omitted. */
-  bookGuiWarning?: string
   /** Set when bundled PlaceholderAPI templates could not be listed — those rows are omitted. */
   placeholderApiWarning?: string
   files: PluginFolderCompareFileResult[]

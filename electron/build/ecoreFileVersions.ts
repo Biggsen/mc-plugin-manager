@@ -13,6 +13,10 @@ const ECORE_OUTPUT: Record<EcoreFileId, { flatSuffix: string; propagatedRelative
     flatSuffix: 'explorationcore-config.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'config.yml'),
   },
+  guides: {
+    flatSuffix: 'explorationcore-guides.yml',
+    propagatedRelativePath: path.join('ExplorationCore', 'guides.yml'),
+  },
   totals: {
     flatSuffix: 'explorationcore-totals.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'totals.yml'),

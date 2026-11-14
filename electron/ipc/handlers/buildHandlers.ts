@@ -16,7 +16,6 @@ const {
   emitMcBuild,
   emitDiscordSrv,
   emitEssentials,
-  emitBookGui,
   emitGriefPrevention,
   emitCrazyCrates,
   emitLuckPermsCopy,
@@ -67,7 +66,6 @@ function applyEmitter(
 function anyPluginSelected(inputs: BuildHandlerInputs): boolean {
   return Boolean(
     inputs.generateAA ||
-      inputs.generateBookGUI ||
       inputs.generateCE ||
       inputs.generateTAB ||
       inputs.generateLM ||
@@ -162,7 +160,6 @@ export function registerBuildHandlers(): void {
           return applyEmitter(emit(), buildId, key, generated, configSources, warnings)
         }
 
-        let guideBookVersionsWritten: Record<string, number> | undefined
         let ceFileVersionsWritten: Record<string, number> | undefined
         let ecoreFileVersionsWritten: Record<string, number> | undefined
         let crazyCratesFileVersionsWritten: Record<string, number> | undefined
@@ -189,13 +186,6 @@ export function registerBuildHandlers(): void {
           run(inputs.generateMC, 'mc', () => emitMcBuild(ctx)) ??
           run(inputs.generateCW, 'cw', () => emitRunPluginBuild('cw', ctx)) ??
           run(inputs.generateEssentials, 'essentials', () => emitEssentials(ctx)) ??
-          run(inputs.generateBookGUI, 'bookgui', () => {
-            const result = emitBookGui(ctx)
-            if (result.success && result.guideBookVersions) {
-              guideBookVersionsWritten = result.guideBookVersions
-            }
-            return result
-          }) ??
           run(inputs.generateGriefPrevention, 'griefprevention', () => emitGriefPrevention(ctx)) ??
           run(inputs.generateCrazyCrates, 'crazycrates', () => {
             const result = emitCrazyCrates(ctx)
@@ -226,9 +216,6 @@ export function registerBuildHandlers(): void {
           errors,
           ...(gvSnap && Object.keys(gvSnap).length > 0
             ? { generatorVersionsSnapshot: { ...gvSnap } }
-            : {}),
-          ...(guideBookVersionsWritten && Object.keys(guideBookVersionsWritten).length > 0
-            ? { guideBookVersionsSnapshot: { ...guideBookVersionsWritten } }
             : {}),
           ...(ceFileVersionsWritten && Object.keys(ceFileVersionsWritten).length > 0
             ? { ceFileVersionsSnapshot: { ...ceFileVersionsWritten } }

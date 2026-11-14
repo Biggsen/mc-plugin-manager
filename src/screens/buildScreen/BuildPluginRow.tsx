@@ -11,7 +11,6 @@ import {
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
 import { crazyCratesFileChecked, type CrazyCratesFileRow } from './crazyCratesFileCatalog'
 import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
-import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 
 type BuildPluginEntry = (typeof import('./buildScreenConstants').BUILD_PLUGINS)[number]
 
@@ -32,9 +31,6 @@ export interface BuildPluginRowProps {
   voteSites: VotingPluginVoteSite[]
   includeTestSite: boolean
   onPersistVotingPlugin: (config: { voteSites: VotingPluginVoteSite[]; includeTestSite: boolean }) => Promise<void>
-  guideBookSelection: Record<GuideBookFilename, boolean>
-  onGuideBookSelectionChange: (filename: GuideBookFilename, checked: boolean) => void
-  guideBookVersionLabels: Record<GuideBookFilename, string>
   ceFileSelection: Record<CeFileId, boolean>
   onCeFileSelectionChange: (id: CeFileId, checked: boolean) => void
   ceFileVersionLabels: Record<CeFileId, string>
@@ -194,9 +190,6 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
     voteSites,
     includeTestSite,
     onPersistVotingPlugin,
-    guideBookSelection,
-    onGuideBookSelectionChange,
-    guideBookVersionLabels,
     ceFileSelection,
     onCeFileSelectionChange,
     ceFileVersionLabels,
@@ -226,8 +219,7 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
         <Stack gap={2} flex={1} miw={0}>
           <Group gap={8} wrap="wrap">
             <Text size="sm">{plugin.label}</Text>
-            {plugin.id !== 'bookgui' &&
-              plugin.id !== 'ce' &&
+            {plugin.id !== 'ce' &&
               plugin.id !== 'explorationcore' &&
               plugin.id !== 'crazycrates' && (
               <Text size="xs" c="dimmed">
@@ -286,27 +278,6 @@ export function BuildPluginRow(props: BuildPluginRowProps) {
                 </Group>
               ))}
             </Group>
-          )}
-
-          {checked && plugin.id === 'bookgui' && (
-            <Stack gap={4} mt={4}>
-              <Text fz="xs" c="dimmed">
-                Only checked books are written. The others keep their current version.
-              </Text>
-              {GUIDE_BOOKS.map((book) => (
-                <Group key={book.filename} gap={8} wrap="nowrap">
-                  <Checkbox
-                    size="xs"
-                    label={book.label}
-                    checked={guideBookSelection[book.filename]}
-                    onChange={(e) => onGuideBookSelectionChange(book.filename, e.currentTarget.checked)}
-                  />
-                  <Text size="xs" c="dimmed">
-                    Last generated: {guideBookVersionLabels[book.filename]}
-                  </Text>
-                </Group>
-              ))}
-            </Stack>
           )}
 
           {checked && plugin.id === 'ce' && (

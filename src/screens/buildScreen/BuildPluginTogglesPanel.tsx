@@ -5,7 +5,6 @@ import { voteSiteRowReady } from '../../utils/votingPluginVoteSite'
 import { BUILD_PLUGINS, type BuildDependencySection, type BuildPluginId } from './buildScreenConstants'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
 import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
-import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { BuildPluginRow } from './BuildPluginRow'
 import type { BuildScreenModel } from './useBuildScreen'
 
@@ -26,9 +25,6 @@ type PluginTogglesSlice = Pick<
   | 'voteSites'
   | 'includeTestSite'
   | 'persistVotingPlugin'
-  | 'guideBookSelection'
-  | 'setGuideBookSelection'
-  | 'getGuideBookVersionLabel'
   | 'ceFileSelection'
   | 'setCeFileSelection'
   | 'getCeFileVersionLabel'
@@ -88,9 +84,6 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
     voteSites,
     includeTestSite,
     persistVotingPlugin,
-    guideBookSelection,
-    setGuideBookSelection,
-    getGuideBookVersionLabel,
     ceFileSelection,
     setCeFileSelection,
     getCeFileVersionLabel,
@@ -161,13 +154,6 @@ export const BuildPluginTogglesPanel = memo(function BuildPluginTogglesPanel({
             voteSites={voteSites}
             includeTestSite={includeTestSite}
             onPersistVotingPlugin={persistVotingPlugin}
-            guideBookSelection={guideBookSelection}
-            onGuideBookSelectionChange={(filename: GuideBookFilename, checked: boolean) =>
-              setGuideBookSelection((prev) => ({ ...prev, [filename]: checked }))
-            }
-            guideBookVersionLabels={Object.fromEntries(
-              GUIDE_BOOKS.map((book) => [book.filename, getGuideBookVersionLabel(book.filename)])
-            ) as Record<GuideBookFilename, string>}
             ceFileSelection={ceFileSelection}
             onCeFileSelectionChange={(id: CeFileId, checked: boolean) =>
               setCeFileSelection((prev) => ({ ...prev, [id]: checked }))

@@ -18,6 +18,7 @@ describe('ExplorationCore file versions', () => {
     expect(ECORE_FILES.map((file) => file.id)).toEqual([...ECORE_FILE_IDS])
     expect([...ECORE_FILE_IDS]).toEqual([
       'config',
+      'guides',
       'totals',
       'location-index',
       'structure-counters',

@@ -5,8 +5,6 @@ import type { OnboardingConfig, RegionRecord } from './types'
 import { generateVoteRewardCommand, generateCompassCommands, generateStarterCompassCommands } from './mcCompassCommands'
 import { YAML_STRINGIFY_OPTIONS } from './utils/yamlOptions'
 
-const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
-
 /**
  * Generate MyCommand commands.yml by substituting placeholders in the template
  *
@@ -18,7 +16,7 @@ const LORE_GUIDES_LINE = '&e> Lore; &d/guidelore;/guidelore'
  *
  * When hasLore is true and regions are provided, the lore command's tab_completer is replaced with
  * main region IDs (overworld, kind: region), sorted alphabetically.
- * When hasLore is false, the lore command, server_guide_lore, and the Lore line in server_guides are omitted.
+ * When hasLore is false, the lore command is omitted.
  *
  * When regions include coords on village/heart/nerve/structure rows, vote_reward, vote_compass,
  * and random_*_compass command blocks are merged into the config.
@@ -46,12 +44,6 @@ export function generateMCConfig(
 
   if (!hasLore) {
     delete config.lore
-    delete config.server_guide_lore
-    if (Array.isArray(config?.server_guides?.text)) {
-      config.server_guides.text = config.server_guides.text.filter(
-        (line: string) => String(line).trim() !== LORE_GUIDES_LINE
-      )
-    }
   } else if (regions.length > 0 && config?.lore?.tab_completer) {
     const mainRegionIds = regions
       .filter((r) => r.world === 'overworld' && r.kind === 'region')

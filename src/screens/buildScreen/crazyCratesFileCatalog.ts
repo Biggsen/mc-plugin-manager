@@ -3,7 +3,7 @@ import {
   listCrazyCratesFileRows,
   type CrazyCratesFileRow,
 } from '@shared/crazyCratesFileCatalog'
-import { artifactVersionLabel } from './guideBookCatalog'
+import { artifactVersionLabel } from './artifactVersionLabel'
 
 export { crazyCratesFileLabel, listCrazyCratesFileRows, type CrazyCratesFileRow }
 

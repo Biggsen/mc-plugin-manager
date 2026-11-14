@@ -1,6 +1,7 @@
 /** ExplorationCore files that can be written on their own, in emit order. */
 export const ECORE_FILES = [
   { id: 'config', label: 'Config' },
+  { id: 'guides', label: 'Guides' },
   { id: 'totals', label: 'Totals' },
   { id: 'location-index', label: 'Location index' },
   { id: 'structure-counters', label: 'Structure counters' },

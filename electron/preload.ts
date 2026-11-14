@@ -155,8 +155,6 @@ export interface ElectronAPI {
     serverId: string,
     inputs: {
       generateAA?: boolean
-      generateBookGUI?: boolean
-      guideBooks?: string[]
       generateCE?: boolean
       ceFiles?: string[]
       generateTAB?: boolean
@@ -312,8 +310,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     serverId: string,
     inputs: {
       generateAA?: boolean
-      generateBookGUI?: boolean
-      guideBooks?: string[]
       generateCE?: boolean
       ceFiles?: string[]
       generateTAB?: boolean

@@ -45,20 +45,18 @@ describe('generateCWConfig', () => {
     }
   })
 
-  it('omits guidelore and lore when hasLore is false', () => {
+  it('omits lore when hasLore is false and keeps guides whitelisted', () => {
     const out = generateCWConfig(FIXTURE_PATH, '', false)
-    expect(out).not.toMatch(/\n    - guidelore\r?\n/)
     expect(out).not.toMatch(/\n    - lore\r?\n/)
-    expect(out).toMatch(/- guidediscovery\r?\n    - guideregions/)
+    expect(out).toMatch(/- guides\r?\n    - sb/)
+    expect(out).not.toContain('- guides book')
     expect(out).toMatch(/- sb\r?\n    - bookgui/)
   })
 
-  it('inserts guidelore and lore when hasLore is true', () => {
+  it('inserts lore when hasLore is true', () => {
     const out = generateCWConfig(FIXTURE_PATH, '', true)
-    expect(out).toMatch(
-      /- guidediscovery\r?\n    - guidelore\r?\n    - guideregions/
-    )
     expect(out).toMatch(/- sb\r?\n    - lore\r?\n    - bookgui/)
+    expect(out).not.toContain('- guides book')
   })
 
   it('removes duplicate lore then adds one when hasLore is true', () => {
@@ -81,30 +79,10 @@ describe('generateCWConfig', () => {
     }
   })
 
-  it('with invite and no lore: discord only, no guidelore or lore', () => {
+  it('with invite and no lore: discord only, no lore', () => {
     const out = generateCWConfig(FIXTURE_PATH, 'https://discord.gg/z', false)
     expect(out).toMatch(/- bookgui\r?\n    - discord\r?\n    - exploration/)
-    expect(out).not.toMatch(/\n    - guidelore\r?\n/)
     expect(out).not.toMatch(/\n    - lore\r?\n/)
-  })
-
-  it('removes duplicate guidelore then adds one when hasLore is true', () => {
-    const tmp = path.join(os.tmpdir(), `cw-guidelore-test-${Date.now()}.yml`)
-    const base = fs.readFileSync(FIXTURE_PATH, 'utf-8')
-    const withDup = base.replace(
-      /(\n    - guidediscovery)(\n    - guideregions)/,
-      '$1\n    - guidelore\n    - guidelore$2'
-    )
-    fs.writeFileSync(tmp, withDup, 'utf-8')
-    try {
-      const out = generateCWConfig(tmp, '', true)
-      expect(out.match(/\n    - guidelore/g)?.length).toBe(1)
-    } finally {
-      try {
-        fs.unlinkSync(tmp)
-      } catch {
-        /* ignore */
-      }
-    }
+    expect(out).not.toContain('- guides book')
   })
 })

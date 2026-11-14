@@ -3,8 +3,7 @@ groups:
   default:
     commands:
     - cc
-    - guidediscovery
-    - guideregions
+    - guides
     - sb
     - bookgui
     - exploration

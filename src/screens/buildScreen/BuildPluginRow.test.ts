@@ -7,10 +7,8 @@ import { BuildPluginRow, type BuildPluginRowProps } from './BuildPluginRow'
 import { CE_FILES, initialCeFileSelection } from './ceFileCatalog'
 import { crazyCratesCrateFileId } from '@shared/crazyCratesFileCatalog'
 import { ECORE_FILES, initialEcoreFileSelection } from './ecoreFileCatalog'
-import { GUIDE_BOOKS, initialGuideBookSelection } from './guideBookCatalog'
 
 const ce = BUILD_PLUGINS.find((plugin) => plugin.id === 'ce')!
-const bookgui = BUILD_PLUGINS.find((plugin) => plugin.id === 'bookgui')!
 const explorationcore = BUILD_PLUGINS.find((plugin) => plugin.id === 'explorationcore')!
 const crazycrates = BUILD_PLUGINS.find((plugin) => plugin.id === 'crazycrates')!
 
@@ -27,11 +25,6 @@ const base: Omit<BuildPluginRowProps, 'plugin' | 'checked' | 'onCheckedChange'> 
   voteSites: [],
   includeTestSite: false,
   onPersistVotingPlugin: async () => {},
-  guideBookSelection: initialGuideBookSelection(),
-  onGuideBookSelectionChange: () => {},
-  guideBookVersionLabels: Object.fromEntries(
-    GUIDE_BOOKS.map((book) => [book.filename, book.filename === 'guide_structures.yml' ? 'v4' : 'not generated yet'])
-  ) as BuildPluginRowProps['guideBookVersionLabels'],
   ceFileSelection: initialCeFileSelection(),
   onCeFileSelectionChange: () => {},
   ceFileVersionLabels: Object.fromEntries(
@@ -87,6 +80,7 @@ describe('BuildPluginRow ExplorationCore files', () => {
     expect(markup(explorationcore, false)).not.toContain('Last generated: v6')
     expect(markup(explorationcore, true)).toContain('Location index')
     expect(markup(explorationcore, true)).toContain('Milestones')
+    expect(markup(explorationcore, true)).toContain('Guides')
     expect(markup(explorationcore, true)).toContain('Last generated: v8')
     expect(markup(explorationcore, true)).not.toContain('Last generated: v6')
     expect(markup(explorationcore, true)).toContain('Only checked files are written')
@@ -103,15 +97,5 @@ describe('BuildPluginRow CrazyCrates files', () => {
     expect(markup(crazycrates, true)).not.toContain('Last generated: v6')
     expect(markup(crazycrates, true)).toContain('Only checked files are written')
     expect(markup(crazycrates, true)).toContain('Crates')
-  })
-})
-
-describe('BuildPluginRow guide books', () => {
-  it('lists guide books only when BookGUI is selected', () => {
-    expect(markup(bookgui, false)).not.toContain('Structures')
-    expect(markup(bookgui, true)).toContain('Structures')
-    expect(markup(bookgui, true)).toContain('Last generated: v4')
-    expect(markup(bookgui, true)).not.toContain('Last generated: v6')
-    expect(markup(bookgui, true)).toContain('Only checked books are written')
   })
 })

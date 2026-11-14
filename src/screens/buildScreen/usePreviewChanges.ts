@@ -8,7 +8,6 @@ import type {
 } from '../../types'
 import { CE_FILES, type CeFileId } from './ceFileCatalog'
 import { ECORE_FILES, type EcoreFileId } from './ecoreFileCatalog'
-import { GUIDE_BOOKS, type GuideBookFilename } from './guideBookCatalog'
 import { applyPreviewToSelection } from './previewSelection'
 import type { BuildPluginId } from './buildScreenConstants'
 
@@ -29,8 +28,6 @@ export interface UsePreviewChangesOptions {
   setPluginOptions: Dispatch<SetStateAction<Record<BuildPluginId, PluginOption>>>
   ceFileSelection: Record<CeFileId, boolean>
   setCeFileSelection: Dispatch<SetStateAction<Record<CeFileId, boolean>>>
-  guideBookSelection: Record<GuideBookFilename, boolean>
-  setGuideBookSelection: Dispatch<SetStateAction<Record<GuideBookFilename, boolean>>>
   ecoreFileSelection: Record<EcoreFileId, boolean>
   setEcoreFileSelection: Dispatch<SetStateAction<Record<EcoreFileId, boolean>>>
   crazyCratesFileIds: readonly string[]
@@ -53,8 +50,6 @@ export function usePreviewChanges({
   setPluginOptions,
   ceFileSelection,
   setCeFileSelection,
-  guideBookSelection,
-  setGuideBookSelection,
   ecoreFileSelection,
   setEcoreFileSelection,
   crazyCratesFileIds,
@@ -156,19 +151,16 @@ export function usePreviewChanges({
       {
         plugins: pluginOptions,
         ceFiles: ceFileSelection,
-        guideBooks: guideBookSelection,
         ecoreFiles: ecoreFileSelection,
         crazyCratesFiles: crazyCratesFileSelection,
       },
       previewResult.plugins,
       CE_FILES.map((file) => file.id),
-      GUIDE_BOOKS.map((book) => book.filename),
       ECORE_FILES.map((file) => file.id),
       crazyCratesFileIds
     )
     setPluginOptions(next.plugins as Record<BuildPluginId, PluginOption>)
     setCeFileSelection(next.ceFiles as Record<CeFileId, boolean>)
-    setGuideBookSelection(next.guideBooks as Record<GuideBookFilename, boolean>)
     setEcoreFileSelection(next.ecoreFiles as Record<EcoreFileId, boolean>)
     setCrazyCratesFileSelection(next.crazyCratesFiles)
     setOpened(false)
@@ -176,13 +168,11 @@ export function usePreviewChanges({
     previewResult,
     pluginOptions,
     ceFileSelection,
-    guideBookSelection,
     ecoreFileSelection,
     crazyCratesFileIds,
     crazyCratesFileSelection,
     setPluginOptions,
     setCeFileSelection,
-    setGuideBookSelection,
     setEcoreFileSelection,
     setCrazyCratesFileSelection,
   ])

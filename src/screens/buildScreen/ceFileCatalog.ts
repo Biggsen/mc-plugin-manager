@@ -1,5 +1,5 @@
 import { CE_FILES, type CeFileId } from '@shared/ceFileCatalog'
-import { artifactVersionLabel } from './guideBookCatalog'
+import { artifactVersionLabel } from './artifactVersionLabel'
 
 export { CE_FILES, type CeFileId }
 

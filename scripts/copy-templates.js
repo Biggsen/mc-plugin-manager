@@ -203,22 +203,6 @@ for (const name of votingPluginRequired) {
   console.log(`Copied VotingPlugin: ${name}`)
 }
 
-// Copy guide books (BookGUI) to dist-electron/assets/templates/guide-books
-const guideBooksSourceDir = path.join(__dirname, '..', 'reference', 'plugin config files', 'guide books')
-const guideBooksTargetDir = path.join(targetDir, 'guide-books')
-if (fs.existsSync(guideBooksSourceDir)) {
-  if (!fs.existsSync(guideBooksTargetDir)) {
-    fs.mkdirSync(guideBooksTargetDir, { recursive: true })
-  }
-  const guideBookFiles = fs.readdirSync(guideBooksSourceDir).filter((f) => f.endsWith('.yml'))
-  for (const file of guideBookFiles) {
-    const src = path.join(guideBooksSourceDir, file)
-    const dest = path.join(guideBooksTargetDir, file)
-    fs.copyFileSync(src, dest)
-    console.log(`Copied guide book: ${file}`)
-  }
-}
-
 // Copy merged item index only (packaged app excludes reference/; see scripts/package-electron.js)
 if (!fs.existsSync(dataTargetDir)) {
   fs.mkdirSync(dataTargetDir, { recursive: true })

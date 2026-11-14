@@ -385,12 +385,6 @@ export function PluginFolderCompareScreen({ onBack }: PluginFolderCompareScreenP
         </Alert>
       )}
 
-      {result?.bookGuiWarning && (
-        <Alert color="yellow" title="BookGUI">
-          {result.bookGuiWarning}
-        </Alert>
-      )}
-
       {result?.placeholderApiWarning && (
         <Alert color="yellow" title="PlaceholderAPI">
           {result.placeholderApiWarning}

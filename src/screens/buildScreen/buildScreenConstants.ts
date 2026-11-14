@@ -127,13 +127,6 @@ export const BUILD_PLUGINS = [
     generateKey: 'generateAA',
     usesSections: ['regions', 'milestoneRewards'] as const,
   },
-  {
-    id: 'bookgui',
-    label: 'BookGUI',
-    generateKey: 'generateBookGUI',
-    usesSections: ['regions'] as const,
-    usesSectionsNote: 'regions with lore',
-  },
   { id: 'discordsrv', label: 'DiscordSRV', generateKey: 'generateDiscordSRV', hasBuildConfig: true },
   { id: 'essentials', label: 'EssentialsX', generateKey: 'generateEssentials' },
   { id: 'cw', label: 'CommandWhitelist', generateKey: 'generateCW' },
@@ -184,7 +177,6 @@ export type BuildPluginId = (typeof BUILD_PLUGINS)[number]['id']
 
 export const PLUGIN_VERSION_KEY_BY_ID: Record<BuildPluginId, GeneratorVersionKey> = {
   aa: 'aa',
-  bookgui: 'bookgui',
   discordsrv: 'discordsrv',
   essentials: 'essentials',
   cw: 'cw',

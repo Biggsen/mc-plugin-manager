@@ -35,12 +35,6 @@ import {
   listCrazyCratesFileRows,
   type CrazyCratesFileRow,
 } from './crazyCratesFileCatalog'
-import {
-  GUIDE_BOOKS,
-  guideBookVersionLabel,
-  initialGuideBookSelection,
-  type GuideBookFilename,
-} from './guideBookCatalog'
 
 export interface UseBuildScreenOptions {
   server: ServerProfile
@@ -91,7 +85,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const [includeTestSite, setIncludeTestSite] = useState(
     () => Boolean(server.votingPlugin?.includeTestSite)
   )
-  const [guideBookSelection, setGuideBookSelection] = useState(initialGuideBookSelection)
   const [ceFileSelection, setCeFileSelection] = useState(initialCeFileSelection)
   const [ecoreFileSelection, setEcoreFileSelection] = useState(initialEcoreFileSelection)
   const [crazyCratesFileSelection, setCrazyCratesFileSelection] = useState<Record<string, boolean>>({})
@@ -145,10 +138,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
         )
         return
       }
-    }
-    if (pluginOptions.bookgui.generate && !GUIDE_BOOKS.some((book) => guideBookSelection[book.filename])) {
-      setValidationError('BookGUI requires at least one guide book')
-      return
     }
     if (pluginOptions.ce.generate && !CE_FILES.some((file) => ceFileSelection[file.id])) {
       setValidationError('ConditionalEvents requires at least one file')
@@ -211,11 +200,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
       }
       if (pluginOptions.ce.generate) {
         payload.ceFiles = CE_FILES.filter((file) => ceFileSelection[file.id]).map((file) => file.id)
-      }
-      if (pluginOptions.bookgui.generate) {
-        payload.guideBooks = GUIDE_BOOKS.filter((book) => guideBookSelection[book.filename]).map(
-          (book) => book.filename
-        )
       }
       if (pluginOptions.explorationcore.generate) {
         payload.ecoreFiles = ECORE_FILES.filter((file) => ecoreFileSelection[file.id]).map((file) => file.id)
@@ -339,16 +323,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     [server.id, onServerUpdate]
   )
 
-  const getGuideBookVersionLabel = useCallback(
-    (filename: GuideBookFilename): string => {
-      return guideBookVersionLabel(
-        server.guideBookVersions?.[filename],
-        server.generatorVersions?.bookgui
-      )
-    },
-    [server.guideBookVersions, server.generatorVersions?.bookgui]
-  )
-
   const getCeFileVersionLabel = useCallback(
     (id: CeFileId): string => {
       return ceFileVersionLabel(server.ceFileVersions?.[id], server.generatorVersions?.ce)
@@ -418,9 +392,6 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
     voteSites,
     includeTestSite,
     persistVotingPlugin,
-    guideBookSelection,
-    setGuideBookSelection,
-    getGuideBookVersionLabel,
     ceFileSelection,
     setCeFileSelection,
     getCeFileVersionLabel,

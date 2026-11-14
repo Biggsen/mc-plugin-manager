@@ -5,7 +5,6 @@ export type GeneratedFlags = BuildReport['generated']
 export function emptyGeneratedFlags(): GeneratedFlags {
   return {
     aa: false,
-    bookgui: false,
     ce: false,
     tab: false,
     lm: false,

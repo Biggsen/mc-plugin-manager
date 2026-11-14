@@ -20,7 +20,6 @@ export function comparePmPluginFolders(
   leftRoot: string,
   rightRoot: string,
   entries: PmGeneratedEntry[],
-  bookGuiWarning?: string,
   placeholderApiWarning?: string
 ): PluginFolderCompareResult {
   const files: PluginFolderCompareFileResult[] = []
@@ -163,7 +162,6 @@ export function comparePmPluginFolders(
   return {
     leftRoot,
     rightRoot,
-    ...(bookGuiWarning ? { bookGuiWarning } : {}),
     ...(placeholderApiWarning ? { placeholderApiWarning } : {}),
     files,
     summary,

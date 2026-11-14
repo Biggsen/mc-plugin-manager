@@ -4,9 +4,6 @@ import type { BuildInputs } from './buildPluginConfig'
 /** IPC `build-configs` inputs (extends generator plugin inputs with copy/bundle plugins). */
 export interface BuildHandlerInputs extends BuildInputs {
   generateAA?: boolean
-  generateBookGUI?: boolean
-  /** When set, only these bundled guide yml filenames are written. */
-  guideBooks?: string[]
   generateCE?: boolean
   /** When set, only these ConditionalEvents file ids are written (`config` and event fragment basenames). */
   ceFiles?: string[]
@@ -25,7 +22,7 @@ export interface BuildHandlerInputs extends BuildInputs {
   generatePlaceholderAPI?: boolean
   generateVotingPlugin?: boolean
   generateExplorationCore?: boolean
-  /** When set, only these ExplorationCore file ids are written (`config`, `totals`, `location-index`, `structure-counters`, `milestones`, `detection-sites`). */
+  /** When set, only these ExplorationCore file ids are written (`config`, `guides`, `totals`, `location-index`, `structure-counters`, `milestones`, `detection-sites`). */
   ecoreFiles?: string[]
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings

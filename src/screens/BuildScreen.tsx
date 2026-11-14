@@ -43,9 +43,6 @@ export function BuildScreen({ server, onServerUpdate, onOpenSection, onOpenBuild
         voteSites={build.voteSites}
         includeTestSite={build.includeTestSite}
         persistVotingPlugin={build.persistVotingPlugin}
-        guideBookSelection={build.guideBookSelection}
-        setGuideBookSelection={build.setGuideBookSelection}
-        getGuideBookVersionLabel={build.getGuideBookVersionLabel}
         ceFileSelection={build.ceFileSelection}
         setCeFileSelection={build.setCeFileSelection}
         getCeFileVersionLabel={build.getCeFileVersionLabel}

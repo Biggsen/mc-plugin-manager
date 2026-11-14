@@ -11,6 +11,7 @@ import {
 } from '../discordSrvGenerator'
 import { buildDetectionSites, renderDetectionSitesYaml } from '../detectionSites'
 import { renderExplorationConfigYaml } from '../explorationConfig'
+import { renderGuidesYaml } from '../guidesYaml'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../locationIndex'
 import { renderMilestonesDocument } from '../milestonesYaml'
@@ -39,7 +40,6 @@ import {
   getCrazyCratesBundledTemplatePath,
 } from '../utils/crazyCratesBundledConfig'
 import { getGriefPreventionBundledConfigPath } from '../utils/griefPreventionBundledConfig'
-import { getGuideBooksSourceDir } from '../utils/guideBooksDir'
 import {
   LUCKPERMS_BUNDLED_EXPORT_FILENAME,
   getLuckPermsBundledExportPath,
@@ -69,14 +69,12 @@ import {
   type PlannedPreviewFile,
 } from './previewCompare'
 import { discordSrvRequiredFieldsError, mergeDiscordSrvSettings } from './emitters/discordSrvValidation'
-import { guideBooksToWrite } from './emitters/guideBookSelection'
 import { mcTebexSubdomainError } from './emitters/mcValidation'
 import { resolveUserVoteSitesForProfile, votingPluginVoteSitesError } from './emitters/votingPluginValidation'
 
 /** Same order as the Build Config plugin list. */
 const PREVIEW_PLUGIN_IDS = [
   'aa',
-  'bookgui',
   'discordsrv',
   'essentials',
   'cw',
@@ -137,10 +135,6 @@ function essentialsTemplatesBase(): string {
     : path.join(__dirname, '..', 'assets', 'templates')
 }
 
-function hasLore(profile: ServerProfile): boolean {
-  return (profile.regions || []).some((region) => Boolean((region.loreBookDescription ?? region.description)?.trim()))
-}
-
 function planRunPlugin(type: PluginType, ctx: PlanContext): PlannedPreviewFile[] {
   if (type === 'mc') {
     const error = mcTebexSubdomainError(ctx.inputs)
@@ -184,21 +178,6 @@ function planRunPlugin(type: PluginType, ctx: PlanContext): PlannedPreviewFile[]
   return [
     placed(ctx, `${ctx.serverName}-${CONFIG_FILENAMES[type]}`, PLUGIN_OUTPUT_RELATIVE[type], built.content),
   ]
-}
-
-function planBookGui(ctx: PlanContext): PlannedPreviewFile[] {
-  const guideBooksDir = getGuideBooksSourceDir()
-  const bookFiles = fs.readdirSync(guideBooksDir).filter((filename: string) => filename.endsWith('.yml'))
-  const books = guideBooksToWrite(bookFiles, undefined, hasLore(ctx.profile))
-  if (books.length === 0) {
-    throw new Error('BookGUI requires at least one guide book that can be written')
-  }
-  return books.map((filename: string) => {
-    const content = fs.readFileSync(path.join(guideBooksDir, filename), 'utf-8')
-    const substituted = content.replace(/\{SERVER_NAME\}/g, ctx.configServerName)
-    // BookGUI always lands in BookGUI/books, including when plugin folders are not propagated.
-    return planned(`BookGUI/books/${filename}`, substituted, filename)
-  })
 }
 
 function planDiscord(ctx: PlanContext): PlannedPreviewFile[] {
@@ -267,6 +246,13 @@ function planExploration(ctx: PlanContext): PlannedPreviewFile[] {
       ecorePropagatedRelativePath('config'),
       renderExplorationConfigYaml(ctx.configServerName),
       'config'
+    ),
+    placed(
+      ctx,
+      ecoreFlatName(ctx.serverName, 'guides'),
+      ecorePropagatedRelativePath('guides'),
+      renderGuidesYaml(),
+      'guides'
     ),
     placed(
       ctx,
@@ -410,8 +396,6 @@ function planPlugin(id: PreviewPluginId, ctx: PlanContext): PlannedPreviewFile[]
     case 'mc':
     case 'cw':
       return planRunPlugin(id, ctx)
-    case 'bookgui':
-      return planBookGui(ctx)
     case 'discordsrv':
       return planDiscord(ctx)
     case 'essentials':

@@ -1,7 +1,6 @@
 export { emitRunPluginBuild, emitMcBuild } from './runPluginEmitter'
 export { emitDiscordSrv } from './discordSrvEmitter'
 export { emitEssentials } from './essentialsEmitter'
-export { emitBookGui } from './bookGuiEmitter'
 export { emitGriefPrevention } from './griefPreventionEmitter'
 export { emitCrazyCrates } from './crazyCratesEmitter'
 export { emitLuckPermsCopy } from './luckPermsEmitter'

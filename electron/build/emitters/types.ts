@@ -6,8 +6,6 @@ export type EmitterSuccess = {
   success: true
   configSource?: ConfigSource
   warnings?: string[]
-  /** Guide books written by this emit, filename to serial. */
-  guideBookVersions?: Record<string, number>
   /** ConditionalEvents files written by this emit, file id to serial. */
   ceFileVersions?: Record<string, number>
   /** ExplorationCore files written by this emit, file id to serial. */

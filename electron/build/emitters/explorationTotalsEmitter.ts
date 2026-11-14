@@ -1,5 +1,6 @@
 import { buildDetectionSites, renderDetectionSitesYaml } from '../../detectionSites'
 import { renderExplorationConfigYaml } from '../../explorationConfig'
+import { renderGuidesYaml } from '../../guidesYaml'
 import { buildExplorationTotals, renderExplorationTotalsYaml } from '../../explorationTotals'
 import { buildLocationIndex, renderLocationIndexYaml } from '../../locationIndex'
 import { renderMilestonesDocument } from '../../milestonesYaml'
@@ -21,6 +22,9 @@ function renderEcoreBodies(
 
   if (selected.has('config')) {
     bodies.config = renderExplorationConfigYaml(ctx.configServerName)
+  }
+  if (selected.has('guides')) {
+    bodies.guides = renderGuidesYaml()
   }
   if (selected.has('totals')) {
     bodies.totals = renderExplorationTotalsYaml(

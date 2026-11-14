@@ -24,7 +24,6 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
       regionCounts,
       generated: {
         aa: false,
-        bookgui: false,
         ce: true,
         tab: false,
         lm: false,
@@ -60,7 +59,6 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
       regionCounts,
       generated: {
         aa: false,
-        bookgui: false,
         ce: false,
         tab: false,
         lm: false,
@@ -97,7 +95,6 @@ describe('BuildReportPanel ConditionalEvents versions', () => {
       regionCounts,
       generated: {
         aa: false,
-        bookgui: false,
         ce: false,
         tab: false,
         lm: false,

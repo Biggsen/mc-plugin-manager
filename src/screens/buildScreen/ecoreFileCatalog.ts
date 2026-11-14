@@ -1,5 +1,5 @@
 import { ECORE_FILES, type EcoreFileId } from '@shared/ecoreFileCatalog'
-import { artifactVersionLabel } from './guideBookCatalog'
+import { artifactVersionLabel } from './artifactVersionLabel'
 
 export { ECORE_FILES, type EcoreFileId }
 

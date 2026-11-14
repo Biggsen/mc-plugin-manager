@@ -30,12 +30,9 @@ describe('generateMCConfig', () => {
     expect(out).not.toMatch(/discord:/)
   })
 
-  it('when hasLore is false, omits lore and server_guide_lore and Lore line in server_guides', () => {
+  it('when hasLore is false, omits the lore command', () => {
     const out = generateMCConfig(FIXTURE_PATH, 'Srv', 'srv', [], false)
     expect(out).not.toMatch(/lore:/)
-    expect(out).not.toMatch(/server_guide_lore:/)
-    expect(out).not.toContain('&e> Lore; &d/guidelore;/guidelore')
-    expect(out).toContain('Other line')
   })
 
   it('when hasLore is true, keeps lore and sets tab_completer from overworld regions', () => {

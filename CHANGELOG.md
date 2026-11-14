@@ -1,5 +1,9 @@
 Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. The server list shows these notes newest first.
 
+## 2026-11-14
+
+- Generate the exploration guide as an ExplorationCore file, so the build drops BookGUI guide books and the old guide commands.
+
 ## 2026-11-13
 
 - Record hearts, nerves, and souls under their own discovery titles, so ExplorationCore stores Heart of Sakonotur and the discovery metric still names the parent region.
