@@ -327,7 +327,7 @@ function generateFirstJoinEvent(
 
   actions.push(
     'wait: 30',
-    'json_message: {"text":"","extra":[{"text":"⌖ ","color":"gold"},{"text":"Charidh is an ExplorationMC server, where discovering the world is a way to progress. Learn more at ","color":"white"},{"text":"explorationmc.com","underlined":true,"color":"white","clickEvent":{"action":"open_url","value":"https://explorationmc.com"}}]}'
+    'json_message: {"text":"","extra":[{"text":"⌖ ","color":"gold"},{"text":"{SERVER_NAME} is an ExplorationMC server, where discovering the world is a way to progress. Learn more at ","color":"white"},{"text":"explorationmc.com","underlined":true,"color":"white","clickEvent":{"action":"open_url","value":"https://explorationmc.com"}}]}'
   )
 
   return {
