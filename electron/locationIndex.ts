@@ -8,6 +8,7 @@ export interface LocationIndexEntry {
   kind: RegionRecord['kind']
   name: string
   color?: string
+  difficulty?: number
 }
 
 /** Minecraft world folder → region id → location entry. */
@@ -27,10 +28,18 @@ const DIFFICULTY_COLOURS: Record<string, string> = {
   deadly: '&4',
 }
 
+const DIFFICULTY_LEVEL: Record<string, number> = {
+  easy: 1,
+  normal: 2,
+  hard: 3,
+  severe: 4,
+  deadly: 5,
+}
+
 /**
  * Lookup of every region the location expansion can resolve.
- * Includes disabled and system rows. Color is only set for region and water
- * rows whose id is in regionBands.
+ * Includes disabled and system rows. Color and difficulty are only set for
+ * region and water rows whose id is in regionBands.
  */
 export function buildLocationIndex(
   regions: RegionRecord[],
@@ -45,9 +54,11 @@ export function buildLocationIndex(
       name: formatRegionLabel(region),
     }
     if (region.kind === 'region' || region.kind === 'water') {
-      const difficulty = regionBands?.[region.id]?.trim().toLowerCase()
-      const color = difficulty ? DIFFICULTY_COLOURS[difficulty] : undefined
+      const band = regionBands?.[region.id]?.trim().toLowerCase()
+      const color = band ? DIFFICULTY_COLOURS[band] : undefined
+      const difficulty = band ? DIFFICULTY_LEVEL[band] : undefined
       if (color) entry.color = color
+      if (difficulty) entry.difficulty = difficulty
     }
     index[world][region.id] = entry
   }

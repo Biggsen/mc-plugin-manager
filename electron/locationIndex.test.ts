@@ -54,12 +54,14 @@ describe('buildLocationIndex', () => {
       { warriotos: 'easy', cold_sea: 'Deadly', cherrybrook: 'hard', end_city: 'nope' }
     )
 
-    expect(index.world.warriotos).toEqual({ kind: 'region', name: 'Warriotos', color: '&a' })
-    expect(index.world.cold_sea).toEqual({ kind: 'water', name: 'Cold Sea', color: '&4' })
-    expect(index.world_nether.warriotos).toEqual({ kind: 'region', name: 'Warriotos', color: '&a' })
+    expect(index.world.warriotos).toEqual({ kind: 'region', name: 'Warriotos', color: '&a', difficulty: 1 })
+    expect(index.world.cold_sea).toEqual({ kind: 'water', name: 'Cold Sea', color: '&4', difficulty: 5 })
+    expect(index.world_nether.warriotos).toEqual({ kind: 'region', name: 'Warriotos', color: '&a', difficulty: 1 })
     expect(index.world_the_end.end_city).toEqual({ kind: 'region', name: 'End City' })
+    expect(index.world_the_end.end_city).not.toHaveProperty('difficulty')
     expect(index.world.cherrybrook).toEqual({ kind: 'village', name: 'Cherrybrook' })
     expect(index.world.cherrybrook).not.toHaveProperty('color')
+    expect(index.world.cherrybrook).not.toHaveProperty('difficulty')
   })
 
   it('uses displayNameOverride and sorts world and region keys', () => {
@@ -93,7 +95,7 @@ describe('renderLocationIndexYaml', () => {
     expect(text.endsWith('\n')).toBe(true)
     expect(yaml.parse(text)).toEqual({
       world: {
-        warriotos: { kind: 'region', name: 'Warriotos', color: '&e' },
+        warriotos: { kind: 'region', name: 'Warriotos', color: '&e', difficulty: 2 },
       },
     })
   })
