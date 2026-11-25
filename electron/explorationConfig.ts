@@ -12,6 +12,16 @@ messages:
 `
 }
 
+function renderFirstDiscoverer(): string {
+  return `
+# UUIDs left out of the first-discoverer line. Their discoveries still record.
+first-discoverer:
+  excluded-players:
+    #verzion
+    - "f7d0c52a-f9cd-49f4-9f21-16e988fdf4fc"
+`
+}
+
 function renderStructureDiscoveryRewards(): string {
   const keys = Object.keys(STRUCTURE_DISCOVERY_XP).sort()
   const lines = [
@@ -126,5 +136,5 @@ database:
 
 # Logs each recorded discovery and each ignored duplicate.
 debug: false
-${renderMessages()}${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}${renderDetection()}`
+${renderMessages()}${renderFirstDiscoverer()}${renderStructureDiscoveryRewards()}${renderDiscoveryCrates()}${renderRegionBooks()}${renderDetection()}`
 }

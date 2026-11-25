@@ -85,4 +85,17 @@ describe('generateCWConfig', () => {
     expect(out).not.toMatch(/\n    - lore\r?\n/)
     expect(out).not.toContain('- guides book')
   })
+
+  it('keeps atlas on the default whitelist in the bundled template', () => {
+    const bundled = path.join(
+      __dirname,
+      '..',
+      'reference',
+      'plugin config files',
+      'to be bundled',
+      'commandwhitelist-config.yml'
+    )
+    const out = generateCWConfig(bundled, 'https://discord.gg/abc', true)
+    expect(out).toMatch(/- exploration\r?\n    - atlas\r?\n    - vote/)
+  })
 })

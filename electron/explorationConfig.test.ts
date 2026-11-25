@@ -20,6 +20,14 @@ describe('renderExplorationConfigYaml', () => {
     expect(parsed.database.file).toBe('exploration.db')
     expect(parsed.debug).toBe(false)
     expect(parsed.messages.prefix).toBe('§6⌖ §r')
+    expect(text).toContain('# UUIDs left out of the first-discoverer line. Their discoveries still record.')
+    expect(text).toContain('    #verzion\n    - "f7d0c52a-f9cd-49f4-9f21-16e988fdf4fc"')
+    expect(text.indexOf('messages:')).toBeLessThan(text.indexOf('first-discoverer:'))
+    expect(text.indexOf('first-discoverer:')).toBeLessThan(text.indexOf('rewards:'))
+    expect(parsed['first-discoverer']['excluded-players']).toEqual([
+      'f7d0c52a-f9cd-49f4-9f21-16e988fdf4fc',
+    ])
+
     expect(text).toContain('# Experience and claim blocks for a structure the moment it is first recorded.')
     expect(text).toContain('# {player} and {amount} are filled in when the command is dispatched.')
     expect(parsed.rewards.enabled).toBe(true)
