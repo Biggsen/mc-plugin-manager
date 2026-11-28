@@ -22,7 +22,7 @@ export interface BuildHandlerInputs extends BuildInputs {
   generatePlaceholderAPI?: boolean
   generateVotingPlugin?: boolean
   generateExplorationCore?: boolean
-  /** When set, only these ExplorationCore file ids are written (`config`, `guides`, `totals`, `location-index`, `structure-counters`, `milestones`, `detection-sites`). */
+  /** When set, only these ExplorationCore file ids are written (`config`, `guides`, `totals`, `location-index`, `structure-counters`, `milestones`, `detection-sites`, `activation-sites`). */
   ecoreFiles?: string[]
   buildTarget?: BuildTarget
   discordSrv?: DiscordSrvSettings

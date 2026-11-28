@@ -1,9 +1,16 @@
-import { ECORE_FILES, type EcoreFileId } from '@shared/ecoreFileCatalog'
+import { ECORE_FILES, ecoreInheritsSharedSerial, type EcoreFileId } from '@shared/ecoreFileCatalog'
 import { artifactVersionLabel } from './artifactVersionLabel'
 
 export { ECORE_FILES, type EcoreFileId }
 
-export function ecoreFileVersionLabel(own: number | undefined, shared: number | undefined): string {
+export function ecoreFileVersionLabel(
+  id: EcoreFileId,
+  own: number | undefined,
+  shared: number | undefined
+): string {
+  if (!ecoreInheritsSharedSerial(id)) {
+    return Number.isInteger(own) && (own as number) > 0 ? `v${own}` : 'Never'
+  }
   return artifactVersionLabel(own, shared)
 }
 

@@ -333,6 +333,7 @@ export function useBuildScreen({ server, onServerUpdate }: UseBuildScreenOptions
   const getEcoreFileVersionLabel = useCallback(
     (id: EcoreFileId): string => {
       return ecoreFileVersionLabel(
+        id,
         server.ecoreFileVersions?.[id],
         server.generatorVersions?.explorationcore
       )

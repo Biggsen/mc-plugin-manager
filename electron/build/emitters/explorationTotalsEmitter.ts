@@ -1,3 +1,4 @@
+import { buildActivationSites, renderActivationSitesYaml } from '../../activationSites'
 import { buildDetectionSites, renderDetectionSitesYaml } from '../../detectionSites'
 import { renderExplorationConfigYaml } from '../../explorationConfig'
 import { renderGuidesYaml } from '../../guidesYaml'
@@ -43,6 +44,9 @@ function renderEcoreBodies(
     const detection = buildDetectionSites(regions)
     bodies['detection-sites'] = renderDetectionSitesYaml(detection.sites)
     warnings.push(...detection.warnings)
+  }
+  if (selected.has('activation-sites')) {
+    bodies['activation-sites'] = renderActivationSitesYaml(buildActivationSites(regions))
   }
   if (selected.has('milestones')) {
     const milestoneResolved = resolveMilestoneRewardsForServer(ctx.profile, ctx.buildSession)

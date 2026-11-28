@@ -1,5 +1,18 @@
 Add a `## YYYY-MM-DD` heading and a `-` line when something in the app changes. The server list shows these notes newest first.
 
+## 2026-11-28
+
+- Add nerves to ExplorationCore activation sites, so a build lists the same vanilla item for a Nerve as for a Heart and a Soul.
+
+## 2026-11-27
+
+- Add overworld souls to ExplorationCore activation sites, so a build lists the same vanilla item for a Soul as for a Heart.
+
+## 2026-11-25
+
+- Generate ExplorationCore activation sites for every heart, so a build lists the vanilla item that activates each discovered Heart.
+- Show Activation sites as Never until the first build, so that file starts at v1 instead of the old shared ExplorationCore number.
+
 ## 2026-11-14
 
 - Generate the exploration guide as an ExplorationCore file, so the build drops BookGUI guide books and the old guide commands.

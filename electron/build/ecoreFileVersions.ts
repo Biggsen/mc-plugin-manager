@@ -1,4 +1,4 @@
-import { ECORE_FILE_IDS, type EcoreFileId } from '../shared/ecoreFileCatalog'
+import { ECORE_FILE_IDS, ecoreInheritsSharedSerial, type EcoreFileId } from '../shared/ecoreFileCatalog'
 import { prependGeneratorVersionHeader } from '../utils/generatorVersionHeader'
 import type { ServerProfile } from '../types'
 import { writeTextDual } from './dualWrite'
@@ -37,6 +37,10 @@ const ECORE_OUTPUT: Record<EcoreFileId, { flatSuffix: string; propagatedRelative
     flatSuffix: 'explorationcore-detection-sites.yml',
     propagatedRelativePath: path.join('ExplorationCore', 'detection-sites.yml'),
   },
+  'activation-sites': {
+    flatSuffix: 'explorationcore-activation-sites.yml',
+    propagatedRelativePath: path.join('ExplorationCore', 'activation-sites.yml'),
+  },
 }
 
 export function ecoreFlatName(serverNameSanitized: string, id: EcoreFileId): string {
@@ -73,7 +77,8 @@ export function planEcoreFileEmit(
   const shared = profile.generatorVersions?.explorationcore
   const versions: Record<string, number> = {}
   for (const id of selected) {
-    versions[id] = nextSplitVersion(profile.ecoreFileVersions?.[id], shared, reuseStoredVersion)
+    const inherited = ecoreInheritsSharedSerial(id) ? shared : undefined
+    versions[id] = nextSplitVersion(profile.ecoreFileVersions?.[id], inherited, reuseStoredVersion)
   }
   if (!reuseStoredVersion) {
     profile.ecoreFileVersions = { ...(profile.ecoreFileVersions ?? {}), ...versions }

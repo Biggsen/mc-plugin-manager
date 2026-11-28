@@ -24,6 +24,7 @@ describe('ExplorationCore file versions', () => {
       'structure-counters',
       'milestones',
       'detection-sites',
+      'activation-sites',
     ])
   })
 
@@ -33,6 +34,25 @@ describe('ExplorationCore file versions', () => {
     expect(plan).toEqual({ versions: { milestones: 5 } })
     expect(profile.generatorVersions?.explorationcore).toBe(4)
     expect(profile.ecoreFileVersions).toEqual({ milestones: 5 })
+  })
+
+  it('starts activation sites at 1 instead of the shared serial', () => {
+    const profile = profileWithEcore(4)
+    const plan = planEcoreFileEmit(profile, ['activation-sites'], false)
+    expect(plan).toEqual({ versions: { 'activation-sites': 1 } })
+    expect(profile.generatorVersions?.explorationcore).toBe(4)
+    expect(profile.ecoreFileVersions).toEqual({ 'activation-sites': 1 })
+
+    const again = planEcoreFileEmit(profile, ['activation-sites'], false)
+    expect(again).toEqual({ versions: { 'activation-sites': 2 } })
+    expect(profile.ecoreFileVersions).toEqual({ 'activation-sites': 2 })
+
+    const trial = profileWithEcore(4)
+    expect(planEcoreFileEmit(trial, ['activation-sites'], true)).toEqual({
+      versions: { 'activation-sites': 1 },
+    })
+    expect(trial.ecoreFileVersions).toBeUndefined()
+    expect(trial.generatorVersions?.explorationcore).toBe(4)
   })
 
   it('uses a file serial on its own once one is stored', () => {
