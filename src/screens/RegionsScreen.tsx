@@ -192,6 +192,43 @@ function RegionPanel({
         </div>
       )}
 
+      {(region.activationItem ||
+        region.activationStructure ||
+        region.locationClue ||
+        region.activationClue) && (
+        <div>
+          <Text size="xs" tt="uppercase" fw={600} c="dimmed" mb={4}>
+            Activation
+          </Text>
+          <Stack gap={4}>
+            {region.activationItem && (
+              <Text size="sm">
+                Item:{' '}
+                <Text component="code" size="sm">
+                  {region.activationItem.id}
+                </Text>
+                {region.activationItem.name !== region.activationItem.id && ` — ${region.activationItem.name}`}
+              </Text>
+            )}
+            {region.activationStructure && (
+              <Text size="sm">
+                Structure: <strong>{region.activationStructure}</strong>
+              </Text>
+            )}
+            {region.locationClue && (
+              <Text size="sm" className="pre-wrap">
+                Location clue: {region.locationClue}
+              </Text>
+            )}
+            {region.activationClue && (
+              <Text size="sm" className="pre-wrap">
+                Activation clue: {region.activationClue}
+              </Text>
+            )}
+          </Stack>
+        </div>
+      )}
+
       {region.items && region.items.length > 0 && (
         <div>
           <Text size="xs" tt="uppercase" fw={600} c="dimmed" mb={4}>

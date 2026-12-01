@@ -36,6 +36,10 @@ const REGION_FIELDS: Array<{ label: string; read: (region: RegionRecord) => unkn
   { label: 'theme', read: (region) => region.theme ?? null },
   { label: 'description', read: (region) => region.description ?? null },
   { label: 'coords', read: (region) => region.coords ?? null },
+  { label: 'activation item', read: (region) => region.activationItem ?? null },
+  { label: 'activation structure', read: (region) => region.activationStructure ?? null },
+  { label: 'location clue', read: (region) => region.locationClue ?? null },
+  { label: 'activation clue', read: (region) => region.activationClue ?? null },
 ]
 
 function sameValue(a: unknown, b: unknown): boolean {

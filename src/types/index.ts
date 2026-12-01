@@ -172,6 +172,19 @@ export interface RegionRecord {
   loreBookDescription?: string
   /** Block position from regions-meta `coords` (navigation anchors for villages, hearts, nerves, souls, structures). */
   coords?: RegionCoords
+  /** Activation item for a heart, nerve, or soul. Omitted when the AMP is unassigned. */
+  activationItem?: ActivationItem
+  /** Structure region id in this region's world. The structure row may be absent. */
+  activationStructure?: string
+  /** Clue revealed at the AMP. Present only with `activationStructure`. */
+  locationClue?: string
+  /** Clue revealed at the structure. Present only with `activationItem`. */
+  activationClue?: string
+}
+
+export interface ActivationItem {
+  id: string
+  name: string
 }
 
 export interface RegionCoords {

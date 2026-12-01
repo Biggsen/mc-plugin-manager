@@ -63,6 +63,35 @@ describe('buildRegionsMetaImportReport', () => {
     expect(summarizeRegionsMetaImport(report)).toBe('No region changes.')
   })
 
+  it('reports AMP field changes', () => {
+    const report = buildRegionsMetaImportReport({
+      existingRegions: [
+        region({
+          id: 'heart_of_dradacliff',
+          kind: 'heart',
+          activationItem: { id: 'tnt', name: 'tnt' },
+          activationStructure: 'old_ruin',
+        }),
+      ],
+      incomingRegions: [
+        region({
+          id: 'heart_of_dradacliff',
+          kind: 'heart',
+          activationItem: { id: 'spore_blossom', name: 'spore blossom' },
+          activationStructure: 'lost_coralreach',
+          locationClue: 'Look seaward.',
+          activationClue: 'The cyan banner.',
+        }),
+      ],
+    })
+    expect(report.changed).toEqual([
+      {
+        id: 'heart_of_dradacliff',
+        fields: ['activation item', 'activation structure', 'location clue', 'activation clue'],
+      },
+    ])
+  })
+
   it('keeps anchors on surviving regions and notes cleared lore overrides', () => {
     const report = buildRegionsMetaImportReport({
       existingRegions: [

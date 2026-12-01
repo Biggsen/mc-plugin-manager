@@ -47,6 +47,10 @@ type RegionsMetaExport = {
     theme?: Array<{ a: string; b: string }>
     description?: string
     coords?: { x: number; y?: number; z: number }
+    activationItem?: unknown
+    activationStructure?: unknown
+    locationClue?: unknown
+    activationClue?: unknown
   }>
   onboarding?: {
     startRegionId: string
@@ -145,6 +149,78 @@ export function parseRegionCoords(
   const coords: { x: number; y?: number; z: number } = { x: c.x, z: c.z }
   if (c.y !== undefined) coords.y = c.y
   return coords
+}
+
+const AMP_KINDS = new Set<RegionKind>(['heart', 'nerve', 'soul'])
+
+function trimmedText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+/**
+ * AMP fields from regions-meta. The structure id is stored as given for this
+ * region's world. A missing structure row is left unresolved.
+ */
+function parseAmpAssignment(
+  regionId: string,
+  kind: RegionKind,
+  raw: {
+    activationItem?: unknown
+    activationStructure?: unknown
+    locationClue?: unknown
+    activationClue?: unknown
+  }
+): Pick<RegionRecord, 'activationItem' | 'activationStructure' | 'locationClue' | 'activationClue'> {
+  const present =
+    raw.activationItem !== undefined ||
+    raw.activationStructure !== undefined ||
+    raw.locationClue !== undefined ||
+    raw.activationClue !== undefined
+  if (!present) return {}
+  if (!AMP_KINDS.has(kind)) {
+    console.warn(`Region ${regionId}: activation fields are only valid on heart, nerve, and soul, ignoring`)
+    return {}
+  }
+
+  const assignment: Pick<
+    RegionRecord,
+    'activationItem' | 'activationStructure' | 'locationClue' | 'activationClue'
+  > = {}
+
+  if (raw.activationItem !== undefined) {
+    const item = raw.activationItem
+    const record = item && typeof item === 'object' && !Array.isArray(item) ? (item as Record<string, unknown>) : null
+    const id = record ? trimmedText(record.id) : undefined
+    const name = record ? trimmedText(record.name) : undefined
+    if (id && name) assignment.activationItem = { id, name }
+    else console.warn(`Region ${regionId}: activationItem must have string id and name, ignoring`)
+  }
+
+  if (raw.activationStructure !== undefined) {
+    const structureId = trimmedText(raw.activationStructure)
+    if (structureId) assignment.activationStructure = canonicalizeId(structureId)
+    else console.warn(`Region ${regionId}: activationStructure must be a non-empty string, ignoring`)
+  }
+
+  if (raw.locationClue !== undefined) {
+    const clue = trimmedText(raw.locationClue)
+    if (!clue) console.warn(`Region ${regionId}: locationClue must be a non-empty string, ignoring`)
+    else if (!assignment.activationStructure) {
+      console.warn(`Region ${regionId}: locationClue requires activationStructure, ignoring`)
+    } else assignment.locationClue = clue
+  }
+
+  if (raw.activationClue !== undefined) {
+    const clue = trimmedText(raw.activationClue)
+    if (!clue) console.warn(`Region ${regionId}: activationClue must be a non-empty string, ignoring`)
+    else if (!assignment.activationItem) {
+      console.warn(`Region ${regionId}: activationClue requires activationItem, ignoring`)
+    } else assignment.activationClue = clue
+  }
+
+  return assignment
 }
 
 /**
@@ -588,6 +664,11 @@ export function importRegionsMeta(
     if (region.description) record.description = region.description
     const coords = parseRegionCoords(canonicalId, region.kind as RegionKind, region.coords)
     if (coords) record.coords = coords
+    const amp = parseAmpAssignment(canonicalId, region.kind as RegionKind, region)
+    if (amp.activationItem) record.activationItem = amp.activationItem
+    if (amp.activationStructure) record.activationStructure = amp.activationStructure
+    if (amp.locationClue) record.locationClue = amp.locationClue
+    if (amp.activationClue) record.activationClue = amp.activationClue
 
     regions.push(record)
   }

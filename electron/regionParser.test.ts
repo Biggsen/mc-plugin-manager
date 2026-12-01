@@ -427,6 +427,143 @@ regions:
       unlinkSync(filePath)
     }
   })
+
+  it('imports AMP item, structure id, and clues', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'amp.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+regions:
+  - id: heart_of_dradacliff
+    world: overworld
+    kind: heart
+    discover:
+      method: on_enter
+    activationItem:
+      id: spore_blossom
+      name: spore blossom
+      price: 12
+    activationStructure: Lost_Coralreach
+    locationClue: |
+      Lost Coralreach contains
+      the object.
+    activationClue: The cyan banner.
+  - id: nerve_of_dradacliff
+    world: overworld
+    kind: nerve
+    discover:
+      method: on_enter
+    activationItem:
+      id: tnt
+      name: tnt
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      const heart = result.regions.find((r) => r.id === 'heart_of_dradacliff')
+      expect(heart?.activationItem).toEqual({ id: 'spore_blossom', name: 'spore blossom' })
+      expect(heart?.activationStructure).toBe('lost_coralreach')
+      expect(heart?.locationClue).toBe('Lost Coralreach contains\nthe object.')
+      expect(heart?.activationClue).toBe('The cyan banner.')
+      const nerve = result.regions.find((r) => r.id === 'nerve_of_dradacliff')
+      expect(nerve?.activationItem).toEqual({ id: 'tnt', name: 'tnt' })
+      expect(nerve?.activationStructure).toBeUndefined()
+      expect(nerve?.locationClue).toBeUndefined()
+    } finally {
+      unlinkSync(filePath)
+    }
+  })
+
+  it('keeps a nether heart structure id when the file has no structure rows', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'nether-heart.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: nether
+regions:
+  - id: heart_of_cinder
+    world: nether
+    kind: heart
+    discover:
+      method: on_enter
+    activationStructure: basalt_keeps
+    locationClue: The keeps hold the key.
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'nether')
+      const heart = result.regions.find((r) => r.id === 'heart_of_cinder')
+      expect(heart?.world).toBe('nether')
+      expect(heart?.activationStructure).toBe('basalt_keeps')
+      expect(heart?.locationClue).toBe('The keeps hold the key.')
+      expect(result.regions.some((r) => r.kind === 'structure')).toBe(false)
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+      unlinkSync(filePath)
+    }
+  })
+
+  it('drops invalid AMP fields and keeps the region', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const dir = mkdtempSync(join(tmpdir(), 'regions-meta-'))
+    const filePath = join(dir, 'bad-amp.yml')
+    writeFileSync(
+      filePath,
+      `format: 1
+world: overworld
+regions:
+  - id: heart_of_partial
+    world: overworld
+    kind: heart
+    discover:
+      method: on_enter
+    activationItem:
+      id: cauldron
+    activationClue: A clue with no item.
+    activationStructure: ''
+    locationClue: A clue with no structure.
+  - id: dradacliff
+    world: overworld
+    kind: region
+    discover:
+      method: on_enter
+    activationItem:
+      id: diamond
+      name: diamond
+    activationStructure: lost_coralreach
+`,
+      'utf-8'
+    )
+    try {
+      const result = importRegionsMeta(filePath, 'overworld')
+      const heart = result.regions.find((r) => r.id === 'heart_of_partial')
+      expect(heart?.kind).toBe('heart')
+      expect(heart?.activationItem).toBeUndefined()
+      expect(heart?.activationStructure).toBeUndefined()
+      expect(heart?.locationClue).toBeUndefined()
+      expect(heart?.activationClue).toBeUndefined()
+      const region = result.regions.find((r) => r.id === 'dradacliff')
+      expect(region?.activationItem).toBeUndefined()
+      expect(region?.activationStructure).toBeUndefined()
+      expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
+        'Region heart_of_partial: activationItem must have string id and name, ignoring',
+        'Region heart_of_partial: activationStructure must be a non-empty string, ignoring',
+        'Region heart_of_partial: locationClue requires activationStructure, ignoring',
+        'Region heart_of_partial: activationClue requires activationItem, ignoring',
+        'Region dradacliff: activation fields are only valid on heart, nerve, and soul, ignoring',
+      ])
+    } finally {
+      warn.mockRestore()
+      unlinkSync(filePath)
+    }
+  })
 })
 
 describe('parseRegionCoords', () => {
