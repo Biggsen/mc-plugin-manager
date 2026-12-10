@@ -285,6 +285,21 @@ describe('partitionOwnedCEEventsForFragments', () => {
     expect(parts['overworld-regions'].r1_discover_once).toBeDefined()
     expect(parts['nether-regions'].r2_discover_once).toBeDefined()
   })
+
+  it('routes nether structures to nether-structures fragment', () => {
+    const families = {
+      bastion: { label: 'Bastions', shortLabel: 'Bastions', counter: 'bastions_found' },
+      ancient_city: { label: 'Ancient Cities', shortLabel: 'Cities', counter: 'ancient_cities_found' },
+    }
+    const regions: RegionRecord[] = [
+      { ...region('bastion_1', 'structure', 'nether', 'on_enter'), structureType: 'bastion' },
+      { ...region('city_1', 'structure', 'overworld', 'on_enter'), structureType: 'ancient_city' },
+    ]
+    const owned = generateOwnedCEEvents(regions, onboarding, families)
+    const parts = partitionOwnedCEEventsForFragments(owned, regions)
+    expect(parts['nether-structures'].bastion_1_discover_once).toBeDefined()
+    expect(parts['overworld-structures'].city_1_discover_once).toBeDefined()
+  })
 })
 
 describe('buildCEConfigBundle', () => {

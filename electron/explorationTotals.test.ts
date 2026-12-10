@@ -68,19 +68,13 @@ describe('buildExplorationTotals', () => {
     expect(totals.overworld.water_regions.total).toBe(1)
   })
 
-  it('leaves out other methods, system, passive water, the end, and nether structures', () => {
+  it('leaves out other methods, system, passive water, and the end', () => {
     const totals = buildExplorationTotals([
       region({ id: 'spawn', kind: 'system', discover: { method: 'disabled', recipeId: 'none' } }),
       region({ id: 'cold_sea', kind: 'water', discover: { method: 'passive', recipeId: 'none' } }),
       region({ id: 'quiet', kind: 'region', discover: { method: 'passive', recipeId: 'region' } }),
       region({ id: 'closed', kind: 'region', discover: { method: 'disabled', recipeId: 'region' } }),
       region({ id: 'end_city', kind: 'region', world: 'end' }),
-      region({
-        id: 'nether_ruin',
-        kind: 'structure',
-        world: 'nether',
-        structureType: 'ocean_ruin',
-      }),
       region({
         id: 'nether_village',
         kind: 'village',
@@ -112,6 +106,28 @@ describe('buildExplorationTotals', () => {
       ocean_ruin: { name: 'Ocean Ruins', short: 'Ruins', total: 2 },
     })
     expect(JSON.stringify(totals.overworld.structures)).not.toContain('counter')
+  })
+
+  it('counts nether structures globally with overworld structures', () => {
+    const netherFamilies = {
+      bastion: { label: 'Bastions', shortLabel: 'Bastions', counter: 'bastions_found' },
+      nether_fortress: { label: 'Nether Fortresses', shortLabel: 'Fortresses', counter: 'nether_fortresses_found' },
+      ocean_ruin: { label: 'Ocean Ruins', shortLabel: 'Ruins', counter: 'ocean_ruins' },
+    }
+    const totals = buildExplorationTotals(
+      [
+        region({ id: 'bastion_1', kind: 'structure', world: 'nether', structureType: 'bastion' }),
+        region({ id: 'fortress_1', kind: 'structure', world: 'nether', structureType: 'nether_fortress' }),
+        region({ id: 'ruin_overworld', kind: 'structure', structureType: 'ocean_ruin' }),
+      ],
+      netherFamilies
+    )
+
+    expect(totals.overworld.structures).toEqual({
+      bastion: { name: 'Bastions', short: 'Bastions', total: 1 },
+      nether_fortress: { name: 'Nether Fortresses', short: 'Fortresses', total: 1 },
+      ocean_ruin: { name: 'Ocean Ruins', short: 'Ruins', total: 1 },
+    })
   })
 
   it('rejects a structure type that cannot be a stored key', () => {

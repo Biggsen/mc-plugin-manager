@@ -348,6 +348,7 @@ export const CE_OWNED_FRAGMENT_BASENAMES = [
   'overworld-structures',
   'nether-regions',
   'nether-hearts',
+  'nether-structures',
 ] as const
 
 export type CEOwnedFragmentBasename = (typeof CE_OWNED_FRAGMENT_BASENAMES)[number]
@@ -398,7 +399,7 @@ function classifyOwnedEventFragment(key: string, regions: RegionRecord[]): CEOwn
   }
 
   if (region.kind === 'structure') {
-    return region.world === 'nether' ? 'nether-regions' : 'overworld-structures'
+    return region.world === 'nether' ? 'nether-structures' : 'overworld-structures'
   }
   if (region.kind === 'village') {
     return region.world === 'nether' ? 'nether-regions' : 'overworld-villages'
