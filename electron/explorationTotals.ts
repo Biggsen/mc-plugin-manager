@@ -103,7 +103,6 @@ export function buildExplorationTotals(
     if (!isCounted(region)) continue
 
     if (region.kind === 'structure') {
-      if (region.world !== 'overworld') continue
       const key = structureKey(region.structureType ?? '')
       if (!key) {
         throw new Error(

@@ -64,4 +64,21 @@ describe('renderStructureCountersYaml', () => {
       })
     ).toThrow(/counter for/)
   })
+
+  it('handles nether structure types alongside overworld types', () => {
+    const text = renderStructureCountersYaml({
+      ancient_city: { label: 'Ancient Cities', counter: 'ancient_cities_found' },
+      bastion: { label: 'Bastions', counter: 'bastions_found' },
+      nether_fortress: { label: 'Nether Fortresses', counter: 'nether_fortresses_found' },
+      nether_ruined_portal: { label: 'Nether Ruined Portals', counter: 'nether_ruined_portals_found' },
+    })
+
+    expect(text).toContain('  bastion: bastions_found')
+    expect(text).toContain('  nether_fortress: nether_fortresses_found')
+    expect(text).toContain('  nether_ruined_portal: nether_ruined_portals_found')
+    const parsed = yaml.parse(text)
+    expect(parsed.structures.bastion).toBe('bastions_found')
+    expect(parsed.structures.nether_fortress).toBe('nether_fortresses_found')
+    expect(parsed.structures.nether_ruined_portal).toBe('nether_ruined_portals_found')
+  })
 })

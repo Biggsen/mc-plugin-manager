@@ -14,6 +14,9 @@ export const STRUCTURE_DISCOVERY_XP: Record<string, number> = {
   woodland_mansion: 350,
   ancient_city: 500,
   ruined_portal: 80,
+  bastion: 150,
+  nether_fortress: 180,
+  nether_ruined_portal: 90,
 }
 
 /** Claim blocks paid with that first structure record. */
@@ -32,4 +35,7 @@ export const STRUCTURE_DISCOVERY_CLAIM_BLOCKS: Record<string, number> = {
   woodland_mansion: 35,
   ancient_city: 50,
   ruined_portal: 10,
+  bastion: 18,
+  nether_fortress: 22,
+  nether_ruined_portal: 11,
 }
